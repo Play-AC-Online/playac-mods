@@ -911,9 +911,13 @@ Files an entry names (every layer): a path inside the mod (`def-file-missing`
 for a path that breaks the ZIP path rules or names nothing), ending `.png` for
 a picture and `.acm` for a model (`def-file-type`), and a picture of exactly its
 size, read from the PNG's IHDR (`def-png-size`, also for a file that is not a
-PNG). The sizes: a shell palette 16x2 (row 0 summer, row 1 winter), a sign
-64x64, a map icon 16x16, a floor or wall square and a power of two from 16 to
-128, a villager body 64x32, an eye or mouth 32x16.
+PNG or one no layer can decode). The sizes: a shell palette 16x2 (row 0 summer,
+row 1 winter), a sign 64x64, a map icon 16x16, a wall 64x128 (the upper half
+first), a floor 128x128, a villager body 64x32, an eye or mouth 32x16. A sign,
+wall and floor are decoded and use at most 16 colours, every fully see-through
+pixel counting as one (the transparent one): the game uses a picture's colours
+as its palette as they are. A map icon is grey, every visible pixel with
+r = g = b (`def-png-colors`). 16-bit samples count by their high byte.
 
 Items are `"0x"` and 4 hex digits as a string (`building-item`,
 `villager-item`). Only the game knows the item tables: it also refuses one it
@@ -937,8 +941,9 @@ object (`building-not-object`) of:
   (`building-layouts`): `name` as a key's local part, unique in the kind;
   `ground` `plain` (the acre's own grass), `paved` (the museum acre's ground,
   its cobble pad under the door) or `flat` (a level acre with a paved yard,
-  clearing the acre when placed); `anchors` 1..8 tiles `[x, z]` of the acre,
-  0..15, tried in order (absent: every tile, first that fits); `decor` 1..16
+  clearing the acre when placed); `anchors` (required) 1..8 tiles `[x, z]` of
+  the acre, 0..15, tried in order, the first where the building fits is used;
+  `decor` 1..16
   `{ item, dx, dz }`, dx and dz -4..4. The save holds a layout by its index:
   add new ones at the end.
 - `hours`: `{ open 0..23, close 1..24 and after open, closed_days }`, each
