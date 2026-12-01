@@ -960,7 +960,10 @@ object (`building-not-object`) of:
 - `map`: `{ label?, icon? }` (`building-map`), the label 1..16 characters on one
   line (`building-name`).
 - `lines`: a messages key prefix (`[a-z0-9_.-]{1,48}`); the mod needs
-  `content.messages` (`building-lines`).
+  `content.messages` (`building-lines`). `<lines>.greeting` is what the keeper
+  says when no script takes the talk.
+- The sign is drawn upright: rows 0..30 the board, rows 32..59 of columns
+  0..29 the shingle; fully see-through pixels stay clear.
 - `handbill`: `{ open?, letter? }`, at least one, each 1..192 characters
   (`building-handbill`).
 There is no `behaviour` field: what a keeper does is the mod's script. The

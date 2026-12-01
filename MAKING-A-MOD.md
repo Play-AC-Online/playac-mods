@@ -835,7 +835,10 @@ in API 1.2.
   colors (the game uses them as its palette, as they are), up to 32 pieces of furniture, music
   (`shop`, `house`, `quiet`) and light (`warm`, `day`, `dim`).
 - A map icon is a grey PNG 16 pixels square.
-- `lines` names a prefix of keys in your messages file for the keeper's lines.
+- `lines` names a prefix of keys in your messages file for the keeper's lines:
+  `<lines>.greeting` is what the keeper says when no script takes the talk.
+- The sign is drawn upright: rows 0 to 30 are the board, rows 32 to 59 of
+  columns 0 to 29 the hanging shingle.
   `handbill` is the board notice and letter a town gets the first day the
   building stands.
 - The game holds 8 kinds across every mod you have switched on, in the order
