@@ -937,12 +937,13 @@ object (`building-not-object`) of:
   -4..4, facing `south`, `west`, `north` or `east`: not one of the cells, and the
   tile one step from it away from `facing` is one (`building-collision`). The
   game runs the acre checks it runs for its own buildings at placement.
-- `layouts` (required): 1..8, each `{ name, ground, anchors?, decor? }`
+- `layouts` (required): 1..8, each `{ name, ground, anchor, decor? }`
   (`building-layouts`): `name` as a key's local part, unique in the kind;
   `ground` `plain` (the acre's own grass), `paved` (the museum acre's ground,
   its cobble pad under the door) or `flat` (a level acre with a paved yard,
-  clearing the acre when placed); `anchors` (required) 1..8 tiles `[x, z]` of
-  the acre, 0..15, tried in order, the first where the building fits is used;
+  clearing the acre when placed); `anchor` (required) one tile `[x, z]` of the
+  acre, 0..15, where the building stands: a town keeps only the layout's
+  index, so a layout is one spot, and other spots are other layouts;
   `decor` 1..16
   `{ item, dx, dz }`, dx and dz -4..4. The save holds a layout by its index:
   add new ones at the end.

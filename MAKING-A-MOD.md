@@ -803,7 +803,7 @@ in API 1.2.
     "salon": {
       "name": "The Pampered Paw",
       "body": { "shell": "tailor", "palette": "art/palette.png", "sign": "art/sign.png" },
-      "layouts": [{ "name": "plain", "ground": "plain", "anchors": [[8, 11]] }, { "name": "styled", "ground": "paved", "anchors": [[9, 7]] }],
+      "layouts": [{ "name": "plain", "ground": "plain", "anchor": [8, 11] }, { "name": "styled", "ground": "paved", "anchor": [9, 7] }],
       "hours": { "open": 9, "close": 21, "closed_days": ["wednesday"] },
       "keeper": { "npc": "Monique", "x": 160, "z": 120 },
       "interior": { "floor": "art/floor.png", "furniture": [{ "item": "0x1000", "x": 3, "z": 2 }] },
@@ -825,8 +825,9 @@ in API 1.2.
   its anchor, and its door with the side it faces).
 - Each of the 1 to 8 layouts is a way it stands in an acre: `plain` (the
   acre's own grass), `paved` (a cobble pad under the door) or `flat` (level
-  ground with a paved yard). A layout lists the anchor tiles of the acre to
-  try (the first where it fits is used) and may list decoration to plant. Add layouts at the end: a town keeps its layout by its
+  ground with a paved yard). A layout stands at its `anchor` tile of the
+  acre and may list decoration to plant. A town keeps only which layout it
+  holds, so to offer the building other spots, add more layouts. Add layouts at the end: a town keeps its layout by its
   place in the list.
 - The keeper is `joan` or a villager from the villagers list
   (playaconline.com/schemas/villagers.json), who may wear a `cloth`.
