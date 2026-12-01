@@ -953,7 +953,7 @@ object (`building-not-object`) of:
   villager's name from the villagers list, any case; `cloth` an item, only for
   a villager; `x`, `z` 0..640 in the room (40 a tile).
 - `interior` (required, an object, `building-interior`): `room` (an `.acm`),
-  `floor`, `wall` (PNGs), `furniture` 1..32 `{ item, x, z, dir? }` with x and z
+  `floor`, `wall` (PNGs, sizes above), `furniture` 1..32 `{ item, x, z, dir? }` with x and z
   0..15 and dir 0..3, `bgm` `shop` | `house` | `quiet`, `light` `warm` | `day` |
   `dim`.
 - `pole`: an item planted by the door once.

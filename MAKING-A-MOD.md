@@ -803,7 +803,7 @@ in API 1.2.
     "salon": {
       "name": "The Pampered Paw",
       "body": { "shell": "tailor", "palette": "art/palette.png", "sign": "art/sign.png" },
-      "layouts": [{ "name": "plain", "ground": "plain" }, { "name": "styled", "ground": "paved" }],
+      "layouts": [{ "name": "plain", "ground": "plain", "anchors": [[8, 11]] }, { "name": "styled", "ground": "paved", "anchors": [[9, 7]] }],
       "hours": { "open": 9, "close": 21, "closed_days": ["wednesday"] },
       "keeper": { "npc": "Monique", "x": 160, "z": 120 },
       "interior": { "floor": "art/floor.png", "furniture": [{ "item": "0x1000", "x": 3, "z": 2 }] },
@@ -820,19 +820,21 @@ in API 1.2.
   most 23. Renaming a kind is removing it and adding another.
 - The body is the tailor's shell with your colors and sign (a palette PNG 16 by
   2 pixels, summer's colors on top and winter's below; a sign PNG 64 pixels
-  square), or your own model: an `.acm` the playac-mod tool makes from your
+  square of at most 16 colors), or your own model: an `.acm` the playac-mod tool makes from your
   `.glb` when it packs, with `collision` (the tiles it covers, `[dx, dz]` from
   its anchor, and its door with the side it faces).
 - Each of the 1 to 8 layouts is a way it stands in an acre: `plain` (the
   acre's own grass), `paved` (a cobble pad under the door) or `flat` (level
-  ground with a paved yard). A layout may list anchor tiles to try and
-  decoration to plant. Add layouts at the end: a town keeps its layout by its
+  ground with a paved yard). A layout lists the anchor tiles of the acre to
+  try (the first where it fits is used) and may list decoration to plant. Add layouts at the end: a town keeps its layout by its
   place in the list.
 - The keeper is `joan` or a villager from the villagers list
   (playaconline.com/schemas/villagers.json), who may wear a `cloth`.
-- The room may have its own `.acm` model, a floor and wall picture (square, a
-  power of two from 16 to 128 pixels), up to 32 pieces of furniture, music
+- The room may have its own `.acm` model, a floor picture 128 pixels square
+  and a wall picture 64 by 128 (the upper half first), each of at most 16
+  colors (the game uses them as its palette, as they are), up to 32 pieces of furniture, music
   (`shop`, `house`, `quiet`) and light (`warm`, `day`, `dim`).
+- A map icon is a grey PNG 16 pixels square.
 - `lines` names a prefix of keys in your messages file for the keeper's lines.
   `handbill` is the board notice and letter a town gets the first day the
   building stands.
