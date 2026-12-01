@@ -33,7 +33,11 @@ game engine, the docs) must implement exactly this. Where a layer cannot check a
   ASCII only; at most 160 bytes. Two paths equal ignoring ASCII case: refuse.
   A path that is also a folder of another path, compared ignoring ASCII case
   (`a.json` and `a.json/b.json`, or `tex.png` and `TEX.png/a.png`): refuse.
-- Extensions (case-insensitive): .json .lua .dds .png .txt .md. Anything else: refuse.
+- Extensions (case-insensitive): .json .lua .dds .png .txt .md .acm. Anything else: refuse.
+  An `.acm` is a model the playac-mod tool converts from a `.glb` when it packs
+  the mod (a `.glb` itself is refused). Each `.acm` is at most 1 MiB and all of a
+  mod's `.acm` files together at most 4 MiB (`acm-too-big`), whether or not a
+  file names them.
 - A `.lua` or `.json` file with a carriage return not followed by a line feed (a
   lone CR) is refused, `file-lone-cr`: Lua ends a line, and a `--`
   comment, at a lone CR, but a review's diff breaks lines at LF only, so code can
@@ -141,7 +145,7 @@ as text or as bytes, and mods.js, the registry and the engine each read it. Add 
   range API_MIN..API_MAX, today 1..1. Level 1 is the first release whole (the
   API was never public before it). A level only changes for a breaking change.
   Names added with nothing removed or changed are a minor version of the level
-  (api.json `api.minor`, mods.js `API_MINOR`, Go `APIMinor`; today 1.1, and an
+  (api.json `api.minor`, mods.js `API_MINOR`, Go `APIMinor`; today 1.2, and an
   entry's `since_minor`): a mod that uses them still says `"api": 1`, and the
   playac-mod CLI, which knows the API version it was built for, says a name it
   does not know may be newer than the tool. The range is held in four
@@ -190,16 +194,20 @@ as text or as bytes, and mods.js, the registry and the engine each read it. Add 
   `Tags`). `tags` was an unknown key and ignored.
 - `scope`: `"client"` or `"world"`.
 - `content`: optional object; only keys `textures`, `messages`, `shops`, `items`,
-  `letters`, `calendar` and `talk` (any other key
-  refused; buildings/acres are NOT supported yet and are refused; see "Mod items" and the
-  typed targets below). Each value a
+  `letters`, `calendar`, `talk`, `buildings` and `villagers` (any other key
+  refused; acres are NOT supported and are refused; see "Mod items", the
+  typed targets and "buildings.json and villagers.json" below; `buildings` and
+  `villagers` arrived in API 1.2). Each value a
   non-empty path string that exists in the ZIP (`textures` names a folder that holds at
   least one file). `content.translations` was dropped before release and is refused
   like any other key the game does not read (`content-unknown`); a `content.messages`
   that names a folder is refused (`content-missing`).
 - `shops` requires `scope: "world"`. A `calendar` file with a `board` notice requires
   `scope: "world"` (checked on the calendar file, see below). `letters` and `talk` are
-  allowed in either scope.
+  allowed in either scope. `buildings` and `villagers` require `scope: "world"`
+  (`defs-need-world`) and a mod `id` of at most 40 bytes (`defs-mod-id`): every
+  building kind and villager is saved by its key, `<mod id>:<name>`, at most 64
+  bytes.
 - `scripts`: optional; if present an object with `main` (path ending lowercase `.lua`,
   must exist) and `events` (non-empty array, no duplicates, each one of
   `villager_talked`, `day_started`, `item_picked_up`, `scene_entered`,
@@ -878,6 +886,106 @@ an entry is a "day". The game's own festivals are "the game's festivals".
   rule only.
 - Client scope allowed (only the player hears it); runs in the City too.
 
+## buildings.json and villagers.json (API 1.2)
+Mod buildings and mod villagers. Every layer checks the same rules in the same
+words (the page and the registry say the entry first, `buildings: salon: ...`;
+the game says it last, `buildings: ...: salon`), each refusal with its code. A
+whole file the page or the registry refuses is refused; the game leaves an
+entry with a problem out and loads the rest, saying why on the mod's row.
+
+Identity. A building kind is `<mod id>:<kind>`, a villager `<mod id>:<name>`.
+The mod part is the mod's own `id` (one dot), at most 40 bytes; the local part
+is `[a-z0-9-]`, 1..23 bytes, starting with a letter or digit (`building-kind`,
+`villager-key`); so a key is ASCII
+`^[a-z0-9][a-z0-9-]*\.[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*$`, at most 64 bytes.
+The save holds the key. Renaming a kind or villager is removing it and adding
+another: a town that holds the old key keeps it, unused, until the mod is back.
+
+Slots. The game holds 8 building kinds and 17 mod villagers across every
+enabled mod, given out in load order. A file may name up to 8 kinds or 17
+villagers (`buildings-file`, `villagers-file`); one past the game's slots is
+left out with `buildings-too-many` / `villagers-too-many` on its row (the game
+alone: only it sees every mod).
+
+Files an entry names (every layer): a path inside the mod (`def-file-missing`
+for a path that breaks the ZIP path rules or names nothing), ending `.png` for
+a picture and `.acm` for a model (`def-file-type`), and a picture of exactly its
+size, read from the PNG's IHDR (`def-png-size`, also for a file that is not a
+PNG). The sizes: a shell palette 16x2 (row 0 summer, row 1 winter), a sign
+64x64, a map icon 16x16, a floor or wall square and a power of two from 16 to
+128, a villager body 64x32, an eye or mouth 32x16.
+
+Items are `"0x"` and 4 hex digits as a string (`building-item`,
+`villager-item`). Only the game knows the item tables: it also refuses one it
+will not place (money, tickets, fossils and the rest of the shops' list), in
+the same code.
+
+`buildings.json`: `{ "buildings": { "<kind>": { ... } } }`, 1..8 kinds, each an
+object (`building-not-object`) of:
+- `name` (required): 1..24 characters on one line (`building-name`).
+- `body` (required, `building-body`): exactly one of
+  `{ "shell": "tailor", "palette"?, "sign"? }` (the tailor's shell; its footprint
+  is the shell's own, 12 tiles plus the doorstep) or
+  `{ "model": "<.acm>", "collision": { "cells", "door" } }`. `palette` and
+  `sign` go only with a shell, `collision` only with a model.
+  `collision.cells`: 1..15 tiles `[dx, dz]`, each -4..4 from the anchor, each
+  once, `[0, 0]` among them. `collision.door`: `{ dx, dz, facing }`, dx and dz
+  -4..4, facing `south`, `west`, `north` or `east`: not one of the cells, and the
+  tile one step from it away from `facing` is one (`building-collision`). The
+  game runs the acre checks it runs for its own buildings at placement.
+- `layouts` (required): 1..8, each `{ name, ground, anchors?, decor? }`
+  (`building-layouts`): `name` as a key's local part, unique in the kind;
+  `ground` `plain` (the acre's own grass), `paved` (the museum acre's ground,
+  its cobble pad under the door) or `flat` (a level acre with a paved yard,
+  clearing the acre when placed); `anchors` 1..8 tiles `[x, z]` of the acre,
+  0..15, tried in order (absent: every tile, first that fits); `decor` 1..16
+  `{ item, dx, dz }`, dx and dz -4..4. The save holds a layout by its index:
+  add new ones at the end.
+- `hours`: `{ open 0..23, close 1..24 and after open, closed_days }`, each
+  optional, `closed_days` up to 6 different weekday names `sunday`..`saturday`
+  (`building-hours`). Absent: always open.
+- `keeper`: `{ npc, cloth?, x, z }` (`building-keeper`): `npc` is `joan` or a
+  villager's name from the villagers list, any case; `cloth` an item, only for
+  a villager; `x`, `z` 0..640 in the room (40 a tile).
+- `interior` (required, an object, `building-interior`): `room` (an `.acm`),
+  `floor`, `wall` (PNGs), `furniture` 1..32 `{ item, x, z, dir? }` with x and z
+  0..15 and dir 0..3, `bgm` `shop` | `house` | `quiet`, `light` `warm` | `day` |
+  `dim`.
+- `pole`: an item planted by the door once.
+- `map`: `{ label?, icon? }` (`building-map`), the label 1..16 characters on one
+  line (`building-name`).
+- `lines`: a messages key prefix (`[a-z0-9_.-]{1,48}`); the mod needs
+  `content.messages` (`building-lines`).
+- `handbill`: `{ open?, letter? }`, at least one, each 1..192 characters
+  (`building-handbill`).
+There is no `behaviour` field: what a keeper does is the mod's script. The
+Dream Suite is the game's own building and is not offered to mods.
+
+`villagers.json`: `{ "villagers": { "<name>": { ... } } }`, 1..17 villagers,
+each an object (`villager-not-object`) of:
+- `name` 1..8 and `catchphrase` 1..10 characters on one line, both required
+  (`villager-name`).
+- `species` (required): one of the game's 32 (`villager-species`).
+- `personality` (required): `normal`, `peppy`, `lazy`, `jock`, `cranky`,
+  `snooty` (`villager-personality`).
+- `voice`: `high`, `normal` or `low` (`villager-voice`); absent: the base's.
+- `base` (required): a villager from the villagers list, any case, of the SAME
+  species (`villager-base`). The save holds the base in this villager's place,
+  so a player without the mod, or a GameCube, meets the base villager.
+- `look` (required, `villager-look`): exactly one of
+  `{ "textures": { body?, eyes?, mouths? } }` (at least one; `eyes` 1..8,
+  `mouths` 1..6 PNGs; a frame past the list uses its first) or
+  `{ "model": "<.acm>" }` (rigged to the species' skeleton).
+- `house`: `{ wall?, floor?, furniture? }`, furniture 1..16 items
+  (`villager-house`).
+- `clothes`, `umbrella`: items. `moves_in`: true (default) or false
+  (`villager-moves-in`).
+Talk pools find a mod villager by its name, as they find any villager.
+
+Both files: `$schema` is a known key; any other unknown key is refused with the
+closest known key, as everywhere. Both count for visits (Visit scope) and need
+a restart in developer mode.
+
 ## Texts show as written
 - Every text a mod has shows as written: the messages file, letters.json,
   calendar.json, talk.json, shop and item names, settings and the mod's own
@@ -895,7 +1003,9 @@ an entry is a "day". The game's own festivals are "the game's festivals".
 ## Visit scope: which mods a visitor must render
 - A `client` mod never counts. A `world` mod COUNTS (is in the modset below)
   unless all it can do is make vanilla state or show its own player something:
-  - its `content` has no `textures`, no `shops` and no `items` (a world mod's
+  - its `content` has no `textures`, no `shops`, no `items`, no `buildings` and
+    no `villagers` (a visitor walks into the host's buildings and meets its
+    villagers; a world mod's
     items must look the same to a visitor; a client mod's are vanilla bases to
     one), and
   - `permissions` (the Phase 2 command list) is absent, or an array whose every
@@ -908,8 +1018,8 @@ an entry is a "day". The game's own festivals are "the game's festivals".
     by its own player). api.json `visit_scope` lists the same nine; the drift test holds
     mods.js `VANILLA_OUTPUT_COMMANDS` and Go `VanillaOutputCommands` to it.
   - So a world mod with ONLY `messages`, `letters`, `calendar` or `talk` content
-    and such commands does not count, and one with `textures`, `shops` or
-    `items` always does.
+    and such commands does not count, and one with `textures`, `shops`,
+    `items`, `buildings` or `villagers` always does.
 - Anything else counts: a `permissions` value that is not an array of strings,
   or any command not in that list (a command this rule has not judged yet blocks
   visits until it is added here). Host-only commands are the command layer's
@@ -1221,7 +1331,8 @@ an entry is a "day". The game's own festivals are "the game's festivals".
   row. The game's API notes hold the full policy.
 
 ## The shared cases (the contract's test cases)
-- One case a line: `name`, `files` (path to text, in ZIP order), `ok`, and for a
+- One case a line: `name`, `files` (path to text, or to `{ "hex": "..." }` for
+  bytes such as a PNG, in ZIP order), `ok`, and for a
   refusal `error` (a part of mods.js's wording), `go_error` (of Go's) and `code`,
   REQUIRED: the errors catalogue code every layer must name the refusal by.
   `go_code` / `c_code` only where that layer's wording is another (coarser) code
@@ -1234,7 +1345,8 @@ an entry is a "day". The game's own festivals are "the game's festivals".
   must load with no error on the mod, except the few in its `k_engine_stricter`
   (rules only C can check, said at the rule: the letter font, the item tables).
   A refusal is judged when its `code` is one the engine checks (`k_engine_codes`:
-  JSON, content paths, shops, messages, letters, calendar, talk, items); the rest
+  JSON, content paths, shops, messages, letters, calendar, talk, items, buildings,
+  villagers); the rest
   (ZIP, paths, mod.json's top level, api levels, scripts) are mods.js's, since
   bootLoad keeps such a mod out of index.json. `k_left_to_mods_js` names the cases
   of an engine code whose rule the engine does not see (a .json no content key

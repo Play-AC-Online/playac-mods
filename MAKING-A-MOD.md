@@ -40,10 +40,14 @@ my-mod.zip
 ├── letters.json        letter templates a script can mail
 ├── calendar.json       calendar days: a board notice, a letter, a date for talk pools
 ├── talk.json           villager line pools, no script needed
+├── buildings.json      new buildings (API 1.2)
+├── villagers.json      new villagers (API 1.2)
 └── main.lua            a script
 ```
 
-- A ZIP holds only `.json .lua .dds .png .txt .md` files.
+- A ZIP holds only `.json .lua .dds .png .txt .md .acm` files. An `.acm` is a
+  model `playac-mod pack` makes from a `.glb`: at most 1 MB each, 4 MB
+  together.
 - A ZIP holds at most 2000 files. It is at most 16 MB zipped and 64 MB
   unpacked.
 - `mod.json` is at most 64 KB. Any other `.json` file is at most 256 KB. Any
@@ -165,8 +169,8 @@ Files for your editor and tools:
 - **A Just you mod** (`"scope": "client"`): only you see it. It can hold
   textures, lines, talk pools, letters and scripts.
 - **A World mod** (`"scope": "world"`): it changes your town for anyone
-  visiting. A shop needs it, and so do a calendar day with a `board` notice
-  and a script with the permission `set_weather`, `set_shop_goods` or
+  visiting. A shop needs it, and so do buildings, villagers, a calendar day
+  with a `board` notice and a script with the permission `set_weather`, `set_shop_goods` or
   `set_shop_open`. A mod with `"scope": "client"` and any of those is refused.
 
 In The City, the shops and board notices of World mods are switched off,
@@ -175,7 +179,8 @@ lines and scripts keep running there for you.
 
 Friend visits compare World mods:
 
-- A World mod counts for visits when it has `textures`, `shops` or `items`.
+- A World mod counts for visits when it has `textures`, `shops`, `items`,
+  `buildings` or `villagers`.
 - A visit starts only when both towns have the same World mods that count, in
   the same order, or none.
 - Mods match by their contents. It does not matter where each player installed
@@ -783,6 +788,92 @@ No script is needed:
 - To say something only when something in the game is true (an item in your
   pockets, a day your script counts), or to ask the player a question, use a
   script's `villager_talked` handler.
+
+## Buildings
+
+A buildings file (`"content": { "buildings": "buildings.json" }`) adds kinds of
+building a player places in the map editor: an outside, a door, a room with a
+keeper, hours, a sign and a map label. What the keeper says and does is your
+script. It needs `"scope": "world"`, and the mod counts for visits. It arrived
+in API 1.2.
+
+```json
+{
+  "buildings": {
+    "salon": {
+      "name": "The Pampered Paw",
+      "body": { "shell": "tailor", "palette": "art/palette.png", "sign": "art/sign.png" },
+      "layouts": [{ "name": "plain", "ground": "plain" }, { "name": "styled", "ground": "paved" }],
+      "hours": { "open": 9, "close": 21, "closed_days": ["wednesday"] },
+      "keeper": { "npc": "Monique", "x": 160, "z": 120 },
+      "interior": { "floor": "art/floor.png", "furniture": [{ "item": "0x1000", "x": 3, "z": 2 }] },
+      "map": { "label": "Salon", "icon": "art/map-icon.png" },
+      "lines": "salon"
+    }
+  }
+}
+```
+
+- A kind is saved by its key, your mod id, a colon and the kind's name
+  (`yourname.salon-town:salon`). A mod with buildings has an id of at most 40
+  characters, and a kind's name is lowercase letters, digits and dashes, at
+  most 23. Renaming a kind is removing it and adding another.
+- The body is the tailor's shell with your colors and sign (a palette PNG 16 by
+  2 pixels, summer's colors on top and winter's below; a sign PNG 64 pixels
+  square), or your own model: an `.acm` the playac-mod tool makes from your
+  `.glb` when it packs, with `collision` (the tiles it covers, `[dx, dz]` from
+  its anchor, and its door with the side it faces).
+- Each of the 1 to 8 layouts is a way it stands in an acre: `plain` (the
+  acre's own grass), `paved` (a cobble pad under the door) or `flat` (level
+  ground with a paved yard). A layout may list anchor tiles to try and
+  decoration to plant. Add layouts at the end: a town keeps its layout by its
+  place in the list.
+- The keeper is `joan` or a villager from the villagers list
+  (playaconline.com/schemas/villagers.json), who may wear a `cloth`.
+- The room may have its own `.acm` model, a floor and wall picture (square, a
+  power of two from 16 to 128 pixels), up to 32 pieces of furniture, music
+  (`shop`, `house`, `quiet`) and light (`warm`, `day`, `dim`).
+- `lines` names a prefix of keys in your messages file for the keeper's lines.
+  `handbill` is the board notice and letter a town gets the first day the
+  building stands.
+- The game holds 8 kinds across every mod you have switched on, in the order
+  of the Mods tab. A kind past them is left out, and a town that placed it
+  keeps it, unused, until the mod is back.
+
+## Villagers
+
+A villagers file (`"content": { "villagers": "villagers.json" }`) adds
+residents with their own name, catchphrase, personality and look, who move in
+like any other. It needs `"scope": "world"`, and the mod counts for visits. It
+arrived in API 1.2.
+
+```json
+{
+  "villagers": {
+    "pepper": {
+      "name": "Pepper", "catchphrase": "spicy", "species": "cat", "personality": "peppy",
+      "base": "Bob",
+      "look": { "textures": { "body": "look/body.png", "eyes": ["look/eye0.png"], "mouths": ["look/mouth0.png"] } },
+      "clothes": "0x2400"
+    }
+  }
+}
+```
+
+- Each villager stands in for a `base` villager of the same species from the
+  villagers list, any case. The save holds the base villager in their place,
+  so a player without the mod, or a GameCube, meets the base villager instead.
+- A name is at most 8 characters and a catchphrase at most 10. The species is
+  one of the game's 32 and the personality one of its six.
+- A look is pictures over the species' body (a body 64 by 32 pixels, up to 8
+  eyes and 6 mouths at 32 by 16), or an `.acm` model rigged to the species'
+  skeleton.
+- `house` may set the wallpaper, carpet and up to 16 pieces of furniture;
+  `clothes` and `umbrella` are items; `moves_in: false` keeps them from moving
+  in by themselves.
+- Talk pools find a mod villager by its name.
+- The game holds 17 mod villagers across every mod you have switched on, in
+  the order of the Mods tab.
 
 ## Scripts
 
