@@ -979,8 +979,10 @@ each an object (`villager-not-object`) of:
 - `species` (required): one of the game's 32 (`villager-species`).
 - `personality` (required): `normal`, `peppy`, `lazy`, `jock`, `cranky`,
   `snooty` (`villager-personality`).
-- There is no `voice` (`unknown-key`): a villager speaks with its base's
-  voice, the game's voices being one per villager.
+- `voice_of`: a villager from the villagers list, any case, of ANY species,
+  whose voice this one speaks with (`villager-voice`); absent: the base's. There
+  is no `voice` (`unknown-key`): the game's voices are one per villager, not a
+  pitch.
 - `base` (required): a villager from the villagers list, any case, of the SAME
   species (`villager-base`). The save holds the base in this villager's place,
   so a player without the mod, or a GameCube, meets the base villager.

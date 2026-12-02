@@ -960,8 +960,10 @@ arrived in API 1.2.
   umbrella (`0x2204` to `0x222B`); an item of another kind is refused by
   `playac-mod check`. `moves_in: false` keeps them from
   moving in by themselves.
-- A villager speaks with its base villager's voice. There is no `voice`
-  key: the game's voices are one per villager, not high or low.
+- A villager speaks with its base villager's voice, or with the voice of
+  the villager `voice_of` names (any villager from the list, of any species:
+  `"voice_of": "Rosie"`). The game's voices are one per villager, not high or
+  low, so there is no `voice` key.
 - Talk pools find a mod villager by its name, or by its key
   (`"villager": "yourname.pepper-town:pepper"`) when the name may be shared.
 - The game holds 17 mod villagers across every mod you have switched on, in
