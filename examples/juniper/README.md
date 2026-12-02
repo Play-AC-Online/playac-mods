@@ -6,8 +6,9 @@ villager swap can put her in a house at once.
 
 - `villagers.json` names her, her species and personality, her look and her
   house, and `base`: Kabuki, the cat the save holds in her place.
-- `look/body.png` is her coat, painted from scratch. Eyes and mouth stay
-  Kabuki's.
+- `look/` is her coat, three eyes (open, half shut, shut) and two mouths,
+  painted from scratch in one set of 8 colours: the game draws a villager's
+  body, eyes and mouths with one palette of at most 16.
 - `talk.json` gives her lines of her own.
 
 Without the mod, or on a GameCube, the town shows Kabuki in her house, with

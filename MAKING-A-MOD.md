@@ -946,9 +946,20 @@ arrived in API 1.2.
 - A look is pictures over the species' body (a body 64 by 32 pixels, up to 8
   eyes and 6 mouths at 32 by 16), or an `.acm` model rigged to the species'
   skeleton.
-- `house` may set the wallpaper, carpet and up to 16 pieces of furniture;
-  `clothes` and `umbrella` are items; `moves_in: false` keeps them from moving
-  in by themselves.
+- **The body, eyes and mouths share one palette of 16 colours**: the game
+  draws all three with one. More than 16 colours across them refuses the
+  villager. With a body, bring the eyes and mouths too, in the body's colours:
+  the base's own faces are drawn in the base's colours and would come out
+  wrong. With no body, the base's colours are used and each eye and mouth
+  pixel takes the nearest of them.
+- `house` may set the wallpaper (`0x2700` to `0x2746`), the carpet (`0x2600`
+  to `0x2646`) and up to 16 pieces of furniture, which take the base's
+  furniture spots in their room in reading order, each spot keeping its
+  facing; pieces past the room's spots are left out, with a line in the Mod
+  log. `clothes` and `umbrella` are items; `moves_in: false` keeps them from
+  moving in by themselves.
+- `voice` is read but not used yet: the villager speaks with the base's voice,
+  and the Mods tab says so on the mod's row.
 - Talk pools find a mod villager by its name, or by its key
   (`"villager": "yourname.pepper-town:pepper"`) when the name may be shared.
 - The game holds 17 mod villagers across every mod you have switched on, in
@@ -962,9 +973,10 @@ and lines of her own.
 1. **Pick the base.** A villager of the same species whose place yours takes
    on the save. A town never holds both, so pick one players can do without.
 2. **Paint the look.** Export the species from the model viewer
-   (playaconline.com/viewer) to see how its body sheet is laid out, and paint
-   your own over it at 64 by 32. Ship only your own pixels. Eyes and mouths
-   you leave out stay the base's.
+   (playaconline.com/viewer) to see how its body sheet and face pictures are
+   laid out, and paint your own at the same sizes: the body 64 by 32, the eyes
+   and mouths 32 by 16, all in one set of at most 16 colours. Ship only your
+   own pixels.
 3. **Write the words.** Name, catchphrase, personality, and lines in a talk
    file: a pool with `"villager": "Juniper"` is said only by her.
 4. **Check, pack, install.** She joins the villagers who may move in. The map
@@ -1044,7 +1056,9 @@ A look of `{ "model": "look/pepper.acm" }` is a mesh rigged to the villager
 skeleton every species shares: 26 joints, named `root base Lleg Lfoot1 Lfoot2
 Lfoot3 Rleg Rfoot1 Rfoot2 Rfoot3 tail_root tail1 tail2 chest Lshoulder Larm1
 Larm2 Rshoulder Rarm1 Rarm2 hand neck mouth_root mouth head head_end` (or
-`joint0` to `joint25`). Model it in the skeleton's rest pose. Each vertex
+`joint0` to `joint25`). Model it in the skeleton's rest pose. The model viewer
+cannot export that rest pose yet, so for now give a villager a look of
+pictures. Each vertex
 follows its heaviest joint, and a vertex with a second weight over 0.25 is
 refused: the game moves a villager as rigid parts.
 

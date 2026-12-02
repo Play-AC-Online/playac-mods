@@ -5,10 +5,29 @@
       "catchphrase": "zing",
       "species": "cat",
       "personality": "peppy",
-      "voice": "high",
       "base": "Kabuki",
-      "look": { "textures": { "body": "look/body.png" } },
-      "house": { "furniture": ["0x1000", "0x1008"] },
+      "look": {
+        "textures": {
+          "body": "look/body.png",
+          "eyes": [
+            "look/eye0.png",
+            "look/eye1.png",
+            "look/eye2.png"
+          ],
+          "mouths": [
+            "look/mouth0.png",
+            "look/mouth1.png"
+          ]
+        }
+      },
+      "house": {
+        "wall": "0x2700",
+        "floor": "0x2600",
+        "furniture": [
+          "0x1000",
+          "0x1008"
+        ]
+      },
       "moves_in": true
     }
   }

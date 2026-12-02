@@ -4,7 +4,7 @@
  *
  *   examples/driftwood-kiosk/model/kiosk.glb   the kiosk's model (pack makes kiosk.acm)
  *   examples/driftwood-kiosk/art/*.png         its floor, wall and map icon
- *   examples/juniper/look/body.png             Juniper's coat
+ *   examples/juniper/look/*.png                Juniper's coat, eyes and mouths
  *
  * They were made by this script rather than in Blender or a paint program so
  * anyone can make them again byte for byte. A model you make in Blender follows the same
@@ -215,12 +215,51 @@ write('driftwood-kiosk/art/map-icon.png', png(16, 16, (x, y) => {
   return rib ? [255, 255, 255, 255] : [128, 128, 128, 255];
 }));
 
-/* ---- Juniper's coat: a body sheet 64 by 32. Stripes read as stripes wherever
- * the body's model samples the sheet, so it needs no map of the sheet. ---- */
-write('juniper/look/body.png', png(64, 32, (x, y) => {
-  const band = ((x + (y >> 1)) >> 2) % 3;
-  return band === 0 ? [176, 96, 44, 255] : [232, 156, 84, 255];
-}));
+/* ---- Juniper: an orange tabby. Her body sheet (64 by 32), eyes and mouths
+ * (32 by 16) share ONE palette of at most 16 colours, as the game draws all
+ * three with one, so every picture here takes its colours from JUNIPER.
+ * Stripes read as stripes wherever the body's model samples the sheet. A face
+ * picture is fur with the inner ears in its top corners and the eyes in the
+ * middle; a mouth picture is fur with the mouth near the bottom. ---- */
+const JUNIPER = {
+  fur: [232, 156, 84, 255],
+  stripe: [176, 96, 44, 255],
+  ear: [240, 160, 170, 255],
+  ink: [34, 26, 24, 255],
+  white: [255, 255, 255, 255],
+  iris: [86, 168, 82, 255],
+  mouth: [128, 40, 44, 255],
+};
+const J = JUNIPER;
+write('juniper/look/body.png', png(64, 32, (x, y) => (((x + (y >> 1)) >> 2) % 3 === 0 ? J.stripe : J.fur)));
+
+/* An eye 6 wide at centre x cx; open is 0 (wide), 1 (half) or 2 (shut). */
+const eyePixel = (x, y, cx, open) => {
+  const dx = x - cx, top = [5, 7, 9][open], bottom = 11;
+  if (open === 2) return y === 9 && Math.abs(dx) <= 3 ? J.ink : null;
+  if (y < top || y > bottom || Math.abs(dx) > 3) return null;
+  if (y === top || y === bottom || Math.abs(dx) === 3) return J.ink;
+  if (dx === -1 && y === top + 1) return J.white;
+  return Math.abs(dx) <= 1 && y >= top + 1 ? J.ink : J.iris;
+};
+const face = (open) => png(32, 16, (x, y) => {
+  if (y < 6 && (x < 6 - y || x > 25 + y)) return J.ear; /* inner ears */
+  const e = eyePixel(x, y, 10, open) || eyePixel(x, y, 21, open);
+  if (e) return e;
+  if (y >= 12 && y <= 13 && x >= 15 && x <= 16) return J.ear; /* the nose */
+  return (x + y) % 9 === 0 && (x < 4 || x > 27) ? J.stripe : J.fur;
+});
+['eye0', 'eye1', 'eye2'].forEach((n, i) => write(`juniper/look/${n}.png`, face(i)));
+
+/* Mouths: 0 a small smile, 1 open (talking). */
+const mouth = (open) => png(32, 16, (x, y) => {
+  const dx = Math.abs(x - 15.5);
+  if (open) {
+    if (y >= 10 && y <= 13 && dx <= 3.5 - (y === 13 ? 1 : 0)) return y === 10 ? J.ink : J.mouth;
+  } else if ((y === 11 && dx >= 1 && dx <= 3.5) || (y === 12 && dx < 1)) return J.ink;
+  return J.fur;
+});
+['mouth0', 'mouth1'].forEach((n, i) => write(`juniper/look/${n}.png`, mouth(i)));
 
 write('driftwood-kiosk/model/kiosk.glb', glb('kiosk', prims, [
   { name: 'planks', pbrMetallicRoughness: { baseColorTexture: { index: 0 } } },
