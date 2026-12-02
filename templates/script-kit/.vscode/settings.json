@@ -41,6 +41,18 @@
         "/talk.json"
       ],
       "url": "https://playaconline.com/schemas/talk.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/buildings.json"
+      ],
+      "url": "https://playaconline.com/schemas/buildings.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/villagers.json"
+      ],
+      "url": "https://playaconline.com/schemas/villagers.schema.json"
     }
   ],
   "Lua.runtime.version": "Lua 5.4",
