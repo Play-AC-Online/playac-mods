@@ -189,7 +189,8 @@ as text or as bytes, and mods.js, the registry and the engine each read it. Add 
 - `description`: optional; if present a string of at most 500 code points (null refused).
 - `tags`: optional; if present an array of at most 5 different strings, each
   one of `textures clothing furniture scenery villagers dialogue shops seasonal
-  holidays quality-of-life humor accessibility scripts` (case-sensitive;
+  holidays quality-of-life humor accessibility scripts buildings` (case-sensitive;
+  `buildings` since API 1.2;
   `[]` is fine, `null` refused). Only the storefront reads them (mods.js `TAGS`, Go
   `Tags`). `tags` was an unknown key and ignored.
 - `scope`: `"client"` or `"world"`.
@@ -827,8 +828,9 @@ an entry is a "day". The game's own festivals are "the game's festivals".
   different names from `small_talk`, `trade`, `letter`, `memory`, `hint`,
   `news`; default `small_talk`), and optionally ONE of `personality`
   (`normal`, `peppy`, `lazy`, `jock`, `cranky`, `snooty`) or `villager` (a
-  name, 1..8 plain characters, matched ignoring case); neither means every
-  villager. Optionally kept to a moment, each the game's own: `season`
+  name, 1..8 plain characters, matched ignoring case; or, since API 1.2, a mod
+  villager's key `<mod id>:<name>`, matched exactly, by the key rule of
+  villagers.json, else `talk-villager`); neither means every villager. Optionally kept to a moment, each the game's own: `season`
   (`spring` March..May, `summer` June..August, `fall` September..November,
   `winter` December..February), `time` (`morning` 5..12, `day` 12..17,
   `evening` 17..24, `night` 0..5, the hours of the talk code's own time
@@ -989,7 +991,9 @@ each an object (`villager-not-object`) of:
   (`villager-house`).
 - `clothes`, `umbrella`: items. `moves_in`: true (default) or false
   (`villager-moves-in`).
-Talk pools find a mod villager by its name, as they find any villager.
+Talk pools find a mod villager by its name, as they find any villager, or by
+its key (`"villager": "bean.pepper-town:pepper"`), which no other villager
+shares.
 
 Both files: `$schema` is a known key; any other unknown key is refused with the
 closest known key, as everywhere. Both count for visits (Visit scope) and need

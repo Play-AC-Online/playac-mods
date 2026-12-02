@@ -749,7 +749,9 @@ No script is needed:
   first-job tip, the birthday question and "should I move?" are never
   replaced.
 - A pool names a `personality`, a `villager` by name, or neither. With neither
-  it is for everyone. The personalities are `normal`, `peppy`, `lazy`, `jock`,
+  it is for everyone. A villager from a mod may also be named by its key, its
+  mod's id, a colon and its name in villagers.json (`bean.pepper-town:pepper`):
+  that pool is hers alone, even beside a villager of the same name. The personalities are `normal`, `peppy`, `lazy`, `jock`,
   `cranky` and `snooty`.
 - `lines`: 1 to 32. A line is one page of 1 to 160 characters with at most 3
   line breaks, which the game wraps over more windows when it needs to, or a
@@ -947,7 +949,8 @@ arrived in API 1.2.
 - `house` may set the wallpaper, carpet and up to 16 pieces of furniture;
   `clothes` and `umbrella` are items; `moves_in: false` keeps them from moving
   in by themselves.
-- Talk pools find a mod villager by its name.
+- Talk pools find a mod villager by its name, or by its key
+  (`"villager": "yourname.pepper-town:pepper"`) when the name may be shared.
 - The game holds 17 mod villagers across every mod you have switched on, in
   the order of the Mods tab.
 
