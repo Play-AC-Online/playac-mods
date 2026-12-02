@@ -944,8 +944,8 @@ arrived in API 1.2.
 - A name is at most 8 characters and a catchphrase at most 10. The species is
   one of the game's 32 and the personality one of its six.
 - A look is pictures over the species' body (a body 64 by 32 pixels, up to 8
-  eyes and 6 mouths at 32 by 16), or an `.acm` model rigged to the species'
-  skeleton.
+  eyes and 6 mouths at 32 by 16). A look of your own rigged model is coming
+  later (see [A villager's model](#a-villagers-model)): use pictures.
 - **The body, eyes and mouths share one palette of 16 colours**: the game
   draws all three with one. More than 16 colours across them refuses the
   villager. With a body, bring the eyes and mouths too, in the body's colours:
@@ -958,8 +958,8 @@ arrived in API 1.2.
   facing; pieces past the room's spots are left out, with a line in the Mod
   log. `clothes` and `umbrella` are items; `moves_in: false` keeps them from
   moving in by themselves.
-- `voice` is read but not used yet: the villager speaks with the base's voice,
-  and the Mods tab says so on the mod's row.
+- A villager keeps its base villager's voice. `voice` is read but not used,
+  and the Mods tab says so on the mod's row: leave it out.
 - Talk pools find a mod villager by its name, or by its key
   (`"villager": "yourname.pepper-town:pepper"`) when the name may be shared.
 - The game holds 17 mod villagers across every mod you have switched on, in
@@ -993,7 +993,7 @@ and lines of her own.
 
 ## Models
 
-A building's body, a room, or a villager's look can be your own model. Make it
+A building's body or a room can be your own model (a villager's comes later). Make it
 in Blender (or anything that writes glTF 2.0), export a `.glb`, put it in your
 mod folder and name it with `.acm` where your file wants a model:
 `playac-mod pack` converts it, and `playac-mod check` converts it too, to show
@@ -1052,15 +1052,11 @@ textures, a double-sided awning and thatch, and unlit windows.
 
 ### A villager's model
 
-A look of `{ "model": "look/pepper.acm" }` is a mesh rigged to the villager
-skeleton every species shares: 26 joints, named `root base Lleg Lfoot1 Lfoot2
-Lfoot3 Rleg Rfoot1 Rfoot2 Rfoot3 tail_root tail1 tail2 chest Lshoulder Larm1
-Larm2 Rshoulder Rarm1 Rarm2 hand neck mouth_root mouth head head_end` (or
-`joint0` to `joint25`). Model it in the skeleton's rest pose. The model viewer
-cannot export that rest pose yet, so for now give a villager a look of
-pictures. Each vertex
-follows its heaviest joint, and a vertex with a second weight over 0.25 is
-refused: the game moves a villager as rigid parts.
+Coming later. The file format already has room for a look of
+`{ "model": "look/pepper.acm" }`, a mesh rigged to the skeleton every species
+shares, but nobody can make one yet: it has to be modelled on that skeleton's
+rest pose, and the model viewer does not export it. Until it does, give a
+villager a look of pictures.
 
 ## Scripts
 
