@@ -794,8 +794,37 @@ No script is needed:
 A buildings file (`"content": { "buildings": "buildings.json" }`) adds kinds of
 building a player places in the map editor: an outside, a door, a room with a
 keeper, hours, a sign and a map label. What the keeper says and does is your
-script. It needs `"scope": "world"`, and the mod counts for visits. It arrived
-in API 1.2.
+script ([Inside a building](#inside-a-building)). It needs `"scope": "world"`,
+and the mod counts for visits. It arrived in API 1.2.
+
+The Pampered Paw and the flower shop are mods built this way, by Play AC
+Online. A town that had either before they became mods lost it once, and its
+player places it again from the mod.
+
+### A building in five steps
+
+The [Driftwood Kiosk example](examples/driftwood-kiosk/) is all of this in one
+mod: its own model, a room, Anchovy behind the counter, and a script that sells
+a cup of tea and a coconut.
+
+1. **Name it.** Your mod id is the first part of the building's key, so keep it
+   to 40 characters (`yourname.salon-town`). Pick the kind's name: lowercase
+   letters, digits and dashes, at most 23 (`salon`). The key
+   `yourname.salon-town:salon` is what a town's save holds, so never rename it:
+   renaming is removing one building and adding another.
+2. **Give it a body.** Either the tailor's shell with your colours and sign (no
+   model needed), or your own model, made in Blender or any tool that writes
+   glTF ([Models](#models)).
+3. **Say where it stands.** Each layout is one spot in an acre, at its
+   `anchor` tile. The map editor offers every layout that fits the acre a
+   player picks, so offer a few.
+4. **Fill the room.** A floor and a wall picture, up to 32 pieces of furniture,
+   a keeper, music and light.
+5. **Script the keeper.** Without a script the keeper says `<lines>.greeting`
+   from your messages file. With one, `keeper_talked` decides everything.
+
+Then `playac-mod check`, `playac-mod pack`, install the ZIP and place the
+building in the map editor's Buildings tab.
 
 ```json
 {
@@ -813,6 +842,8 @@ in API 1.2.
   }
 }
 ```
+
+### The fields
 
 - A kind is saved by its key, your mod id, a colon and the kind's name
   (`yourname.salon-town:salon`). A mod with buildings has an id of at most 40
@@ -845,6 +876,45 @@ in API 1.2.
 - The game holds 8 kinds across every mod you have switched on, in the order
   of the Mods tab. A kind past them is left out, and a town that placed it
   keeps it, unused, until the mod is back.
+
+### A building of your own model
+
+`body` is `{ "model", "collision" }`:
+
+```json
+"body": {
+  "model": "model/kiosk.acm",
+  "collision": {
+    "cells": [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0]],
+    "door": { "dx": 0, "dz": 1, "facing": "south" }
+  }
+}
+```
+
+- Keep `model/kiosk.glb` in the folder and name `model/kiosk.acm` here.
+  `playac-mod pack` makes the `.acm` and leaves the `.glb` out of the ZIP.
+- `cells` are the tiles the building covers, `[dx, dz]` from the anchor (east
+  and south are positive), the anchor `[0, 0]` among them, 1 to 15 tiles within
+  4 of it. Today the game makes the cells within one tile of the anchor solid
+  (a 3 by 3 square), so keep the walls there.
+- `door` is the doorstep: the tile the player stands on to knock, next to the
+  building and not one of its cells. `facing` is the side of the building the
+  door is on. The way in is the doorstep's edge that meets the building, so
+  put your model's door there.
+- The model's origin is the centre of the anchor tile, on the ground, and its
+  front faces south (+z in glTF).
+
+### Placing it, and what a town keeps
+
+- A player with your mod switched on finds the building in the map editor's
+  Buildings tab, under its name. One of each kind per town and one building per
+  acre.
+- The town's save holds the building's key, its acre and which layout it
+  stands in. A GameCube, or a player without the mod, sees plain ground there.
+- With the mod switched off, the building is not drawn and its acre is locked
+  in the map editor, with the mod it needs. It stands again when the mod is
+  back.
+- Friends who visit need the same world mods that count, so they see it too.
 
 ## Villagers
 
@@ -880,6 +950,100 @@ arrived in API 1.2.
 - Talk pools find a mod villager by its name.
 - The game holds 17 mod villagers across every mod you have switched on, in
   the order of the Mods tab.
+
+### A villager in four steps
+
+The [Juniper example](examples/juniper/) is a peppy cat with a striped coat
+and lines of her own.
+
+1. **Pick the base.** A villager of the same species whose place yours takes
+   on the save. A town never holds both, so pick one players can do without.
+2. **Paint the look.** Export the species from the model viewer
+   (playaconline.com/viewer) to see how its body sheet is laid out, and paint
+   your own over it at 64 by 32. Ship only your own pixels. Eyes and mouths
+   you leave out stay the base's.
+3. **Write the words.** Name, catchphrase, personality, and lines in a talk
+   file: a pool with `"villager": "Juniper"` is said only by her.
+4. **Check, pack, install.** She joins the villagers who may move in. The map
+   editor's villager swap can put her in a house at once.
+
+### What other players see
+
+- Without the mod, or on a GameCube, the town shows the base villager in her
+  house, with everything she remembers: her friendship with each player, her
+  letters, her lines about the town.
+- Switch the mod back on and she is back, as she was.
+- A friend visiting needs the same world mods that count, so a visitor meets
+  her too.
+
+## Models
+
+A building's body, a room, or a villager's look can be your own model. Make it
+in Blender (or anything that writes glTF 2.0), export a `.glb`, put it in your
+mod folder and name it with `.acm` where your file wants a model:
+`playac-mod pack` converts it, and `playac-mod check` converts it too, to show
+problems early. A `.glb` is never part of a package, and a folder that holds a
+`.glb` and an `.acm` of one name is refused.
+
+### Size and direction
+
+- **40 units to a tile.** In Blender, one tile is 40 m. A model built at a
+  metre a tile arrives 40 times too small: the scale is the first thing to
+  check when a model does not show.
+- y is up, +x is east and +z is south, toward the camera. The origin is on the
+  ground, and a building's door faces +z.
+- A model reaches at most 327 units (8 tiles) from its origin.
+- Front faces wind counter-clockwise, as glTF writes them. Back faces are not
+  drawn unless the material is double-sided.
+
+### Materials
+
+- A material's base colour texture is a PNG, 8 to 128 pixels a side, a power of
+  two. At most 16 colours becomes CI4, at most 256 CI8, more RGB5A3.
+  `extras.acm.format` (`ci4`, `ci8`, `rgb5a3`) forces one.
+- `baseColorFactor` tints the material. `KHR_materials_unlit` draws it unshaded
+  with the vertex colours, as a lit window.
+- Double-sided for a thin part seen from both sides, such as an awning.
+- Up to 8 materials, 6,000 vertices and 12,000 triangles. A file is at most
+  1 MB, and all of a mod's models 4 MB.
+
+### Reskin a model from the game
+
+To dress a building in the game's own look with your colours, use its textures
+by name, never their pixels:
+
+1. In the model viewer (playaconline.com/viewer), export the model. The `.glb`
+   holds pictures from your own disc: they are for you to look at and must not
+   be shared.
+2. In Blender, give each material that should keep a game texture the name
+   `disc:<symbol>`, the symbol from the list the game allows (the playac-mod
+   tool names them when one is not allowed). Its glTF picture is only your
+   preview and is never written.
+3. Set its colours in the material's custom properties, as
+   `extras.acm.palette`: 16 colours, `"#rrggbb"` or `"#rrggbbaa"`, or the name
+   of another palette the game allows. Leave it out to keep the game's own.
+4. Export the `.glb` and pack. The `.acm` names the texture, and each player's
+   game fills it from their own disc.
+
+A game texture is a sheet of many parts: give your model texture coordinates
+over the part you mean.
+
+### Your own model
+
+Paint every texture yourself and export. The Driftwood Kiosk's model was
+written by a script, [`tools/example-assets.mjs`](tools/example-assets.mjs), so
+it can be made again byte for byte. It shows each rule above: own CI4
+textures, a double-sided awning and thatch, and unlit windows.
+
+### A villager's model
+
+A look of `{ "model": "look/pepper.acm" }` is a mesh rigged to the villager
+skeleton every species shares: 26 joints, named `root base Lleg Lfoot1 Lfoot2
+Lfoot3 Rleg Rfoot1 Rfoot2 Rfoot3 tail_root tail1 tail2 chest Lshoulder Larm1
+Larm2 Rshoulder Rarm1 Rarm2 hand neck mouth_root mouth head head_end` (or
+`joint0` to `joint25`). Model it in the skeleton's rest pose. Each vertex
+follows its heaviest joint, and a vertex with a second weight over 0.25 is
+refused: the game moves a villager as rigid parts.
 
 ## Scripts
 
@@ -931,6 +1095,7 @@ strings. A `cmd.*` call takes a number, `"0x2800"` or your mod's own
 | `button_pressed` | `{ button }`, when the player presses a button (see The player's buttons) | nothing |
 | `button_released` | `{ button }`, when the player lets go of one | nothing |
 | `player_acted` | `{ action, item, reaction }`, when you start an action such as shaking a tree (see The player) | nothing |
+| `entered_room`, `left_room`, `keeper_talked`, `keeper_answered`, `furniture_used`, `picked` | inside a mod building (see [Inside a building](#inside-a-building)) | see there |
 
 No event runs in the title screen demo.
 
@@ -1454,6 +1619,104 @@ end)
 - At most 2 sounds in one event and 10 a minute for each mod
   (`command-sound-cap`). There is no daily limit.
 - `command_finished` says `via = "played"`.
+
+### Inside a building
+
+A mod building's keeper and room are yours to script (API 1.2). The Driftwood
+Kiosk example's `main.lua` is a whole shop in 50 lines. Every `building` field
+is the kind's key, `"<mod id>:<kind>"`: the room events go to every mod, so
+compare it with your own.
+
+**Events**
+
+| event | `e` | return |
+|---|---|---|
+| `entered_room` | `{ building }`, the player came into a mod building | nothing |
+| `left_room` | `{ building }`, the player left it, any way | nothing |
+| `keeper_talked` | `{ building, keeper = { name } }`, A on the keeper | a line, or `{ line, ask = { text, choices } }` |
+| `keeper_answered` | `{ building, choice, text }`, the answer to your keeper's question | the next line or question, or `nil` to end the talk |
+| `furniture_used` | `{ building, how, item, name, x, z, top }`: `how` is `"check"` (A facing a piece, `top` true for a good on it) or `"sat"` | for a check, a line or question the keeper walks over to say |
+| `picked` | `{ id, group, choice, done }`, the cursor moved in your `cmd.pick` panel (`done` false) or it closed (`done` true, `choice` 0 for cancel) | `{ ok = "label" }` to relabel the confirm button, or `nil` |
+
+The keeper says your lines in their own talk window, with their name, voice and
+talk camera. With no handler that answers, the keeper says `<lines>.greeting`.
+A seat left is `player_acted` with `action = "stood_up"`.
+
+**Commands set at the call** (they answer at once, `true` or `nil`, a message
+and a code, and send no `command_finished`):
+
+- `cmd.sell{ item, price }`: the till, inside a keeper talk. Checks the money
+  (the wallet and Bell bags in the pockets), finds a free pocket, puts the item
+  in and takes the Bells, then `item_bought` fires with `shop` set to the
+  building's key. With no item it is a service, such as a haircut. An item's
+  price may not be below what Nook pays for it. Refusals you will meet:
+  `command-cannot-pay`, `command-no-room`.
+- `cmd.buy_back{ item, price }`: the keeper buys one of that item from the
+  pockets, inside a keeper talk; `item_sold` fires.
+- `cmd.camera(preset)`: `"chair"` frames the seated player's face, `"counter"`
+  the keeper, `"default"` gives the room its own camera back.
+- `cmd.keeper_animate(mode)`: `"follow"` (the keeper follows the customer round
+  the counter), `"stand"` or `"come"`.
+- `cmd.set_player_look{ face, tone, fitting }`: face 0 to 7 (the hair colour and
+  eyes), tone 0 to 8. With `fitting = true` the look is only tried on: the game
+  puts back the look the player walked in with on every way out, unless you
+  settle it with `{ keep = true }`. `{ undo = true }` puts it back now.
+- `cmd.close_shop_for{ building, minutes | until_hour, sign }`: shuts the door
+  with your sign and sends the keeper away, a keeper's day off. Set it again
+  from `day_started` or `hour_changed`: it is not saved.
+
+**Commands that return an id** and end in `command_finished` (one of each at a
+time):
+
+- `cmd.seat_player{ x, z, facing }`: walks the player to the seat at that tile
+  of the room and sits them; `via = "seated"`.
+- `cmd.stand_player()`: stands a seated player; `via = "stood"`.
+- `cmd.keeper_say(line)`: the keeper says a line outside a talk, and a seated
+  player hears it without standing; `via = "said"`.
+- `cmd.pick{ title, groups, ok, cancel }`: a panel of choices over the game. A
+  group is `{ label, options = { { label, image } }, selected }`, and `image` is
+  a PNG in your mod or `face:<n>` / `tone:<n>`, drawn in the player's own
+  colours. The player's moves come back as `picked`. `cmd.pick(nil)` closes
+  your own panel.
+
+**Queries**
+
+- `game.can_pay(price)`: `true` when the player can pay that many Bells at a
+  shop, so you can turn a customer away before seating them.
+- `game.item_price(item)`: the game's own price for the item in this town, to
+  start yours from.
+- `game.player()` has `face` and `tone`: what the customer walked in with.
+
+**Rules**
+
+- Every room command is refused outside a mod building's interior
+  (`command-not-mod-room`), and every one is refused in The City.
+- `sell`, `buy_back`, `keeper_animate` and `close_shop_for` change what a
+  visitor sees, so they need `"scope": "world"`. The rest change only this
+  player and their own screen, and run on a visit too.
+- Each is its own permission: list the ones you call in `"permissions"`.
+
+```lua
+local KIOSK = "example.driftwood-kiosk:kiosk"
+local asking = false
+
+on("keeper_talked", function(e)
+  if e.building ~= KIOSK then return nil end
+  asking = true
+  return { line = "Hey hey! Fresh off the beach today, chirp!",
+           ask = { text = "What'll it be?", choices = { "Tea, 50 Bells", "Just looking" } } }
+end)
+
+on("keeper_answered", function(e)
+  if e.building ~= KIOSK or not asking then return nil end
+  asking = false
+  if e.choice ~= 1 then return "No rush! The tide's not going anywhere, chirp." end
+  local ok, _, code = cmd.sell{ price = 50 }
+  if ok then return "One cup of seaside tea, coming up!" end
+  if code == "command-cannot-pay" then return "Oops, you're a little short on Bells, chirp." end
+  return "Hmm, the till's stuck. Try again later, chirp."
+end)
+```
 
 ### What a script cannot do
 

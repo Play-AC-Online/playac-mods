@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "api": 1,
+  "id": "example.driftwood-kiosk",
+  "name": "Driftwood Kiosk",
+  "version": "1.0.0",
+  "authors": ["Play AC Online"],
+  "description": "A building of its own model: a thatched beach kiosk a player places in the map editor, made in glTF and converted by the playac-mod tool. Anchovy keeps it and sells a cup of tea and a coconut.",
+  "scope": "world",
+  "tags": ["shops", "scripts"],
+  "content": {
+    "buildings": "buildings.json",
+    "messages": "messages.json"
+  },
+  "scripts": {
+    "main": "main.lua",
+    "events": ["keeper_talked", "keeper_answered", "entered_room"]
+  },
+  "permissions": ["sell", "keeper_animate"],
+  "assets_original": true
+}

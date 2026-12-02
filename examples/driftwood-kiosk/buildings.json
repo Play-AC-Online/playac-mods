@@ -1,0 +1,40 @@
+{
+  "buildings": {
+    "kiosk": {
+      "name": "Driftwood Kiosk",
+      "body": {
+        "model": "model/kiosk.acm",
+        "collision": {
+          "cells": [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0]],
+          "door": { "dx": 0, "dz": 1, "facing": "south" }
+        }
+      },
+      "layouts": [
+        { "name": "middle", "ground": "plain", "anchor": [8, 8] },
+        { "name": "north", "ground": "plain", "anchor": [8, 4] },
+        { "name": "south", "ground": "plain", "anchor": [8, 11] },
+        { "name": "west", "ground": "plain", "anchor": [4, 8] },
+        { "name": "east", "ground": "plain", "anchor": [11, 8] },
+        { "name": "paved", "ground": "paved", "anchor": [8, 8] }
+      ],
+      "hours": { "open": 8, "close": 20 },
+      "keeper": { "npc": "Anchovy", "x": 160, "z": 120 },
+      "interior": {
+        "floor": "art/floor.png",
+        "wall": "art/wall.png",
+        "furniture": [
+          { "item": "0x1000", "x": 2, "z": 1 },
+          { "item": "0x1008", "x": 5, "z": 1 }
+        ],
+        "bgm": "shop",
+        "light": "warm"
+      },
+      "map": { "label": "Kiosk", "icon": "art/map-icon.png" },
+      "lines": "kiosk",
+      "handbill": {
+        "open": "The Driftwood Kiosk is open! Tea and coconuts by the shore, 8 a.m. to 8 p.m.",
+        "letter": "A kiosk has opened in town. Come by for a cup of tea!"
+      }
+    }
+  }
+}

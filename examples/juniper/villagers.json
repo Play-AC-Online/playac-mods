@@ -1,0 +1,15 @@
+{
+  "villagers": {
+    "juniper": {
+      "name": "Juniper",
+      "catchphrase": "zing",
+      "species": "cat",
+      "personality": "peppy",
+      "voice": "high",
+      "base": "Kabuki",
+      "look": { "textures": { "body": "look/body.png" } },
+      "house": { "furniture": ["0x1000", "0x1008"] },
+      "moves_in": true
+    }
+  }
+}

@@ -1,6 +1,6 @@
 ---
 name: playac-mod
-description: Make, test, fix and publish mods for Play AC Online (playaconline.com), the browser town life game. Covers texture mods (tex1_*.dds or .png), villager lines (messages.json, talk pools), shops (shops.json, each shop by its id: Nook's, the flower shop, Crazy Redd and the rest), new furniture (items.json), letters and calendar days, Lua 5.4 scripts (main.lua with on("villager_talked"...)) and their commands (cmd.send_letter, cmd.give_item...), mod.json, settings, dependencies, the Mods tab, the playac-mod CLI, sharing a mod for review, and every error message with its fix. Use whenever the user wants to make or change a Play AC Online mod, pastes an error from the Mods tab or the mod list, asks what a mod can do, or edits mod.json, shops.json, a messages file or a mod script. Triggers on "Play AC mod", "playaconline mod", "make a mod", "mod.json", "shops.json", "tex1_", "Mods tab", "playac-mod", "moddev", "my mod won't load", "share my mod".
+description: Make, test, fix and publish mods for Play AC Online (playaconline.com), the browser town life game. Covers texture mods (tex1_*.dds or .png), villager lines (messages.json, talk pools), shops (shops.json, each shop by its id: Nook's, the flower shop, Crazy Redd and the rest), new furniture (items.json), new buildings (buildings.json) and villagers (villagers.json), models from glTF (.glb to .acm), letters and calendar days, Lua 5.4 scripts (main.lua with on("villager_talked"...)) and their commands (cmd.send_letter, cmd.give_item...), mod.json, settings, dependencies, the Mods tab, the playac-mod CLI, sharing a mod for review, and every error message with its fix. Use whenever the user wants to make or change a Play AC Online mod, pastes an error from the Mods tab or the mod list, asks what a mod can do, or edits mod.json, shops.json, a messages file or a mod script. Triggers on "Play AC mod", "buildings.json", "villagers.json", "glb", "keeper_talked", "playaconline mod", "make a mod", "mod.json", "shops.json", "tex1_", "Mods tab", "playac-mod", "moddev", "my mod won't load", "share my mod".
 ---
 
 # Making a Play AC Online mod
@@ -143,9 +143,12 @@ Can:
 - Letter templates (`content.letters`), calendar days with a bulletin board notice and a letter, and talk pools kept to a calendar `day` for the day's lines.
 - Scripts on every event listed above, reading the date, pockets, Bells, town, villagers; a per-town store and a per-player one (`store.player`: a town has up to 4 residents); settings the player sets; calls between mods (`remote`).
 - Commands, declared in `permissions`, applied at the end of a frame's update (before it is drawn): see the list above. Daily caps are per mod per town (for every resident together: a safety limit), and a command counts when it is applied.
+- Add buildings a player places in the map editor (`content.buildings`, API 1.2): the tailor's shell in the mod's colours and sign, or the mod's own model from a `.glb`, with a room, a keeper, hours and a map label. What the keeper says and does is the script (see "Buildings, villagers and models" below).
+- Add villagers (`content.villagers`, API 1.2): a new name, catchphrase, personality and look over a species' body, standing in for a `base` villager of that species on the save, who move in like any other.
 
 Cannot (do not promise these):
-- Add villagers, buildings, acres, music, or new kinds of item other than house furniture on a game model.
+- Add acres, music, or new kinds of item other than house furniture on a game model.
+- Add more than 8 building kinds or 17 villagers across all the player's mods, or a building with no room.
 - Add a shop of its own, or give a shop a field the shop table does not list for it.
 - Give Bells, or take them without the player's yes. `give_item` refuses money, and `take_bells` shows the game's own question first.
 - Run code every frame, change the game's code or memory, read files, reach the internet, or run JavaScript. There is no `io`, `os`, `require`, `load` or `debug`.
@@ -202,12 +205,47 @@ Texture facts: names are `tex1_<w>x<h>_<texture hash>_<palette hash>_<format>.dd
 - World mods (`"scope": "world"`) that count must match for friend visits: same mods, same versions, same order, same world settings. A setting is `"scope": "world"` (the default: part of the town, compared, the host's value when mods are lent) or `"scope": "client"` (the player's own: never compared or sent; each player keeps theirs on a visit). Mark a cosmetic toggle `client`. A client setting may decide only what its own player sees or hears: in an event that read one with `settings.get`, `cmd.send_letter`, `cmd.give_item`, `cmd.take_item` and `cmd.take_bells` are refused with `command-client-setting`, so never read one in an event that sends, gives or takes, and never keep its value (a variable, `store`, a timer's `data`) to use in one. Just you mods (`"scope": "client"`) never block a visit. When every World mod of the host that counts is a reviewed version from the mod list, the visitor can load them for that visit only: nothing is installed, they run with the host's world settings and the visitor's own client settings (a text setting changed from its default must pass the site's word checks, or the visit is refused) and an empty store that is never kept, and at the visitor's home (the restarts before and after the trip) their shop, Nook goods, board notices, items, renames and commands do nothing. A mod installed from a file cannot be lent, so publish World mods. A World mod that depends on a Just you mod cannot load for a friend without that Just you mod, so the visit is refused: World mods should depend only on World mods.
 - In The City, World mods' shops and board notices switch off, mod items are off, and every command is refused; textures, lines and scripts keep running for the player, but nothing a script commands applies there.
 
+### 5. Builder (a building, a villager, a model)
+
+1. Start from an example in the playac-mods repository: `examples/driftwood-kiosk` (a building of its own model, its room, its keeper's script) or `examples/juniper` (a villager). Change the id: a mod with buildings or villagers has an id of at most 40 characters, the first part of every key it owns.
+2. Write `buildings.json` or `villagers.json` (the shapes below), `"scope": "world"`.
+3. A model: build it in Blender at 40 units (metres) to a tile, y up, the door facing +z, the origin on the ground at the anchor tile's centre; export a `.glb` into the mod folder and name the `.acm` of the same path in the JSON. `playac-mod check` converts it and reports problems; `playac-mod pack` converts it and leaves the `.glb` out of the ZIP. A ZIP made by hand would include the `.glb`, and the game refuses it: always pack.
+4. Script the keeper on the room events (below). Without a script the keeper says `<lines>.greeting`.
+5. Pack, install, then place the building in the map editor's Buildings tab. A villager joins the move-in pool; the map editor's villager swap puts her in a house at once.
+
+## Buildings, villagers and models
+
+`buildings.json`: `{ "buildings": { "<kind>": { ... } } }`. Required: `name`, `body`, `layouts`, `interior`.
+- `body`: `{ "shell": "tailor", "palette": "<16x2 png>", "sign": "<64x64 png, at most 16 colours>" }` or `{ "model": "<file>.acm", "collision": { "cells": [[dx, dz], ...], "door": { "dx", "dz", "facing" } } }`. Cells are tiles from the anchor (east and south positive), the anchor `[0, 0]` among them, 1 to 15, within 4. The door is the doorstep tile, next to the building and not a cell; `facing` is the side the door is on. Today only the cells within one tile of the anchor are solid: keep a model's walls in that 3 by 3 square.
+- `layouts`: 1 to 8 `{ "name", "ground": "plain" | "paved" | "flat", "anchor": [x, z], "decor"? }`. A town keeps only the layout's index: add new ones at the end, never reorder. Each layout is one spot; offer several.
+- `interior`: `floor` (128x128), `wall` (64x128, upper half first), each at most 16 colours, `furniture` (up to 32 `{ item, x, z, dir }`, tiles 0 to 15), `room` (an `.acm`), `bgm` (`shop`, `house`, `quiet`), `light` (`warm`, `day`, `dim`).
+- `keeper`: `{ "npc": "joan" or a villager's name, "cloth"?, "x", "z" }` in units (40 a tile, 0 to 640). `hours`: `{ open, close, closed_days }`, without it always open. `map`: `{ label, icon }` (a grey 16x16 PNG). `lines`: a prefix in the messages file. `pole`: a furniture piece planted by the door. `handbill`: `{ open, letter }`, what a town gets the first day it stands.
+- The key `<mod id>:<kind>` is what the save holds: never rename a kind. With the mod off the building is not drawn and its acre is locked in the map editor with the mod it needs; with it back it stands again.
+- The Pampered Paw and the flower shop are first-party mods on this same file. A town that had either before lost it once; the player places it again from the mod.
+
+`villagers.json`: `{ "villagers": { "<name>": { ... } } }`. Required: `name` (8), `catchphrase` (10), `species`, `personality`, `base`, `look`.
+- `base`: a retail villager of the same species. The save holds the base in the mod villager's place, so a player without the mod, a visitor's old build or a GameCube meets the base villager, with the same memories. A town never holds both.
+- `look`: `{ "textures": { "body": 64x32, "eyes": [up to 8, 32x16], "mouths": [up to 6, 32x16] } }` (left out stays the base's) or `{ "model": "<file>.acm" }` rigged to the 26-joint villager skeleton every species shares (`root base Lleg Lfoot1 Lfoot2 Lfoot3 Rleg Rfoot1 Rfoot2 Rfoot3 tail_root tail1 tail2 chest Lshoulder Larm1 Larm2 Rshoulder Rarm1 Rarm2 hand neck mouth_root mouth head head_end`), in the rest pose; each vertex follows its heaviest joint and a second weight over 0.25 is refused.
+- `voice` (`high`, `normal`, `low`), `house` (`wall`, `floor`, `furniture` up to 16), `clothes`, `umbrella`, `moves_in` (default true).
+- A talk pool says her lines with `"villager": "<her name>"` (her name, not her key).
+
+Models (`.glb` in, `.acm` out): glTF 2.0 binary, triangles, no Draco or meshopt. A base colour texture is a PNG, 8 to 128 a side, a power of two; at most 16 colours become CI4, 256 CI8, more RGB5A3 (`extras.acm.format` forces one). `KHR_materials_unlit` draws a part unshaded with its vertex colours. Caps: 8 materials, 6,000 vertices, 12,000 triangles, 1 MB a file, 4 MB a mod. To reskin a model of the game, name a material `disc:<symbol>` (a symbol the tool allows) and give `extras.acm.palette` 16 `#rrggbb` colours: the `.acm` names the texture and each player's game fills it from their own disc. Never ship a picture exported from the model viewer.
+
+## Inside a building (keeper scripts)
+
+Every `building` field is the kind's key; the room events go to every mod, so compare it with your own.
+- Events: `entered_room { building }`, `left_room { building }`, `keeper_talked { building, keeper }` (return a line or `{ line, ask = { text, choices } }`; nil lets the next mod answer, then the greeting), `keeper_answered { building, choice, text }` (return the next line or question, nil ends the talk), `furniture_used { building, how, item, name, x, z, top }` (`how` `check` or `sat`; a check may return a line the keeper walks over to say), `picked { id, group, choice, done }` (your `cmd.pick` panel; return `{ ok = "label" }` or nil).
+- Set at the call (true, or nil, message, code): `cmd.sell{ item?, price }` (inside a keeper talk; no item is a service; an item's price may not be below what Nook pays; `command-cannot-pay`, `command-no-room`), `cmd.buy_back{ item, price }`, `cmd.camera("chair" | "counter" | "default")`, `cmd.keeper_animate("follow" | "stand" | "come")`, `cmd.set_player_look{ face, tone, fitting }` (`fitting = true` tries it on; `{ keep = true }` settles, `{ undo = true }` puts it back), `cmd.close_shop_for{ building, minutes | until_hour, sign }` (not saved: set it again from `day_started`).
+- Return an id, end in `command_finished`: `cmd.seat_player{ x, z, facing }` (`via = "seated"`), `cmd.stand_player()` (`"stood"`), `cmd.keeper_say(line)` (`"said"`), `cmd.pick{ title, groups, ok, cancel }` (answers come as `picked`; `cmd.pick(nil)` closes it).
+- Queries: `game.can_pay(price)`, `game.item_price(item)`, and `game.player()` has `face` and `tone`.
+- Each command is a permission. `sell`, `buy_back`, `keeper_animate`, `close_shop_for` need scope world. Every room command is refused outside a mod building (`command-not-mod-room`) and in The City.
+
 ## mod.json
 
 ```json
 {
   "schema": 1,
-  "api": 2,
+  "api": 1,
   "id": "yourname.my-mod",
   "name": "My Mod",
   "version": "1.0.0",
@@ -348,7 +386,7 @@ Common ones: no mod.json at the top of the ZIP (`zip-no-manifest`: zip the folde
 ## How to answer
 
 - Give COMPLETE files, ready to save, never fragments with "...".
-- Check every file against the rules above before you give it: required keys, `"api": 2`, string item ids, `scripts.events` matching `on()` calls, permissions matching `cmd.` calls, scope world for shops, limits.
+- Check every file against the rules above before you give it: required keys, `"api": 1`, string item ids, `scripts.events` matching `on()` calls, permissions matching `cmd.` calls, scope world for shops, limits.
 - Prefer the smallest mod that does what they asked. Say what it cannot do instead of faking it.
 - Remind them to raise `version` when they change a shared mod.
 - No Nintendo names in ids, names or descriptions you write.
