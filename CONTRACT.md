@@ -979,7 +979,8 @@ each an object (`villager-not-object`) of:
 - `species` (required): one of the game's 32 (`villager-species`).
 - `personality` (required): `normal`, `peppy`, `lazy`, `jock`, `cranky`,
   `snooty` (`villager-personality`).
-- `voice`: `high`, `normal` or `low` (`villager-voice`); absent: the base's.
+- There is no `voice` (`unknown-key`): a villager speaks with its base's
+  voice, the game's voices being one per villager.
 - `base` (required): a villager from the villagers list, any case, of the SAME
   species (`villager-base`). The save holds the base in this villager's place,
   so a player without the mod, or a GameCube, meets the base villager.
@@ -988,8 +989,10 @@ each an object (`villager-not-object`) of:
   `mouths` 1..6 PNGs; a frame past the list uses its first) or
   `{ "model": "<.acm>" }` (rigged to the species' skeleton).
 - `house`: `{ wall?, floor?, furniture? }`, furniture 1..16 items
-  (`villager-house`).
-- `clothes`, `umbrella`: items. `moves_in`: true (default) or false
+  (`villager-house`); `wall` a wallpaper `0x2700`..`0x2742`, `floor` a carpet
+  `0x2600`..`0x2642` (`villager-item`, every layer).
+- `clothes` a shirt `0x2400`..`0x24FE`, `umbrella` an umbrella
+  `0x2204`..`0x222B` (`villager-item`, every layer). `moves_in`: true (default) or false
   (`villager-moves-in`).
 Talk pools find a mod villager by its name, as they find any villager, or by
 its key (`"villager": "bean.pepper-town:pepper"`), which no other villager

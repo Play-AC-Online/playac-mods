@@ -952,14 +952,16 @@ arrived in API 1.2.
   the base's own faces are drawn in the base's colours and would come out
   wrong. With no body, the base's colours are used and each eye and mouth
   pixel takes the nearest of them.
-- `house` may set the wallpaper (`0x2700` to `0x2746`), the carpet (`0x2600`
-  to `0x2646`) and up to 16 pieces of furniture, which take the base's
+- `house` may set the wallpaper (`0x2700` to `0x2742`), the carpet (`0x2600`
+  to `0x2642`) and up to 16 pieces of furniture, which take the base's
   furniture spots in their room in reading order, each spot keeping its
   facing; pieces past the room's spots are left out, with a line in the Mod
-  log. `clothes` and `umbrella` are items; `moves_in: false` keeps them from
+  log. `clothes` is a shirt (`0x2400` to `0x24FE`) and `umbrella` an
+  umbrella (`0x2204` to `0x222B`); an item of another kind is refused by
+  `playac-mod check`. `moves_in: false` keeps them from
   moving in by themselves.
-- A villager keeps its base villager's voice. `voice` is read but not used,
-  and the Mods tab says so on the mod's row: leave it out.
+- A villager speaks with its base villager's voice. There is no `voice`
+  key: the game's voices are one per villager, not high or low.
 - Talk pools find a mod villager by its name, or by its key
   (`"villager": "yourname.pepper-town:pepper"`) when the name may be shared.
 - The game holds 17 mod villagers across every mod you have switched on, in
