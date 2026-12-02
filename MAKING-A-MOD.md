@@ -1702,12 +1702,23 @@ time):
   shop, so you can turn a customer away before seating them.
 - `game.item_price(item)`: the game's own price for the item in this town, to
   start yours from.
+- `game.city()`: `nil` at home and on a visit. In The City it is
+  `{ price_percent, haircut }`: the percent of a good's price The City's tills
+  take, and what a new look costs there.
+- `game.event_active(name)`: `true` while a game event runs in this town, `false`
+  when it does not, `nil` for a name the game does not know. The one name is
+  `"turnip_seller"`, the turnip seller's Sunday morning, which can run past noon.
+- `game.shop(id)`: what every mod's shops.json blocks say of a shop now, `nil`
+  when nothing applies: `{ name, open, price_percent, services, lines, goods }`.
+  A script that keeps a shop reads it to honour other mods' blocks; the game's
+  own salon and flower shop read `"barber"` and `"flower"` with it.
 - `game.player()` has `face` and `tone`: what the customer walked in with.
 
 **Rules**
 
 - Every room command is refused outside a mod building's interior
-  (`command-not-mod-room`), and every one is refused in The City.
+  (`command-not-mod-room`), and every one is refused in The City (only the
+  game's own salon and flower shop, which are mods too, run there).
 - `sell`, `buy_back`, `keeper_animate` and `close_shop_for` change what a
   visitor sees, so they need `"scope": "world"`. The rest change only this
   player and their own screen, and run on a visit too.
