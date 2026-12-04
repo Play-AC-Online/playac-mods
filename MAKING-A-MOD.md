@@ -1095,7 +1095,10 @@ still, so you model in that pose and nothing else. You get it from the game:
    split between two bones is refused if the second is over a quarter; under
    that it goes to the heavier one. Delete the guide body when you are done.
 4. **Colours.** A material's Base Color, or a picture texture (a PNG, 8 to 128
-   a side). At most 8 materials, 6,000 vertices and 12,000 triangles.
+   a side). At most 8 materials, 6,000 vertices and 12,000 triangles. Shade
+   your parts **Smooth** (Object, Shade Smooth): flat shading gives every
+   corner its own vertex, and a body of 724 vertices in Blender comes out
+   as 4,111, against 1,710 smooth.
 5. **Export.** File, Export, glTF 2.0: format glTF Binary (`.glb`), Limit
    to Selected Objects (the armature and your parts), Mesh with Apply
    Modifiers, Data with Skinning on and Shape Keys off, no animation.
@@ -1108,6 +1111,18 @@ still, so you model in that pose and nothing else. You get it from the game:
 The bones keep the names the rig gives them; a model with bones of other names
 is refused, as one with some parts on the skeleton and some not. A model too
 small or too large is drawn that size, so check it beside the guide.
+
+**Adding a part later** (a hat, a tail, a bow): add the mesh, give its vertices
+weight 1.0 in the group of the bone it rides (a hat rides `head`), then select
+it and your body and Join (Ctrl+J), so it shares the body's Armature modifier.
+A part left as an object of its own, without that modifier, is exported
+without the skin, and `playac-mod check` refuses the file ("mixes skinned and
+unskinned meshes"). Blender may print "divide by zero encountered in matmul"
+while exporting the rig: the file is fine.
+
+Importing the rig into Blender and exporting it again keeps the pose exactly:
+every vertex you do not touch comes back where it was. So you can open your
+`.glb` again, change it and export as often as you like.
 
 ## Scripts
 
