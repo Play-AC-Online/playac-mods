@@ -1,0 +1,18 @@
+{
+  "villagers": {
+    "clover": {
+      "name": "Clover",
+      "catchphrase": "woofles",
+      "species": "dog",
+      "personality": "normal",
+      "base": "Daisy",
+      "look": {
+        "textures": {
+          "body": "look/body.png",
+          "eyes": ["look/eye0.png", "look/eye1.png", "look/eye2.png"],
+          "mouths": ["look/mouth0.png", "look/mouth1.png"]
+        }
+      }
+    }
+  }
+}

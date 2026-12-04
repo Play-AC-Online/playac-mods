@@ -56,7 +56,10 @@ Start from an example repository or a starter kit:
 - **An example.** The [README](../README.md) lists the example repositories.
   Each is laid out like a mod repository of yours. Copy its files into a new
   folder.
-- **A starter kit.** Copy one folder out of [`templates/`](../templates/).
+- **A starter kit.** Copy one folder out of [`templates/`](../templates/):
+  textures, villager lines, a shop, a script, a
+  [building](../templates/building-kit/) or a
+  [villager](../templates/villager-kit/).
 
 Then:
 

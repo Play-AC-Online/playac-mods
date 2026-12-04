@@ -55,7 +55,10 @@ To see a mod work before you set anything up:
 4. Press **Restart now**.
 5. Talk to a villager. They say one of the kit's lines first.
 
-That is a mod.
+That is a mod. The same release has a kit for each kind: textures, a shop,
+a script, a **Building kit** (`playac-building-kit.zip`, a building you place
+in the map editor) and a **Villager kit** (`playac-villager-kit.zip`, a new
+villager). Their folders are in [`templates/`](../templates/).
 
 ## What you may share
 

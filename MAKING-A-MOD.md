@@ -809,6 +809,12 @@ The [Driftwood Kiosk example](examples/driftwood-kiosk/) is all of this in one
 mod: its own model, a room, Anchovy behind the counter, and a script that sells
 a cup of tea and a coconut.
 
+To start from the smallest whole building, copy the building kit,
+[`templates/building-kit/`](templates/building-kit/) in this repository, also
+a ZIP in its newest "Starter kits and AI pack" release: the tailor's shell in
+its own colours and sign, one layout, hours, a keeper, a room, and a script of
+one event, `keeper_talked`. Its README.txt says what each file does.
+
 1. **Name it.** Your mod id is the first part of the building's key, so keep it
    to 40 characters (`yourname.salon-town`). Pick the kind's name: lowercase
    letters, digits and dashes, at most 23 (`salon`). The key
@@ -973,6 +979,12 @@ arrived in API 1.2.
 
 The [Juniper example](examples/juniper/) is a peppy cat with a striped coat
 and lines of her own.
+
+To start from one, copy the villager kit,
+[`templates/villager-kit/`](templates/villager-kit/) in this repository, also a
+ZIP in its newest "Starter kits and AI pack" release: Clover, a dog standing in
+for Daisy, with her body, eyes and mouths painted in one set of colours, and a
+talk file. Its README.txt says what each file does.
 
 1. **Pick the base.** A villager of the same species whose place yours takes
    on the save. A town never holds both, so pick one players can do without.
