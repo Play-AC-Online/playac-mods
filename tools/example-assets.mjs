@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 /* example-assets.mjs - writes the pictures and the glTF model of the two
- * building and villager examples:
+ * building and villager examples, and the pictures of the two starter kits
+ * for them:
  *
  *   examples/driftwood-kiosk/model/kiosk.glb   the kiosk's model (pack makes kiosk.acm)
  *   examples/driftwood-kiosk/art/*.png         its floor, wall and map icon
  *   examples/juniper/look/*.png                Juniper's coat, eyes and mouths
+ *   templates/building-kit/art/*.png           the building kit's palette, sign, room and map icon
+ *   templates/villager-kit/look/*.png          the villager kit's coat, eyes and mouths
  *
  * They were made by this script rather than in Blender or a paint program so
  * anyone can make them again byte for byte. A model you make in Blender follows the same
@@ -270,3 +273,161 @@ write('driftwood-kiosk/model/kiosk.glb', glb('kiosk', prims, [
   { name: 'lamp', pbrMetallicRoughness: { baseColorFactor: [1, 0.78, 0.36, 1] }, extensions: { KHR_materials_unlit: {} } },
 ], [planks, awning, thatch, door, sign]));
 console.log(`the kiosk has ${prims.reduce((s, p) => s + p.idx.length / 3, 0)} triangles`);
+
+/* ---- the building and villager starter kits (templates/), drawn the same
+ * way: every pixel here, nothing from the game ---- */
+
+const TPL = path.join(here, '..', 'templates');
+const kit = (rel, bytes) => {
+  const p = path.join(TPL, rel);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, bytes);
+  console.log(`wrote templates/${rel} (${bytes.length} bytes)`);
+};
+
+/* The building kit: the tailor's shell in a sewing shop's colours. The
+ * palette is 16 by 2, summer on top and winter below, each pixel one of the
+ * 16 entries the shell's textures index (read off Able's textures for the
+ * Dream Suite): 0 clear (the cut-out round the sign), 1 to 4 the walls,
+ * 5 and 6 the door frame, 7 and 8 the roof's lighter tones, 9 the dark trim,
+ * 10 and 11 the trim, 12 the sign frames and window glass, 13 the woodwork
+ * (in winter the roof's dark), 14 and 15 the roof's darkest tones (in winter
+ * the snow on it). */
+const SHELL_SUMMER = [
+  [0, 0, 0, 0],
+  [184, 128, 96, 255], [206, 152, 116, 255], [226, 178, 138, 255], [240, 204, 166, 255],
+  [90, 56, 40, 255], [130, 84, 58, 255],
+  [204, 104, 84, 255], [228, 148, 124, 255],
+  [150, 104, 52, 255],
+  [230, 178, 72, 255], [255, 246, 218, 255],
+  [255, 220, 140, 255],
+  [96, 60, 40, 255],
+  [120, 44, 40, 255], [150, 58, 50, 255],
+];
+const SHELL_WINTER = SHELL_SUMMER.map((c, i) => ({
+  13: [120, 44, 40, 255],
+  14: [214, 228, 240, 255],
+  15: [190, 206, 226, 255],
+}[i] || c));
+kit('building-kit/art/palette.png', png(16, 2, (x, y) => (y ? SHELL_WINTER : SHELL_SUMMER)[x]));
+
+/* The sign, 64 square, drawn upright: the board is rows 0 to 30, the hanging
+ * shingle rows 32 to 59 of columns 0 to 29, the rest clear. A big button on a
+ * cream board with a needle and thread across it; a thimble on the shingle. */
+const S = {
+  clear: [0, 0, 0, 0],
+  field: [244, 232, 206, 255],
+  edge: [74, 48, 40, 255],
+  frame: [230, 178, 72, 255],
+  button: [168, 72, 60, 255],
+  buttonLight: [204, 104, 84, 255],
+  hole: [120, 44, 40, 255],
+  needle: [150, 156, 168, 255],
+  thread: [64, 132, 92, 255],
+  shingle: [206, 152, 116, 255],
+  thimble: [190, 196, 204, 255],
+  dimple: [130, 136, 146, 255],
+};
+const boardPixel = (x, y) => {
+  if (x === 0 || x === 63 || y === 0 || y === 30) return S.edge;
+  if (x <= 2 || x >= 61 || y <= 2 || y >= 28) return S.frame;
+  /* the button, centre (20, 15), radius 10, with four holes */
+  const dx = x - 20, dy = y - 15, r2 = dx * dx + dy * dy;
+  if (r2 < 100) {
+    for (const [hx, hy] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) if (Math.abs(dx - hx) <= 1 && Math.abs(dy - hy) <= 1) return S.hole;
+    if (r2 >= 72) return S.hole; /* the rim */
+    return dx + dy < -4 ? S.buttonLight : S.button;
+  }
+  /* a needle from (34, 22) up to (58, 8), its eye near the top */
+  const t = (x - 34) / 24, ny = 22 - t * 14;
+  if (t >= 0 && t <= 1 && Math.abs(y - ny) <= 0.6) return (x >= 54 && x <= 55) ? S.field : S.needle;
+  /* the thread, a wave under it */
+  if (x >= 32 && x <= 58 && Math.abs(y - (24 + Math.round(2 * Math.sin((x - 32) / 3)))) < 1) return S.thread;
+  return S.field;
+};
+const shinglePixel = (x, y) => {
+  /* the shingle is 30 wide and 28 tall: rows 32 to 59 */
+  const sx = x, sy = y - 32;
+  if (sx === 0 || sx === 29 || sy === 0 || sy === 27) return S.edge;
+  /* a thimble: a dome over a band, centre x 14.5 */
+  const dx = Math.abs(sx - 14.5);
+  if (sy >= 6 && sy <= 21 && dx <= 5 + (sy - 6) / 5) {
+    if (sy >= 19) return S.frame; /* the brass band */
+    if (sy <= 8 && dx > 3 + (sy - 6)) return S.shingle; /* round the top */
+    return ((Math.round(sx) + sy) % 3 === 0) ? S.dimple : S.thimble;
+  }
+  return S.shingle;
+};
+kit('building-kit/art/sign.png', png(64, 64, (x, y) => {
+  if (y <= 30) return boardPixel(x, y);
+  if (y >= 32 && y <= 59 && x <= 29) return shinglePixel(x, y);
+  return S.clear;
+}));
+
+/* The room: a parquet floor in two woods (128 square) and a wall of
+ * pale stripes over a wood panel (64 wide, 128 tall, the upper half first),
+ * each in a few colours. */
+kit('building-kit/art/floor.png', png(128, 128, (x, y) => {
+  const u = (x + y) & 31, v = (x - y) & 31;
+  const along = ((x >> 4) + (y >> 4)) & 1 ? u : v;
+  if (along === 0) return [110, 76, 52, 255];
+  return ((x >> 4) + (y >> 4)) & 1 ? [176, 128, 86, 255] : [196, 148, 104, 255];
+}));
+kit('building-kit/art/wall.png', png(64, 128, (x, y) => {
+  if (y < 84) return (x & 15) < 8 ? [240, 226, 200, 255] : [228, 206, 176, 255];
+  if (y < 88) return [230, 178, 72, 255];
+  if (y < 90) return [74, 48, 40, 255];
+  return (x & 15) === 15 ? [120, 82, 58, 255] : [160, 112, 78, 255];
+}));
+/* the map icon: a button, grey (the map draws it in its own ink) */
+kit('building-kit/art/map-icon.png', png(16, 16, (x, y) => {
+  const dx = x - 7.5, dy = y - 7.5, r2 = dx * dx + dy * dy;
+  if (r2 > 49) return [0, 0, 0, 0];
+  if ([[-2, -2], [2, -2], [-2, 2], [2, 2]].some(([hx, hy]) => Math.abs(dx - hx) < 1 && Math.abs(dy - hy) < 1)) return [0, 0, 0, 255];
+  return r2 > 30 ? [96, 96, 96, 255] : [255, 255, 255, 255];
+}));
+
+/* The villager kit: Clover, a cream dog with brown patches. As Juniper's,
+ * her body (64 by 32), eyes and mouths (32 by 16) take their colours from
+ * ONE set, at most 16, because the game draws all three with one palette. */
+const C = {
+  fur: [246, 226, 190, 255],
+  patch: [150, 96, 58, 255],
+  ink: [40, 28, 24, 255],
+  white: [255, 255, 255, 255],
+  iris: [96, 64, 40, 255],
+  nose: [60, 40, 36, 255],
+  mouth: [176, 70, 76, 255],
+};
+const PATCHES = [[10, 8, 7], [30, 22, 6], [50, 6, 8], [44, 26, 5], [20, 28, 4], [60, 18, 5], [2, 20, 5]];
+kit('villager-kit/look/body.png', png(64, 32, (x, y) => (
+  PATCHES.some(([cx, cy, r]) => (x - cx) ** 2 + (y - cy) ** 2 < r * r) ? C.patch : C.fur
+)));
+/* An eye 7 wide at centre cx; open is 0 (wide), 1 (half) or 2 (shut). */
+const cloverEye = (x, y, cx, open) => {
+  const dx = x - cx;
+  if (open === 2) return (y === 9 && Math.abs(dx) <= 3) || (y === 8 && Math.abs(dx) === 3) ? C.ink : null;
+  const top = open ? 7 : 5, bottom = 11;
+  if (y < top || y > bottom || Math.abs(dx) > 3) return null;
+  if (Math.abs(dx) === 3 && (y === top || y === bottom)) return null; /* rounded corners */
+  if (y === top || y === bottom || Math.abs(dx) === 3) return C.ink;
+  if (dx === -1 && y === top + 1) return C.white;
+  return Math.abs(dx) <= 1 ? C.ink : C.iris;
+};
+const cloverFace = (open) => png(32, 16, (x, y) => {
+  const e = cloverEye(x, y, 9, open) || cloverEye(x, y, 22, open);
+  if (e) return e;
+  if (x >= 18 && (x - 26) ** 2 + (y - 4) ** 2 < 16) return C.patch; /* a patch over one eye */
+  return C.fur;
+});
+['eye0', 'eye1', 'eye2'].forEach((n, i) => kit(`villager-kit/look/${n}.png`, cloverFace(i)));
+/* Mouths: 0 a closed smile under the nose, 1 open (talking). */
+const cloverMouth = (open) => png(32, 16, (x, y) => {
+  const dx = Math.abs(x - 15.5);
+  if (y >= 6 && y <= 7 && dx <= 1.5) return C.nose;
+  if (open) {
+    if (y >= 10 && y <= 13 && dx <= 3.5 - (y === 13 ? 1 : 0)) return y === 10 ? C.ink : C.mouth;
+  } else if ((y === 11 && dx >= 1 && dx <= 3.5) || (y === 12 && dx < 1)) return C.ink;
+  return C.fur;
+});
+['mouth0', 'mouth1'].forEach((n, i) => kit(`villager-kit/look/${n}.png`, cloverMouth(i)));

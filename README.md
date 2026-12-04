@@ -9,13 +9,13 @@ matches mod API level 1.
 
 | Folder | What it is |
 |---|---|
-| [`templates/`](templates/) | Starter kits. Copy one and edit it. |
+| [`templates/`](templates/) | Starter kits: textures, villager lines, a shop, a script, a [building](templates/building-kit/) and a [villager](templates/villager-kit/). Copy one and edit it. |
 | [`api/`](api/) | The API spec, JSON schemas and Lua types. |
 | [`errors/`](errors/) | Every error a mod can get, with the fix. |
 | [`ai/`](ai/) | Instructions for AI coding assistants. |
 | [`setup/`](setup/) | Setup guides, from a clean computer. |
 | [`cli/`](cli/) | The source of the `playac-mod` tool, with its [changelog](cli/CHANGELOG.md). |
-| [`tools/`](tools/) | The program that draws the texture kit's pictures, and a ZIP checker. |
+| [`tools/`](tools/) | The programs that draw the kits' and examples' pictures, and a ZIP checker. |
 | [`MAKING-A-MOD.md`](MAKING-A-MOD.md) | The file formats and the script API on one page, for reading offline. |
 | [`CONTRACT.md`](CONTRACT.md) | The full rule list every part of the game checks a mod against. |
 

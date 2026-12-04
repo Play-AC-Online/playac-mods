@@ -1,0 +1,30 @@
+{
+  "buildings": {
+    "shop": {
+      "name": "The Thimble",
+      "body": {
+        "shell": "tailor",
+        "palette": "art/palette.png",
+        "sign": "art/sign.png"
+      },
+      "layouts": [
+        { "name": "plain", "ground": "plain", "anchor": [8, 11] }
+      ],
+      "hours": { "open": 9, "close": 20, "closed_days": ["wednesday"] },
+      "keeper": { "npc": "Goldie", "x": 180, "z": 100 },
+      "interior": {
+        "floor": "art/floor.png",
+        "wall": "art/wall.png",
+        "furniture": [
+          { "item": "0x12A4", "x": 2, "z": 1 },
+          { "item": "0x1084", "x": 4, "z": 1 },
+          { "item": "0x10B4", "x": 6, "z": 2, "dir": 3 }
+        ],
+        "bgm": "shop",
+        "light": "warm"
+      },
+      "map": { "label": "Thimble", "icon": "art/map-icon.png" },
+      "lines": "shop"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "pools": [
+    {
+      "place": "topic",
+      "villager": "Clover",
+      "lines": [
+        "I counted my spots this morning. Still seven! I was worried one had wandered off, woofles.",
+        "Do you ever bury something and then forget where? Asking for a friend. The friend is me.",
+        "The breeze smells like apples today. Or maybe that's just you, woofles!"
+      ]
+    },
+    {
+      "place": "hello",
+      "villager": "Clover",
+      "season": "winter",
+      "lines": [
+        "Brr! My patches are the only warm part of me, woofles."
+      ]
+    }
+  ]
+}
