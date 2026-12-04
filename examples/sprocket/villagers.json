@@ -1,0 +1,23 @@
+{
+  "villagers": {
+    "sprocket": {
+      "name": "Sprocket",
+      "catchphrase": "clank",
+      "species": "cat",
+      "personality": "lazy",
+      "base": "Bob",
+      "look": {
+        "model": "look/sprocket.acm"
+      },
+      "house": {
+        "wall": "0x2700",
+        "floor": "0x2600",
+        "furniture": [
+          "0x1000",
+          "0x1008"
+        ]
+      },
+      "moves_in": true
+    }
+  }
+}

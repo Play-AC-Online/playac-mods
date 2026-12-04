@@ -1,0 +1,14 @@
+{
+  "pools": [
+    {
+      "place": "topic",
+      "villager": "Sprocket",
+      "chance": 100,
+      "lines": [
+        "Could you give my key a turn? I run down around lunchtime, clank.",
+        "I polished my ears this morning. You can see the whole sky in them!",
+        "Rain is the worst. I squeak for days afterwards, clank."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "api": 1,
+  "id": "example.sprocket",
+  "name": "Sprocket",
+  "version": "1.0.0",
+  "authors": ["Play AC Online"],
+  "description": "A new villager with a model of his own: Sprocket, a tin wind-up cat with a brass key in his back who says \"clank\". He walks and talks with the cat's own animations. Without the mod, the save shows Bob in his place, with his memories.",
+  "scope": "world",
+  "tags": ["villagers", "dialogue"],
+  "content": {
+    "villagers": "villagers.json",
+    "talk": "talk.json"
+  },
+  "assets_original": true
+}
