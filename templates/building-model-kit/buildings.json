@@ -21,8 +21,8 @@
         "floor": "art/floor.png",
         "wall": "art/wall.png",
         "furniture": [
-          { "item": "0x1584", "x": 3, "z": 3 },
-          { "item": "0x1584", "x": 4, "z": 3 }
+          { "item": "0x1584", "x": 2, "z": 3 },
+          { "item": "0x1584", "x": 6, "z": 3 }
         ],
         "models": [
           { "item": "0x1584", "model": "model/counter.acm", "height": 16, "sit": false }

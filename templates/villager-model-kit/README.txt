@@ -20,7 +20,7 @@ What is in the folder:
   without the mod, or a GameCube, meets Kiki in her house instead.
 - talk.json: lines only she says.
 
-Every shape here was made by a program (tools/model-kits.mjs in the
+Every shape here was made by a program (in the tools folder of the
 playac-mods repository) from Blender's own shapes, on the skeleton of the
 Sprocket example. Nothing in it comes from the game.
 

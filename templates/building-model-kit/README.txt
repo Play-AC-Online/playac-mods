@@ -2,8 +2,9 @@ My Model Building
 
 A starter kit for a building that is a 3D model of your own: a bakery, The
 Little Oven, that a player places in the map editor. Its room has a counter
-that is a model of your own too. Goldie keeps it from 7:00 to 19:00, and it
-is shut on Mondays. The kit installs as it is: try it first, then make it
+of bread on each side of Goldie, a model of your own too, and the tile in
+front of her is left clear so a player can walk up and talk. She keeps it
+from 7:00 to 19:00, and it is shut on Mondays. The kit installs as it is: try it first, then make it
 yours in Blender (https://www.blender.org, free, version 4.3 or later).
 
 What is in the folder:
@@ -21,9 +22,8 @@ What is in the folder:
   art/map-icon.png (16 square, grey): the room and the map's icon.
 - messages.json and main.lua: what the keeper says.
 
-Every model and picture here was made by a program (tools/model-kits.mjs
-and tools/example-assets.mjs in the playac-mods repository), from Blender's
-own shapes. Nothing in it comes from the game.
+Every model and picture here was made by a program (in the tools folder of
+the playac-mods repository), from Blender's own shapes. Nothing in it comes from the game.
 
 The rules a building's model keeps:
 
