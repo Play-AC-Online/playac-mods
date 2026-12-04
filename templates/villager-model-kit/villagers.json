@@ -1,0 +1,14 @@
+{
+  "villagers": {
+    "minty": {
+      "name": "Minty",
+      "catchphrase": "fresh",
+      "species": "cat",
+      "personality": "normal",
+      "base": "Kiki",
+      "look": {
+        "model": "look/villager.acm"
+      }
+    }
+  }
+}
