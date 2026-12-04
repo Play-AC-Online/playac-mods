@@ -19,7 +19,9 @@
  *                               a playac-mod newer than cli/ (1.2 or later)
  *
  * Blender 4.3 or later. Made again, a .blend's bytes differ (Blender stamps
- * each save); the .acm files come out the same. Runs in the playac-mods tree. */
+ * each save), and so may the villager's .acm by a few vertices: Blender's glTF
+ * exporter writes the same triangles in a different order from run to run.
+ * Runs in the playac-mods tree. */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

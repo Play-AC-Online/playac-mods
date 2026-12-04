@@ -103,11 +103,13 @@ def finish(name, path_blend, path_glb):
     o.data.name = name
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.mesh.quads_convert_to_tris()
+    bpy.ops.mesh.quads_convert_to_tris(quad_method="FIXED", ngon_method="CLIP")
     bpy.ops.object.mode_set(mode="OBJECT")
     print(f"[model-kit] {name}: {len(o.data.vertices)} vertices, {len(o.data.polygons)} triangles, "
           f"{len(o.data.materials)} materials")
-    bpy.ops.wm.save_as_mainfile(filepath=path_blend, compress=True)
+    # The scene alone, not the window manager: a save_as_mainfile also keeps the
+    # file browser's last folder, the author's home path, in the .blend.
+    bpy.data.libraries.write(path_blend, {bpy.context.scene}, path_remap="NONE", compress=True)
     bpy.ops.export_scene.gltf(filepath=path_glb, export_format="GLB", export_yup=True,
                               export_apply=True, export_animations=False)
     print(f"[model-kit] wrote {path_blend} and {path_glb}")

@@ -172,7 +172,7 @@ mod.object = arm
 bpy.ops.object.shade_smooth()
 bpy.ops.object.mode_set(mode="EDIT")
 bpy.ops.mesh.select_all(action="SELECT")
-bpy.ops.mesh.quads_convert_to_tris()
+bpy.ops.mesh.quads_convert_to_tris(quad_method="FIXED", ngon_method="CLIP")
 bpy.ops.object.mode_set(mode="OBJECT")
 bad = [v.index for v in body.data.vertices if sum(1 for w in v.groups if w.weight > 0.25) != 1]
 if bad:
@@ -180,7 +180,9 @@ if bad:
 bpy.ops.outliner.orphans_purge(do_recursive=True)
 print(f"[model-kit] villager: {len(body.data.vertices)} vertices, {len(body.data.polygons)} triangles, "
       f"{len(body.data.materials)} materials, on {len(arm.data.bones)} bones")
-bpy.ops.wm.save_as_mainfile(filepath=f"{KIT}/source/villager.blend", compress=True)
+# The scene alone, not the window manager: a save_as_mainfile also keeps the file
+# browser's last folder, the author's home path, in the .blend.
+bpy.data.libraries.write(f"{KIT}/source/villager.blend", {bpy.context.scene}, path_remap="NONE", compress=True)
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=f"{KIT}/source/villager.glb", export_format="GLB", export_skins=True,
                           export_animations=False, export_apply=False, export_yup=True, export_def_bones=False)
