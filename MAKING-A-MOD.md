@@ -950,8 +950,8 @@ arrived in API 1.2.
 - A name is at most 8 characters and a catchphrase at most 10. The species is
   one of the game's 32 and the personality one of its six.
 - A look is pictures over the species' body (a body 64 by 32 pixels, up to 8
-  eyes and 6 mouths at 32 by 16). A look of your own rigged model is coming
-  later (see [A villager's model](#a-villagers-model)): use pictures.
+  eyes and 6 mouths at 32 by 16), or a model of your own on the species'
+  skeleton (see [A villager's model](#a-villagers-model)).
 - **The body, eyes and mouths share one palette of 16 colours**: the game
   draws all three with one. More than 16 colours across them refuses the
   villager. With a body, bring the eyes and mouths too, in the body's colours:
@@ -1068,11 +1068,46 @@ textures, a double-sided awning and thatch, and unlit windows.
 
 ### A villager's model
 
-Coming later. The file format already has room for a look of
-`{ "model": "look/pepper.acm" }`, a mesh rigged to the skeleton every species
-shares, but nobody can make one yet: it has to be modelled on that skeleton's
-rest pose, and the model viewer does not export it. Until it does, give a
-villager a look of pictures.
+A villager can be a model of your own instead of pictures: `"look": { "model":
+"look/sprocket.acm" }`. The game walks, runs, turns and talks it with the
+species' own animations, so you model it once, standing, and never animate it.
+[`examples/sprocket/`](examples/sprocket/) is one, a tin wind-up cat.
+
+Every species shares one skeleton of 26 bones (`root`, `base`, the legs and
+feet, the tail, `chest`, the arms, `hand`, `neck`, `mouth`, `head` and the
+rest). The game fastens your model to it in one pose, the species standing
+still, so you model in that pose and nothing else. You get it from the game:
+
+1. **Get the rig.** Open the [model viewer](https://playaconline.com/viewer/),
+   pick a villager of the species your villager is (a cat for a cat), and press
+   **Save rig**. You get `<name>-rig.glb`: the 26 bones in the pose, with that
+   villager's body on them as a guide. It is made from your own copy of the
+   game and stays on your computer: it is for you to model over, never to share.
+2. **Model in Blender.** File, Import, glTF 2.0, and pick the file. Build your
+   villager over the guide body: about the same size (the head is half of a
+   villager's height), feet on the ground, facing -Y in Blender (the guide's
+   face shows you which way). **Do not move, turn or scale the bones**, and
+   do not apply a transform to the armature.
+3. **Fasten each part to one bone.** A villager is rigid parts, as the game's
+   own are: a forearm turns with `Larm2`, the head with `head`. Parent each part
+   to the armature with empty groups, then give each part's vertices weight 1.0
+   in one bone's group (Weight Paint, or the vertex group's Assign). A vertex
+   split between two bones is refused if the second is over a quarter; under
+   that it goes to the heavier one. Delete the guide body when you are done.
+4. **Colours.** A material's Base Color, or a picture texture (a PNG, 8 to 128
+   a side). At most 8 materials, 6,000 vertices and 12,000 triangles.
+5. **Export.** File, Export, glTF 2.0: format glTF Binary (`.glb`), Limit
+   to Selected Objects (the armature and your parts), Mesh with Apply
+   Modifiers, Data with Skinning on and Shape Keys off, no animation.
+6. **Check it.** Put the `.glb` in your mod folder, name the `.acm` beside it
+   in `villagers.json` (`look/sprocket.glb` becomes `look/sprocket.acm`), and
+   run `playac-mod check <folder>`. It converts the model and says what is
+   wrong: a bone it does not know, a vertex on two bones, a part too big.
+   `playac-mod pack` writes the `.acm` into the ZIP; the `.glb` stays out.
+
+The bones keep the names the rig gives them; a model with bones of other names
+is refused, as one with some parts on the skeleton and some not. A model too
+small or too large is drawn that size, so check it beside the guide.
 
 ## Scripts
 
