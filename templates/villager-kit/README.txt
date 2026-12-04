@@ -24,8 +24,8 @@ game draws all three with one palette. Paint all of them in the same
 colours. With a body, keep the eyes and mouths too: the base's own would be
 drawn in your colours and come out wrong.
 
-Every picture here was drawn by a program, tools/example-assets.mjs in the
-playac-mods repository. To see how a species' sheet is laid out, export it
+Every picture here was drawn by a program, the example-assets script in
+the tools folder of the playac-mods repository. To see how a species' sheet is laid out, export it
 from the model viewer (https://playaconline.com/viewer/) and paint your
 own at the same sizes. Ship only your own pixels.
 

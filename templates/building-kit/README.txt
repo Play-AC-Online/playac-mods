@@ -30,8 +30,8 @@ What is in the folder:
 - main.lua: what the keeper says when you talk to them, on keeper_talked.
   Here they greet you by name, and say something else after 18:00.
 
-Every picture here was drawn by a program, tools/example-assets.mjs in the
-playac-mods repository. Paint over them in any paint program: keep each
+Every picture here was drawn by a program, the example-assets script in
+the tools folder of the playac-mods repository. Paint over them in any paint program: keep each
 picture's size and its number of colours.
 
 1. Open mod.json in any text editor. Change "yourname" in "id" and
