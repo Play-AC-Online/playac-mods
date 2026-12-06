@@ -89,9 +89,13 @@ if SRC:
         if acm and "palette" in acm:
             h = acm["palette"][10]
             m.diffuse_color = tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)) + (1,)
+    # The glTF importer has packed the cobbles already. A second pack() of an
+    # image with no file path un-packs it, and the .blend then holds an empty
+    # image: the base drew as a flat pale strip in the game.
     for img in bpy.data.images:
         img.name = "cobbles"
-        img.pack()
+        if img.packed_file is None or tuple(img.size) == (0, 0):
+            sys.exit(f"[model-kit] image {img.name} is not packed: the .blend would lose it")
     sc = bpy.context.scene
     sc.unit_settings.system = "NONE"
     sc.frame_start = sc.frame_end = sc.frame_current = 1
@@ -110,6 +114,12 @@ if SRC:
     print(f"[model-kit] wrote {BLEND}")
 else:
     bpy.ops.wm.open_mainfile(filepath=BLEND)
+
+# Whichever way the scene came, every picture must be in the file: an image with
+# no pixels exports a material with no texture, and the converter draws it flat.
+for img in bpy.data.images:
+    if img.packed_file is None or tuple(img.size) == (0, 0):
+        sys.exit(f"[model-kit] image {img.name} has no pixels in {BLEND}")
 
 bpy.ops.export_scene.gltf(filepath=f"{KIT}/source/bakery.glb", export_format="GLB", export_yup=True,
                           export_extras=True, export_apply=True, export_animations=False)
