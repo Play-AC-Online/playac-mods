@@ -36,7 +36,8 @@ The rules a villager's model keeps:
 - At most 8 materials and 6,000 vertices. Use Shade Smooth on round parts:
   flat shading gives every corner a vertex of its own. A picture is a PNG
   from 8 to 128 pixels a side, each side a power of two.
-- She is about 46 units tall (46 m in Blender), her head half of that.
+- She is 45 units tall (one Blender unit is one game unit), her head half of
+  that.
 
 To model over a real villager instead, open the model viewer
 (https://playaconline.com/viewer/), pick a villager and press Save rig:
@@ -53,8 +54,8 @@ export: only share a model you made.
    list at https://playaconline.com/schemas/villagers.json. Never rename
    the key ("minty") once a town holds her: the save keeps her by it.
 4. Open source/villager.blend in Blender and make her yours. Then File,
-   Export, glTF 2.0: choose glTF Binary (.glb), leave Skinning on (under
-   Data, Armature, the default), and save it as look/villager.glb.
+   Export, glTF 2.0: choose glTF Binary (.glb), leave Data > Skinning
+   on (the default), and save it as look/villager.glb.
    Delete look/villager.acm: the tool makes a new one from your .glb.
 5. Run playac-mod check in the folder. It converts the .glb and lists
    anything the game would refuse. Then run playac-mod pack: it writes the

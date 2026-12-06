@@ -222,8 +222,8 @@ The rules the game holds her to:
 - at most 8 materials (Base Color only) and 6,000 vertices after export.
 
 Export: select the skeleton and the body, File > Export > glTF 2.0, format glTF
-Binary (.glb), Include: Selected Objects, Transform: +Y Up, Data: Armature >
-Export Deformation Bones Only off, Skinning on, Animation off. Save it as
+Binary (.glb), Include: Selected Objects, Transform: +Y Up, Data > Armature >
+Export Deformation Bones Only off, Data > Skinning on, Animation off. Save it as
 look/villager.glb and delete look/villager.acm: playac-mod check and pack
 make a new one from it.
 """)

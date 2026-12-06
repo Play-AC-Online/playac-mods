@@ -89,13 +89,13 @@ if SRC:
         if acm and "palette" in acm:
             h = acm["palette"][10]
             m.diffuse_color = tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)) + (1,)
-    # The glTF importer has packed the cobbles already. A second pack() of an
-    # image with no file path un-packs it, and the .blend then holds an empty
-    # image: the base drew as a flat pale strip in the game.
-    for img in bpy.data.images:
-        img.name = "cobbles"
-        if img.packed_file is None or tuple(img.size) == (0, 0):
-            sys.exit(f"[model-kit] image {img.name} is not packed: the .blend would lose it")
+    # The glTF importer has packed the cobbles already: never pack() it again. A
+    # second pack() of an image with no file path un-packs it, and the .blend
+    # then holds an empty image (the base drew as a flat pale strip in the game).
+    cob = bpy.data.materials.get("cobbles")
+    for n in (cob.node_tree.nodes if cob and cob.use_nodes else []):
+        if n.type == "TEX_IMAGE" and n.image:
+            n.image.name = "cobbles"
     sc = bpy.context.scene
     sc.unit_settings.system = "NONE"
     sc.frame_start = sc.frame_end = sc.frame_current = 1
@@ -112,8 +112,12 @@ if SRC:
     # also keeps the file browser's last folder, the author's home path.
     bpy.data.libraries.write(BLEND, {sc, *bpy.data.texts}, path_remap="NONE", compress=True)
     print(f"[model-kit] wrote {BLEND}")
-else:
-    bpy.ops.wm.open_mainfile(filepath=BLEND)
+
+# Export what the kit ships, not what is in memory: open the saved .blend, so a
+# write that dropped anything shows up here and not in a modder's Blender.
+bpy.ops.wm.open_mainfile(filepath=BLEND)
+if "README" not in bpy.data.texts:
+    sys.exit(f"[model-kit] {BLEND} has no README text")
 
 # Whichever way the scene came, every picture must be in the file: an image with
 # no pixels exports a material with no texture, and the converter draws it flat.

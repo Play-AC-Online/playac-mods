@@ -31,7 +31,12 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 /* PLAYAC_MOD_LIB: another copy of the CLI's lib/ (cli/ here is the released one). */
-const { glbToAcm } = await import(path.join(process.env.PLAYAC_MOD_LIB || path.join(ROOT, 'cli', 'lib'), 'convert.mjs'));
+const LIB = process.env.PLAYAC_MOD_LIB || path.join(ROOT, 'cli', 'lib');
+if (!fs.existsSync(path.join(LIB, 'convert.mjs'))) {
+  console.error(`model-kits: ${path.relative(process.cwd(), LIB) || '.'} has no convert.mjs: the models need playac-mod 1.2 or later. Set PLAYAC_MOD_LIB to its lib/ folder.`);
+  process.exit(1);
+}
+const { glbToAcm } = await import(path.join(LIB, 'convert.mjs'));
 
 function blender() {
   if (process.env.BLENDER) return process.env.BLENDER;
