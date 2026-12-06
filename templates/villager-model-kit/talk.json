@@ -1,0 +1,21 @@
+{
+  "pools": [
+    {
+      "place": "topic",
+      "villager": "Minty",
+      "lines": [
+        "I knitted this scarf myself. It took all winter, fresh!",
+        "Somebody told me I look like a leaf. I'm choosing to take that well.",
+        "Do you hear the river? I could listen to it all day, fresh."
+      ]
+    },
+    {
+      "place": "hello",
+      "villager": "Minty",
+      "season": "winter",
+      "lines": [
+        "See? I told you the scarf would come in handy, fresh!"
+      ]
+    }
+  ]
+}

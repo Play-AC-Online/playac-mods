@@ -64,7 +64,8 @@ my-mod.zip
   such as `.DS_Store`, `._*`, `.git/`, `.gitignore`, `.github/`, `.vscode/` and
   `.playac/`), `__MACOSX`, `Thumbs.db` and `node_modules` anywhere, and at the
   top of the mod `README.md`, `CHANGELOG.md`, `LICENSE` with any extension and
-  the `media/` folder. It keeps none of them and counts none toward a limit.
+  the `media/` and `source/` folders (`source/` is for your working files, a
+  `.blend` or a `.glb`, which the game never reads). It keeps none of them and counts none toward a limit.
   `playac-mod pack` leaves out the same files. A Finder ZIP of a whole mod
   repository works as it is.
 
@@ -815,6 +816,13 @@ a ZIP in its newest "Starter kits and AI pack" release: the tailor's shell in
 its own colours and sign, one layout, hours, a keeper, a room, and a script of
 one event, `keeper_talked`. Its README.txt says what each file does.
 
+To start from a model of your own, copy the building model kit,
+[`templates/building-model-kit/`](templates/building-model-kit/), also a ZIP in
+the same release: The Little Oven, a bakery modelled in Blender, with a counter
+of loaves drawn by a model of its own. Its `source/` folder holds both `.blend`
+files; change them in Blender, export each to glTF, and `playac-mod pack` turns
+them into the `model/` files the game draws.
+
 1. **Name it.** Your mod id is the first part of the building's key, so keep it
    to 40 characters (`yourname.salon-town`). Pick the kind's name: lowercase
    letters, digits and dashes, at most 23 (`salon`). The key
@@ -985,6 +993,12 @@ To start from one, copy the villager kit,
 ZIP in its newest "Starter kits and AI pack" release: Clover, a dog standing in
 for Daisy, with her body, eyes and mouths painted in one set of colours, and a
 talk file. Its README.txt says what each file does.
+
+To start from a model of your own, copy the villager model kit,
+[`templates/villager-model-kit/`](templates/villager-model-kit/), also a ZIP in
+the same release: Minty, a mint cat modelled in Blender on the villager
+skeleton. `source/villager.blend` holds the body and the skeleton it is bound
+to; keep each part on one bone, as [A villager's model](#a-villagers-model) says.
 
 1. **Pick the base.** A villager of the same species whose place yours takes
    on the save. A town never holds both, so pick one players can do without.

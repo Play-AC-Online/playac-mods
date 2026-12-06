@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "api": 1,
+  "id": "yourname.my-model-villager",
+  "name": "My Model Villager",
+  "version": "1.0.0",
+  "authors": ["yourname"],
+  "description": "A new villager with a 3D model of her own: Minty, a mint green cat in a blue shirt and a yellow scarf who says \"fresh\". She walks and talks with the cat's own animations. Without the mod, the save shows Kiki in her place.",
+  "scope": "world",
+  "tags": ["villagers", "dialogue"],
+  "content": {
+    "villagers": "villagers.json",
+    "talk": "talk.json"
+  },
+  "assets_original": true
+}

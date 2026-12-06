@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "api": 1,
+  "id": "yourname.my-model-building",
+  "name": "My Model Building",
+  "version": "1.0.0",
+  "authors": ["yourname"],
+  "description": "A bakery a player places in the map editor, built as a 3D model of my own, with a counter of my own in its room and a keeper who greets you by name.",
+  "scope": "world",
+  "tags": ["buildings"],
+  "content": {
+    "buildings": "buildings.json",
+    "messages": "messages.json"
+  },
+  "scripts": {
+    "main": "main.lua",
+    "events": ["keeper_talked"]
+  },
+  "assets_original": true
+}
