@@ -21,8 +21,10 @@
         "floor": "art/floor.png",
         "wall": "art/wall.png",
         "furniture": [
-          { "item": "0x1584", "x": 2, "z": 3 },
-          { "item": "0x1584", "x": 6, "z": 3 }
+          { "item": "0x1380", "x": 1, "z": 3 },
+          { "item": "0x1380", "x": 5, "z": 3 },
+          { "item": "0x10C4", "x": 1, "z": 1 },
+          { "item": "0x1170", "x": 6, "z": 1 }
         ],
         "bgm": "shop",
         "light": "warm"

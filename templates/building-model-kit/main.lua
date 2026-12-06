@@ -18,5 +18,5 @@ on("keeper_talked", function(e)
   if game.time().hour < 9 then
     return { line = { "Morning, " .. name .. "!", "First batch out of the oven. Mind, it's hot." } }
   end
-  return "Hello, " .. name .. "! Everything on the counter was baked today."
+  return "Hello, " .. name .. "! Everything on the counters was baked today."
 end)
