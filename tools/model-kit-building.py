@@ -90,8 +90,26 @@ def ellipsoid(name, m, at, r, seg=12, rings=7):
     return o
 
 
-def finish(name, path_blend, path_glb):
-    """Join every mesh into one object named name, triangulate, save and export."""
+def tidy_scene(collection, notes):
+    """What a modder opening the file should find: one named collection, plain
+    units (a tile is 40, not "40 m"), a one-frame timeline (nothing here
+    moves), and a README text in the Text Editor."""
+    sc = bpy.context.scene
+    sc.unit_settings.system = "NONE"
+    sc.frame_start = sc.frame_end = sc.frame_current = 1
+    col = bpy.data.collections.new(collection)
+    sc.collection.children.link(col)
+    for o in list(sc.collection.objects):
+        sc.collection.objects.unlink(o)
+        col.objects.link(o)
+    txt = bpy.data.texts.new("README")
+    txt.write(notes)
+
+
+def finish(name, collection, notes, path_blend, path_glb):
+    """Join every mesh into one object named name, its origin the model's
+    (the anchor, on the ground), and save and export. Faces stay quads in the
+    .blend, to edit; the glTF exporter makes the triangles."""
     meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     bpy.ops.object.select_all(action="DESELECT")
     for o in meshes:
@@ -101,18 +119,46 @@ def finish(name, path_blend, path_glb):
     o = bpy.context.active_object
     o.name = name
     o.data.name = name
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.mesh.quads_convert_to_tris(quad_method="FIXED", ngon_method="CLIP")
-    bpy.ops.object.mode_set(mode="OBJECT")
-    print(f"[model-kit] {name}: {len(o.data.vertices)} vertices, {len(o.data.polygons)} triangles, "
+    bpy.context.scene.cursor.location = (0, 0, 0)
+    bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+    tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
+    print(f"[model-kit] {name}: {len(o.data.vertices)} vertices, {len(o.data.polygons)} faces, {tris} triangles, "
           f"{len(o.data.materials)} materials")
+    tidy_scene(collection, notes)
     # The scene alone, not the window manager: a save_as_mainfile also keeps the
     # file browser's last folder, the author's home path, in the .blend.
-    bpy.data.libraries.write(path_blend, {bpy.context.scene}, path_remap="NONE", compress=True)
+    bpy.data.libraries.write(path_blend, {bpy.context.scene, *bpy.data.texts}, path_remap="NONE", compress=True)
     bpy.ops.export_scene.gltf(filepath=path_glb, export_format="GLB", export_yup=True,
                               export_apply=True, export_animations=False)
     print(f"[model-kit] wrote {path_blend} and {path_glb}")
+
+
+BAKERY_NOTES = """The Little Oven, a building for Play AC Online.
+
+One unit here is one game unit: a tile is 40. The origin is the anchor tile's
+centre, on the ground. The door faces -Y (the game's south, toward the camera).
+The footprint is x -60 to 60 and y -20 to 60, three tiles by two.
+
+Keep to at most 8 materials (Base Color only) and 6,000 vertices after export.
+Press Home in the viewport to see the whole model.
+
+Export: File > Export > glTF 2.0, format glTF Binary (.glb), Include: Selected
+Objects off, Transform: +Y Up on, Mesh: Apply Modifiers on. Save it as
+model/bakery.glb and delete model/bakery.acm: playac-mod check and pack make
+a new one from it.
+"""
+
+COUNTER_NOTES = """A counter of bread, a piece of furniture drawn by this model.
+
+One unit is one game unit: the counter stands on one tile, 40 by 40. The origin
+is the tile's centre, on the floor. Its front faces -Y.
+
+Keep to at most 8 materials and 6,000 vertices after export.
+
+Export: File > Export > glTF 2.0, format glTF Binary (.glb), +Y Up on. Save it
+as model/counter.glb and delete model/counter.acm: playac-mod check and pack
+make a new one from it.
+"""
 
 
 # ---- the bakery: 3 tiles wide, 2 deep, the door on the south (-Y) wall ----
@@ -184,7 +230,7 @@ for cx in (-35, 35):
                (x0, f, 35), (x0 + 4, f, 35), (x0 + 4, YS - 10, 29), (x0, YS - 10, 29)],
               [(0, 3, 2, 1), (4, 5, 6, 7), (3, 7, 6, 2), (0, 1, 5, 4), (0, 4, 7, 3), (1, 2, 6, 5)])
 
-finish("bakery", f"{KIT}/source/bakery.blend", f"{KIT}/source/bakery.glb")
+finish("bakery", "Bakery", BAKERY_NOTES, f"{KIT}/source/bakery.blend", f"{KIT}/source/bakery.glb")
 
 # ---- the counter: one tile, its front to the south, the origin on the floor ----
 reset()
@@ -199,7 +245,7 @@ box("kick", mat("trim", "#5c3a24"), (-17.5, -8.5, 0), (17.5, 8.5, 1.5))
 box("top", top, (-18, -9, 14), (18, 9, 15.5))
 box("tray", glass2, (-15, -6, 15.5), (15, 6, 16.2))
 for i, x in enumerate((-10, 0, 10)):
-    ellipsoid("loaf", bread if i != 1 else crust, (x, -1, 17.8), (4.2, 2.6, 2.2))
+    ellipsoid("loaf", bread if i != 1 else crust, (x, -1, 17.8), (4.2, 2.6, 2.2), seg=10, rings=5)
 box("price board", wood, (-3, 6, 15.5), (3, 7, 24))
 
-finish("counter", f"{KIT}/source/counter.blend", f"{KIT}/source/counter.glb")
+finish("counter", "Counter", COUNTER_NOTES, f"{KIT}/source/counter.blend", f"{KIT}/source/counter.glb")

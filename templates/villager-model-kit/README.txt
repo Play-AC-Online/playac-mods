@@ -54,8 +54,8 @@ export: only share a model you made.
    the key ("minty") once a town holds her: the save keeps her by it.
 4. Open source/villager.blend in Blender and make her yours. Then File,
    Export, glTF 2.0: choose glTF Binary (.glb), leave Skinning on (under
-   Data, Armature, the default), and save it as look/villager.glb. Delete look/villager.acm: the tool makes a new one
-   from your .glb.
+   Data, Armature, the default), and save it as look/villager.glb.
+   Delete look/villager.acm: the tool makes a new one from your .glb.
 5. Run playac-mod check in the folder. It converts the .glb and lists
    anything the game would refuse. Then run playac-mod pack: it writes the
    mod's ZIP.
