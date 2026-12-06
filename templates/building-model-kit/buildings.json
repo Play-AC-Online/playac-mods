@@ -1,12 +1,12 @@
 {
   "buildings": {
     "bakery": {
-      "name": "The Little Oven",
+      "name": "Moonlight Bakery",
       "body": {
         "model": "model/bakery.acm",
         "collision": {
-          "cells": [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0]],
-          "door": { "dx": 0, "dz": 1, "facing": "south" }
+          "cells": [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]],
+          "door": { "dx": 0, "dz": 2, "facing": "south" }
         }
       },
       "layouts": [
@@ -23,9 +23,6 @@
         "furniture": [
           { "item": "0x1584", "x": 2, "z": 3 },
           { "item": "0x1584", "x": 6, "z": 3 }
-        ],
-        "models": [
-          { "item": "0x1584", "model": "model/counter.acm", "height": 16, "sit": false }
         ],
         "bgm": "shop",
         "light": "warm"

@@ -1,18 +1,19 @@
 #!/usr/bin/env node
 /* model-kits.mjs - makes the model kits' Blender files and models (#4295):
  *
- *   templates/building-model-kit/source/bakery.blend, counter.blend
- *   templates/building-model-kit/model/bakery.acm, counter.acm
+ *   templates/building-model-kit/source/bakery.blend
+ *   templates/building-model-kit/model/bakery.acm
  *   templates/villager-model-kit/source/villager.blend
  *   templates/villager-model-kit/look/villager.acm
  *
- * Blender builds each model from its own primitives (model-kit-building.py,
- * model-kit-villager.py, beside this script), saves the .blend and exports a
- * .glb; the CLI's converter (cli/lib/convert.mjs, what `playac-mod pack` runs)
- * turns the .glb into the .acm the kit ZIP installs with, and the .glb is
- * deleted. The villager is modelled on Sprocket's skeleton
- * (examples/sprocket/look/sprocket.glb), so run example-rigged-villager.mjs
- * first if that changed.
+ * The bakery is Play AC Online's Dream Suite cottage (model-kit-building.py):
+ * given COTTAGE_GLB, the cottage as glTF from the game's own build, the .blend is
+ * made from it; without, the kit's .blend is exported as it is. Minty is built in
+ * Blender from its own primitives on Sprocket's skeleton (model-kit-villager.py;
+ * examples/sprocket/look/sprocket.glb, so run example-rigged-villager.mjs first if
+ * that changed). Each .blend is exported to a .glb, the CLI's converter
+ * (cli/lib/convert.mjs, what `playac-mod pack` runs) turns it into the .acm the
+ * kit ZIP installs with, and the .glb is deleted.
  *
  *   node tools/model-kits.mjs   BLENDER=<path> for a Blender not in /Applications
  *                               or on the PATH; PLAYAC_MOD_LIB=<lib folder> for
@@ -58,9 +59,10 @@ function convert(kit, name, to) {
 
 const building = path.join(ROOT, 'templates', 'building-model-kit');
 fs.mkdirSync(path.join(building, 'source'), { recursive: true });
-run('model-kit-building.py', building);
+/* COTTAGE_GLB: Play AC Online's Dream Suite cottage as glTF, to make the .blend
+ * afresh; without it the kit's own .blend is exported as it is. */
+run('model-kit-building.py', building, ...(process.env.COTTAGE_GLB ? [process.env.COTTAGE_GLB] : []));
 convert(building, 'bakery', 'model/bakery.acm');
-convert(building, 'counter', 'model/counter.acm');
 
 const villager = path.join(ROOT, 'templates', 'villager-model-kit');
 fs.mkdirSync(path.join(villager, 'source'), { recursive: true });

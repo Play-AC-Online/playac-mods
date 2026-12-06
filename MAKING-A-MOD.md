@@ -818,10 +818,12 @@ one event, `keeper_talked`. Its README.txt says what each file does.
 
 To start from a model of your own, copy the building model kit,
 [`templates/building-model-kit/`](templates/building-model-kit/), also a ZIP in
-the same release: The Little Oven, a bakery modelled in Blender, with a counter
-of loaves drawn by a model of its own. Its `source/` folder holds both `.blend`
-files; change them in Blender, export each to glTF, and `playac-mod pack` turns
-them into the `model/` files the game draws.
+the same release: the Moonlight Bakery, Play AC Online's Dream Suite cottage as
+a model to change. Its walls and roof wear the game's own planks and shingles,
+read from the player's disc, in colours the model names. Its `source/` folder
+holds the `.blend`; change it in Blender, export it to glTF with Custom
+Properties on, and `playac-mod pack` turns it into the `model/` file the game
+draws.
 
 1. **Name it.** Your mod id is the first part of the building's key, so keep it
    to 40 characters (`yourname.salon-town`). Pick the kind's name: lowercase
