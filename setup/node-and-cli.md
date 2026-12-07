@@ -133,7 +133,7 @@ npm install -g https://github.com/Play-AC-Online/playac-mods/releases/download/c
 
 This installs release 1.2.0 of the tool from its GitHub release in this repository. `npm` comes with Node.js.
 
-The SHA-256 of that file is `a4ec983a73d47de47a1dbbbcf3603b30878bf7e988c096b029f37b9ffdf203b3`. To check it yourself, download
+The SHA-256 of that file is `48d3f9845694311e8908f5227466ec5a6a82b40e6bec074478c07ec30d163f66`. To check it yourself, download
 the file, compare, and install the file you checked:
 
 ```bash
