@@ -14,8 +14,8 @@
   },
   "scripts": {
     "main": "main.lua",
-    "events": ["keeper_talked", "keeper_answered", "entered_room"]
+    "events": ["keeper_talked", "keeper_answered"]
   },
-  "permissions": ["sell", "keeper_animate"],
+  "permissions": ["sell"],
   "assets_original": true
 }

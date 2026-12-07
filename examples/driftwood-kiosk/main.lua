@@ -2,8 +2,7 @@
 --
 -- The building itself (its model, its room, where it may stand, its hours) is
 -- buildings.json. Everything the keeper says and does is this script, on the
--- room events and commands: keeper_talked, keeper_answered, cmd.sell and
--- cmd.keeper_animate.
+-- room events and commands: keeper_talked, keeper_answered and cmd.sell.
 
 local KIOSK = "example.driftwood-kiosk:kiosk"
 local COCONUT = 0x2807
@@ -11,10 +10,6 @@ local TEA_PRICE = 50 -- a service, so no item and no lowest price
 local COCONUT_PRICE = 600 -- an item may not sell below what Nook pays for it
 
 local asking = false
-
-on("entered_room", function(e)
-  if e.building == KIOSK then cmd.keeper_animate("follow") end
-end)
 
 on("keeper_talked", function(e)
   if e.building ~= KIOSK then return nil end

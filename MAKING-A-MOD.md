@@ -1190,7 +1190,7 @@ strings. A `cmd.*` call takes a number, `"0x2800"` or your mod's own
 | `button_pressed` | `{ button }`, when the player presses a button (see The player's buttons) | nothing |
 | `button_released` | `{ button }`, when the player lets go of one | nothing |
 | `player_acted` | `{ action, item, reaction }`, when you start an action such as shaking a tree (see The player) | nothing |
-| `entered_room`, `left_room`, `keeper_talked`, `keeper_answered`, `furniture_used`, `picked` | inside a mod building (see [Inside a building](#inside-a-building)) | see there |
+| `keeper_talked`, `keeper_answered`, `furniture_used`, `picker_changed` | inside a mod building (see [Inside a building](#inside-a-building)) | see there |
 
 No event runs in the title screen demo.
 
@@ -1720,18 +1720,18 @@ end)
 A mod building's keeper and room are yours to script (API 1.2). The Driftwood
 Kiosk example's `main.lua` is a whole shop in 50 lines. Every `building` field
 is the kind's key, `"<mod id>:<kind>"`: the room events go to every mod, so
-compare it with your own.
+compare it with your own. `scene_entered` carries the same key as `building`
+inside a mod building and none elsewhere, so it tells you the player came in
+or went out.
 
 **Events**
 
 | event | `e` | return |
 |---|---|---|
-| `entered_room` | `{ building }`, the player came into a mod building | nothing |
-| `left_room` | `{ building }`, the player left it, any way | nothing |
 | `keeper_talked` | `{ building, keeper = { name } }`, A on the keeper | a line, or `{ line, ask = { text, choices } }` |
 | `keeper_answered` | `{ building, choice, text }`, the answer to your keeper's question | the next line or question, or `nil` to end the talk |
-| `furniture_used` | `{ building, how, item, name, x, z, top }`: `how` is `"check"` (A facing a piece, `top` true for a good on it) or `"sat"` | for a check, a line or question the keeper walks over to say |
-| `picked` | `{ id, group, choice, done }`, the cursor moved in your `cmd.pick` panel (`done` false) or it closed (`done` true, `choice` 0 for cancel) | `{ ok = "label" }` to relabel the confirm button, or `nil` |
+| `furniture_used` | `{ building, how, item, name, x, z, top }`: `how` is `"check"` (A facing a piece, `top` true for a good on it) | for a check, a line or question the keeper walks over to say |
+| `picker_changed` | `{ id, group, choice, done }`, the cursor moved in your `cmd.show_picker` panel (`done` false) or it closed (`done` true, `choice` 0 for cancel) | `{ ok = "label" }` to relabel the confirm button, or `nil` |
 
 The keeper says your lines in their own talk window, with their name, voice and
 talk camera. With no handler that answers, the keeper says `<lines>.greeting`.
@@ -1746,18 +1746,15 @@ and a code, and send no `command_finished`):
   building's key. With no item it is a service, such as a haircut. An item's
   price may not be below what Nook pays for it. Refusals you will meet:
   `command-cannot-pay`, `command-no-room`.
-- `cmd.buy_back{ item, price }`: the keeper buys one of that item from the
-  pockets, inside a keeper talk; `item_sold` fires.
-- `cmd.camera(preset)`: `"chair"` frames the seated player's face, `"counter"`
+- `cmd.set_camera(preset)`: `"chair"` frames the seated player's face, `"counter"`
   the keeper, `"default"` gives the room its own camera back.
-- `cmd.keeper_animate(mode)`: `"follow"` (the keeper follows the customer round
-  the counter), `"stand"` or `"come"`.
-- `cmd.set_player_look{ face, tone, fitting }`: face 0 to 7 (the hair colour and
+- `cmd.set_look{ face, tone, fitting }`: face 0 to 7 (the hair colour and
   eyes), tone 0 to 8. With `fitting = true` the look is only tried on: the game
   puts back the look the player walked in with on every way out, unless you
   settle it with `{ keep = true }`. `{ undo = true }` puts it back now.
-- `cmd.close_shop_for{ building, minutes | until_hour, sign }`: shuts the door
-  with your sign and sends the keeper away, a keeper's day off. Set it again
+- `cmd.close_building{ building, minutes | until_hour, sign }`: shuts the door
+  of a building of your own with your sign and sends the keeper away, a
+  keeper's day off. Set it again
   from `day_started` or `hour_changed`: it is not saved.
 
 **Commands that return an id** and end in `command_finished` (one of each at a
@@ -1765,13 +1762,12 @@ time):
 
 - `cmd.seat_player{ x, z, facing }`: walks the player to the seat at that tile
   of the room and sits them; `via = "seated"`.
-- `cmd.stand_player()`: stands a seated player; `via = "stood"`.
 - `cmd.keeper_say(line)`: the keeper says a line outside a talk, and a seated
   player hears it without standing; `via = "said"`.
-- `cmd.pick{ title, groups, ok, cancel }`: a panel of choices over the game. A
+- `cmd.show_picker{ title, groups, ok, cancel }`: a panel of choices over the game. A
   group is `{ label, options = { { label, image } }, selected }`, and `image` is
   a PNG in your mod or `face:<n>` / `tone:<n>`, drawn in the player's own
-  colours. The player's moves come back as `picked`. `cmd.pick(nil)` closes
+  colours. The player's moves come back as `picker_changed`. `cmd.show_picker(nil)` closes
   your own panel.
 
 **Queries**
@@ -1780,9 +1776,6 @@ time):
   shop, so you can turn a customer away before seating them.
 - `game.item_price(item)`: the game's own price for the item in this town, to
   start yours from.
-- `game.city()`: `nil` at home and on a visit. In The City it is
-  `{ price_percent, haircut }`: the percent of a good's price The City's tills
-  take, and what a new look costs there.
 - `game.event_active(name)`: `true` while a game event runs in this town, `false`
   when it does not, `nil` for a name the game does not know. The one name is
   `"turnip_seller"`, the turnip seller's Sunday morning, which can run past noon.
@@ -1797,7 +1790,7 @@ time):
 - Every room command is refused outside a mod building's interior
   (`command-not-mod-room`), and every one is refused in The City (only the
   game's own salon and flower shop, which are mods too, run there).
-- `sell`, `buy_back`, `keeper_animate` and `close_shop_for` change what a
+- `sell` and `close_building` change what a
   visitor sees, so they need `"scope": "world"`. The rest change only this
   player and their own screen, and run on a visit too.
 - Each is its own permission: list the ones you call in `"permissions"`.
