@@ -3,6 +3,7 @@
  *
  *   templates/building-model-kit/source/bakery.blend
  *   templates/building-model-kit/model/bakery.acm
+ *   templates/building-model-kit/model/hd/        its HD pictures, under the game's texture names
  *   templates/villager-model-kit/source/villager.blend
  *   templates/villager-model-kit/look/villager.acm
  *
@@ -72,16 +73,20 @@ function nameHd(kit, to, r) {
   const dir = path.join(kit, 'model', 'hd');
   if (!fs.existsSync(dir)) return;
   const mats = readAcm(new Uint8Array(fs.readFileSync(path.join(kit, to)))).model.materials;
+  const want = new Set();
   for (const [i, name] of r.materialNames.entries()) {
-    const src = path.join(dir, `${name}.png`);
-    if (!fs.existsSync(src)) continue;
     const t = materialTextureName(mats[i]);
-    if (!t.name) throw new Error(`model/hd/${name}.png: material "${name}" ${t.why}`);
+    if (!t.name) continue;
     const label = materialLabel(name);
-    fs.renameSync(src, path.join(dir, `${label ? `${label}_` : ''}${t.name}.png`));
+    const file = `${label ? `${label}_` : ''}${t.name}.png`;
+    want.add(file);
+    const src = path.join(dir, `${name}.png`);
+    if (fs.existsSync(src)) fs.renameSync(src, path.join(dir, file));
   }
-  const left = fs.readdirSync(dir).filter((f) => !f.includes('tex1_'));
-  if (left.length) throw new Error(`model/hd: ${left.join(', ')} name no material of the bakery`);
+  /* a picture named for a texture the model no longer has (its low-res picture
+   * was repainted, so its hash moved) would never show: refuse it */
+  const stale = fs.readdirSync(dir).filter((f) => !want.has(f));
+  if (stale.length) throw new Error(`model/hd: ${stale.join(', ')} match no texture of the bakery now: make them again with BUILD_BAKERY=1, or name each after its material`);
   console.log(`named ${fs.readdirSync(dir).length} HD pictures in ${path.relative(ROOT, dir)}`);
 }
 

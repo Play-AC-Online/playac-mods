@@ -42,7 +42,7 @@ The rules a building's model keeps:
   the doorway on the front wall (Blender y -60). The game swings it out
   about its right-hand edge as the player walks in. The game's doors are
   about 40 wide and 60 tall, a head taller than the player: this one is x
-  -20 to 20, from the ground up. playac-mod check says when a leaf is out
+  -20 to 20, standing on the footing from z 6 to 66. playac-mod check says when a leaf is out
   of place or much too small.
 - At most 8 materials and 6,000 vertices. A material's colour is its Base
   Color; a picture is a PNG from 8 to 128 pixels a side, each side a power

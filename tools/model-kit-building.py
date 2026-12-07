@@ -46,7 +46,8 @@ ground. The door faces -Y (the game's south, toward the camera).
 
 The door is its own object, "door": the leaf, modelled closed. The game swings
 it out about its right-hand edge as you walk in, so keep it where it is (x -20
-to 20, 60 tall, on the front wall at y -60, the footprint's front edge): the
+to 20, standing on the footing from z 6 to 66, on the front wall at y -60, the
+footprint's front edge): the
 game's own doors are 40 wide and 60 tall, a head taller than the player.
 
 The pictures are in this file (Image Editor): front (the shop front round the
@@ -284,8 +285,7 @@ def stone():
 
 
 PAINTERS = {"front": front, "door": door, "side": side, "shingles": shingles, "trim": trim, "stone": stone}
-PICTURES = {name: paint_it() for name, paint_it in PAINTERS.items()}
-MATS = list(PICTURES)
+MATS = list(PAINTERS)
 
 
 def hd_pictures():
@@ -487,7 +487,8 @@ def build(mats, col):
 
 if BUILD:
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    mats = {name: material(name, make_image(name, PICTURES[name])) for name in MATS}
+    pictures = {name: paint_it() for name, paint_it in PAINTERS.items()}
+    mats = {name: material(name, make_image(name, pictures[name])) for name in MATS}
     sc = bpy.context.scene
     col = bpy.data.collections.new("Bakery")
     sc.collection.children.link(col)
