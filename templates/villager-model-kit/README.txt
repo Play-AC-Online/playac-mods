@@ -20,9 +20,11 @@ What is in the folder:
   without the mod, or a GameCube, meets Kiki in her house instead.
 - talk.json: lines only she says.
 
-Every shape here was made by a program (in the tools folder of the
-playac-mods repository) from Blender's own shapes, on the skeleton of the
-Sprocket example. Nothing in it comes from the game.
+Every shape and every picture here was made by a program (in the tools
+folder of the playac-mods repository), on the skeleton of the Sprocket
+example. Nothing in it comes from the game. Like the town's own villagers,
+her look is mostly in her pictures: the face is painted on the head, the
+shirt is a pattern, each in a few flat colours.
 
 The rules a villager's model keeps:
 
@@ -36,8 +38,8 @@ The rules a villager's model keeps:
 - At most 8 materials and 6,000 vertices. Use Shade Smooth on round parts:
   flat shading gives every corner a vertex of its own. A picture is a PNG
   from 8 to 128 pixels a side, each side a power of two.
-- She is 45 units tall (one Blender unit is one game unit), her head half of
-  that.
+- She is 54 units tall to the tips of her ears (one Blender unit is one
+  game unit), her head half of that: about as tall as the player.
 
 To model over a real villager instead, open the model viewer
 (https://playaconline.com/viewer/), pick a villager and press Save rig:

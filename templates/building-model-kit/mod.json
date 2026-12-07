@@ -10,7 +10,8 @@
   "tags": ["buildings"],
   "content": {
     "buildings": "buildings.json",
-    "messages": "messages.json"
+    "messages": "messages.json",
+    "textures_hd": "model/hd"
   },
   "scripts": {
     "main": "main.lua",

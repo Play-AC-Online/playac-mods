@@ -6,9 +6,9 @@
  *   templates/villager-model-kit/source/villager.blend
  *   templates/villager-model-kit/look/villager.acm
  *
- * The bakery is Play AC Online's Dream Suite cottage (model-kit-building.py):
- * given COTTAGE_GLB, the cottage as glTF from the game's own build, the .blend is
- * made from it; without, the kit's .blend is exported as it is. Minty is built in
+ * The Moonlight Bakery is a building of its own, modelled and painted in code
+ * (model-kit-building.py): with BUILD_BAKERY=1 its .blend is made afresh;
+ * without, the kit's .blend is exported as it is. Minty is built in
  * Blender from its own primitives on Sprocket's skeleton (model-kit-villager.py;
  * examples/sprocket/look/sprocket.glb, so run example-rigged-villager.mjs first if
  * that changed). Each .blend is exported to a .glb, the CLI's converter
@@ -37,6 +37,8 @@ if (!fs.existsSync(path.join(LIB, 'convert.mjs'))) {
   process.exit(1);
 }
 const { glbToAcm } = await import(path.join(LIB, 'convert.mjs'));
+const { readAcm } = await import(path.join(LIB, 'acm.mjs'));
+const { materialTextureName, materialLabel } = await import(path.join(LIB, 'texkey.mjs'));
 
 function blender() {
   if (process.env.BLENDER) return process.env.BLENDER;
@@ -60,14 +62,36 @@ function convert(kit, name, to) {
   fs.writeFileSync(path.join(kit, to), r.acm);
   fs.rmSync(glb);
   console.log(`wrote ${path.relative(ROOT, path.join(kit, to))}: ${r.stats.vertices} vertices, ${r.stats.triangles} triangles${r.stats.rigged ? ', rigged' : ''}`);
+  return r;
+}
+
+/* The HD pictures (#4330): the building script writes model/hd/<material>.png;
+ * a kit ZIP is installed as it is, with no pack to name them, so each is filed
+ * here under the texture name the game looks up, as pack would. */
+function nameHd(kit, to, r) {
+  const dir = path.join(kit, 'model', 'hd');
+  if (!fs.existsSync(dir)) return;
+  const mats = readAcm(new Uint8Array(fs.readFileSync(path.join(kit, to)))).model.materials;
+  for (const [i, name] of r.materialNames.entries()) {
+    const src = path.join(dir, `${name}.png`);
+    if (!fs.existsSync(src)) continue;
+    const t = materialTextureName(mats[i]);
+    if (!t.name) throw new Error(`model/hd/${name}.png: material "${name}" ${t.why}`);
+    const label = materialLabel(name);
+    fs.renameSync(src, path.join(dir, `${label ? `${label}_` : ''}${t.name}.png`));
+  }
+  const left = fs.readdirSync(dir).filter((f) => !f.includes('tex1_'));
+  if (left.length) throw new Error(`model/hd: ${left.join(', ')} name no material of the bakery`);
+  console.log(`named ${fs.readdirSync(dir).length} HD pictures in ${path.relative(ROOT, dir)}`);
 }
 
 const building = path.join(ROOT, 'templates', 'building-model-kit');
 fs.mkdirSync(path.join(building, 'source'), { recursive: true });
-/* COTTAGE_GLB: Play AC Online's Dream Suite cottage as glTF, to make the .blend
- * afresh; without it the kit's own .blend is exported as it is. */
-run('model-kit-building.py', building, ...(process.env.COTTAGE_GLB ? [process.env.COTTAGE_GLB] : []));
-convert(building, 'bakery', 'model/bakery.acm');
+/* BUILD_BAKERY=1: make the bakery's .blend afresh from model-kit-building.py's
+ * own geometry and pictures; without it the kit's own .blend is exported as it is. */
+if (process.env.BUILD_BAKERY) fs.rmSync(path.join(building, 'model', 'hd'), { recursive: true, force: true });
+run('model-kit-building.py', building, ...(process.env.BUILD_BAKERY ? ['--build'] : []));
+nameHd(building, 'model/bakery.acm', convert(building, 'bakery', 'model/bakery.acm'));
 
 const villager = path.join(ROOT, 'templates', 'villager-model-kit');
 fs.mkdirSync(path.join(villager, 'source'), { recursive: true });
