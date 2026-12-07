@@ -159,6 +159,9 @@ def face_picture():
     # Tabby marks: three on the forehead (the middle one shared by both sides).
     for c, half in ((0, 4.5), (17, 3.6)):
         paint(a, (np.abs(az - c) < half * (1 - (el - 38) / 34)) & (el > 38), STRIPE)
+    # The face sits high on the head: every feature below is placed 6 degrees
+    # above its nominal latitude.
+    el = el - 6
     # A cream muzzle under the nose.
     muzzle = ellipse(az, el, 9, -22, 16, 12) | ellipse(az, el, 0, -16, 11, 11)
     a[muzzle] = np.where((lvl[muzzle] < -0.2)[:, None], rgb(CREAM[1]), rgb(CREAM[0]))
@@ -385,21 +388,21 @@ def ring_of(bone, mat, c, R, r, seg=14, sides=6, u_scale=2.0):
 
 
 # The head: half her height and twice the shirt's width, as the town's own
-# villagers are. Its face is painted (face_picture); its shape is wider than tall,
-# fuller at the cheeks, with a flat face plane in front for the face to sit on.
-HEAD = Vector((0, 0.6, 33.4))
-HR = (17.0, 14.0, 13.2)
+# villagers are. Its face is painted (face_picture); its shape is round, a little
+# wider than tall, with a flat face plane in front for the face to sit on.
+HEAD = Vector((0, 0.6, 35.0))
+HR = (15.2, 13.6, 14.6)
 
 
 def head_shape(p, az, el):
     q = p - HEAD
     lo = max(0.0, -q.z / HR[2])
     hi = max(0.0, q.z / HR[2])
-    q.x *= 1 + 0.12 * lo - 0.07 * hi          # fuller cheeks, a narrower crown
+    q.x *= 1 + 0.05 * lo                       # cheeks a touch fuller, the crown round
     if q.y < 0:                                # a flatter face plane in front
         t = -q.y / HR[1]
-        q.y = -HR[1] * (t - 0.3 * t ** 3)
-    q.z *= 1 - 0.06 * lo
+        q.y = -HR[1] * (t - 0.2 * t ** 3)
+    q.z *= 1 - 0.03 * lo
     return HEAD + q
 
 
@@ -408,17 +411,17 @@ ball("head", M_FACE, HEAD, HR, seg=18, rings=10, shape=head_shape)
 # Ears: flat, wide-based triangles, a thin wedge leaning out, the pink inside
 # laid on the front face. Flat shaded, so the wedge keeps its crisp edges.
 def ear(s):
-    tilt = math.radians(20)
+    tilt = math.radians(24)
     up = Vector((math.sin(tilt) * s, 0.12, math.cos(tilt))).normalized()
     side = Vector((math.cos(tilt), 0, -math.sin(tilt) * s))
     front = side.cross(up).normalized()
     if front.y > 0:
         front = -front
     front = (front + Vector((0, 0, 0.18))).normalized()   # the face of the ear looks a little up
-    base = Vector((8.4 * s, 0.6, 42.4))
-    tall = 10.5
-    outline = [base - side * 5.0, base + side * 5.0, base + up * tall + side * (0.8 * s)]
-    thick = lambda p: 0.85 - 0.65 * max(0.0, min(1.0, (p - base).dot(up) / tall))
+    base = Vector((7.8 * s, 0.8, 44.6))
+    tall = 13.5
+    outline = [base - side * 6.2, base + side * 6.2, base + up * tall + side * (0.8 * s)]
+    thick = lambda p: 0.95 - 0.7 * max(0.0, min(1.0, (p - base).dot(up) / tall))
     ctr = (outline[0] + outline[1] + outline[2]) / 3
     inner = [ctr + (p - ctr) * 0.6 - up * 0.9 for p in outline]
     fr = [p + front * thick(p) for p in outline]
@@ -535,7 +538,7 @@ for o in list(sc.collection.objects):
     col.objects.link(o)
 bpy.data.texts.new("README").write("""Minty, a villager for Play AC Online.
 
-One unit here is one game unit; Minty is 54 tall to the tips of her ears, her
+One unit here is one game unit; Minty is 57 tall to the tips of her ears, her
 head half of that. The skeleton is the one every villager shares, in the pose
 the game binds a model in. She faces -Y (the game's south, toward the camera).
 

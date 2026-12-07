@@ -38,7 +38,7 @@ The rules a villager's model keeps:
 - At most 8 materials and 6,000 vertices. Use Shade Smooth on round parts:
   flat shading gives every corner a vertex of its own. A picture is a PNG
   from 8 to 128 pixels a side, each side a power of two.
-- She is 54 units tall to the tips of her ears (one Blender unit is one
+- She is 57 units tall to the tips of her ears (one Blender unit is one
   game unit), her head half of that: about as tall as the player.
 
 To model over a real villager instead, open the model viewer
