@@ -939,9 +939,10 @@ building in the map editor's Buildings tab.
 Since API 1.2 a building made from your own model can have a door that swings open when the player walks in, like the shops in town.
 
 - In Blender, make the door its own object and name it `door`. Model it closed, in place: in the doorway, standing on the front wall line.
+- Make it the size of the game's doors, about 40 wide and 60 tall (one tile wide, a tile and a half tall), standing on the ground, and make the walls taller than that. A smaller door looks like a doll's door next to the player.
 - The door swings out about its right-hand edge (as you face the building), at the middle of its thickness. Put the hinge side there; you do not set a pivot.
 - Cut a hole in the front wall behind the door and put something dark behind it, so the open doorway does not show the sky or the inside of the wall.
-- `playac-mod check` tells you, with the numbers, when the door is not in the doorway that `collision.door` sets in `buildings.json`, or not on the front wall line.
+- `playac-mod check` tells you, with the numbers, when the door is not in the doorway that `collision.door` sets in `buildings.json`, not on the front wall line, or much smaller than the game's doors.
 - A model without a `door` object works as before; its door just does not open.
 
 ### Placing it, and what a town keeps
