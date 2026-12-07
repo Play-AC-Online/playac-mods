@@ -1086,7 +1086,10 @@ textures, a double-sided awning and thatch, and unlit windows.
 
 A villager can be a model of your own instead of pictures: `"look": { "model":
 "look/sprocket.acm" }`. The game walks, runs, turns and talks it with the
-species' own animations, so you model it once, standing, and never animate it.
+villagers' own animations, so you model it once, standing, and never animate it.
+You can still watch it move before you play: the rig below carries every one of
+those animations, and the [villager model kit](templates/villager-model-kit/)
+plays them on your model in Blender.
 [`examples/sprocket/`](examples/sprocket/) is one, a tin wind-up cat.
 
 Every species shares one skeleton of 26 bones (`root`, `base`, the legs and
@@ -1097,8 +1100,10 @@ still, so you model in that pose and nothing else. You get it from the game:
 1. **Get the rig.** Open the [model viewer](https://playaconline.com/viewer/),
    pick a villager of the species your villager is (a cat for a cat), and press
    **Save rig**. You get `<name>-rig.glb`: the 26 bones in the pose, with that
-   villager's body on them as a guide. It is made from your own copy of the
-   game and stays on your computer: it is for you to model over, never to share.
+   villager's body on them as a guide, and every animation villagers play
+   (walk, run, idle, talk, greet and the rest, about 250, at 30 frames a
+   second). It is made from your own copy of the game and stays on your
+   computer: it is for you to model over, never to share.
 2. **Model in Blender.** File, Import, glTF 2.0, and pick the file. Build your
    villager over the guide body: about the same size (the head is half of a
    villager's height), feet on the ground, facing -Y in Blender (the guide's
@@ -1117,7 +1122,10 @@ still, so you model in that pose and nothing else. You get it from the game:
    as 4,111, against 1,710 smooth.
 5. **Export.** File, Export, glTF 2.0: format glTF Binary (`.glb`), Limit
    to Selected Objects (the armature and your parts), Mesh with Apply
-   Modifiers, Data with Skinning on and Shape Keys off, no animation.
+   Modifiers, Data with Skinning on and Shape Keys off, Animation off. The
+   export writes the bones' rest pose whatever animation is showing; with
+   Animation on it would also carry the game's animations, which
+   `playac-mod check` warns about.
 6. **Check it.** Put the `.glb` in your mod folder, name the `.acm` beside it
    in `villagers.json` (`look/sprocket.glb` becomes `look/sprocket.acm`), and
    run `playac-mod check <folder>`. It converts the model and says what is
@@ -1139,6 +1147,15 @@ while exporting the rig: the file is fine.
 Importing the rig into Blender and exporting it again keeps the pose exactly:
 every vertex you do not touch comes back where it was. So you can open your
 `.glb` again, change it and export as often as you like.
+
+**Watching it move.** The rig's animations are the same ones the game plays on
+your model, sampled from the game's own data. Imported with the rig, each is an
+action on its armature: pick one in the Dope Sheet's Action Editor and scrub
+the timeline. In the villager model kit, open the text **Import animations**
+in Blender's Text Editor and Run Script: it asks for your `<name>-rig.glb` and
+puts every animation on the kit's skeleton, so your own model moves as it will
+in the game. Like the rig, the animations are the game's: run **Remove
+animations** before you share a `.blend` or put it in a repository.
 
 ## Scripts
 

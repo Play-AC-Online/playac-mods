@@ -45,6 +45,16 @@ it saves the same skeleton with that villager's body as a guide, read from
 your own game. Model your own body over it and delete the guide before you
 export: only share a model you made.
 
+To watch her move: the game plays its own villager animations on her, and
+the rig from Save rig carries every one of them (walk, run, idle, talk,
+greet and the rest). Pick a villager of her species (a cat) and Save rig.
+In Blender, open the Text Editor, choose the text "Import animations" and
+Text, Run Script; pick the <name>-rig.glb file. Each animation becomes an
+action on the skeleton: choose one in the Dope Sheet's Action Editor and
+scrub the timeline. The animations are the game's, made from your copy:
+run the text "Remove animations" before you share the .blend or put it in a
+repository. They never go into the mod.
+
 1. Get the playac-mod tool: https://playaconline.com/modding/cli/
 2. Open mod.json in any text editor. Change "yourname" in "id" and
    "authors" to your own name (lower case letters, digits and dashes), and
@@ -55,7 +65,7 @@ export: only share a model you made.
    the key ("minty") once a town holds her: the save keeps her by it.
 4. Open source/villager.blend in Blender and make her yours. Then File,
    Export, glTF 2.0: choose glTF Binary (.glb), leave Data > Skinning
-   on (the default), and save it as look/villager.glb.
+   on (the default), turn Animation off, and save it as look/villager.glb.
    Delete look/villager.acm: the tool makes a new one from your .glb.
 5. Run playac-mod check in the folder. It converts the .glb and lists
    anything the game would refuse. Then run playac-mod pack: it writes the
