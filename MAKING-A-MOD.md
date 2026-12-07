@@ -299,6 +299,18 @@ own: the saved pictures are the game's, for the layout only. The mod list
 refuses an unchanged copy of a texture from the game or the HD pack, and a
 moderator sees every texture.
 
+### HD-only textures
+
+Since API 1.2 a mod can ship bigger pictures that show only for players with an HD texture pack on, and keep its low-res look for everyone else. Name a folder of them in `mod.json`:
+
+```json
+"content": { "textures": "textures", "textures_hd": "textures-hd" }
+```
+
+- Files there are named exactly as in `textures/`, by the same rules and limits. With an HD pack on, a file there beats the same name in any mod's `textures/` and in the HD pack. With the pack off the game never opens the folder.
+- Keep it a folder of its own, beside `textures/`, never inside it.
+- For a model of your own (a `.glb`), name the picture after the model's material: `model/hd/front.png` for the material `front`, with `"textures_hd": "model/hd"`. `playac-mod pack` gives it its texture name. `playac-mod check` says when a picture names no material, is not a power of two on each side, is over 2048, or is not bigger than the texture it replaces. A material that uses a texture from the disc (`disc:...`) cannot get an HD picture.
+
 ### Reference
 
 Names:
@@ -921,6 +933,16 @@ building in the map editor's Buildings tab.
   put your model's door there.
 - The model's origin is the centre of the anchor tile, on the ground, and its
   front faces south (+z in glTF).
+
+### A door that opens
+
+Since API 1.2 a building made from your own model can have a door that swings open when the player walks in, like the shops in town.
+
+- In Blender, make the door its own object and name it `door`. Model it closed, in place: in the doorway, standing on the front wall line.
+- The door swings out about its right-hand edge (as you face the building), at the middle of its thickness. Put the hinge side there; you do not set a pivot.
+- Cut a hole in the front wall behind the door and put something dark behind it, so the open doorway does not show the sky or the inside of the wall.
+- `playac-mod check` tells you, with the numbers, when the door is not in the doorway that `collision.door` sets in `buildings.json`, or not on the front wall line.
+- A model without a `door` object works as before; its door just does not open.
 
 ### Placing it, and what a town keeps
 
