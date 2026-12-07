@@ -5,7 +5,12 @@
 #     <playac-mods>/templates/villager-model-kit
 #
 # Writes, in the kit folder:
-#   source/villager.blend   Minty, on the villager skeleton, to edit in Blender
+#   source/villager.blend   Minty, on the villager skeleton, to edit in Blender,
+#                           with two scripts in its Text Editor (#4325): "Import
+#                           animations" (model-kit-villager-anims.py) puts every
+#                           villager animation from a rig the model viewer saved
+#                           on her skeleton, to preview; "Remove animations" takes
+#                           them out again. The .blend itself holds no animation.
 #   source/villager.glb     its export (model-kits.mjs converts it to
 #                           look/villager.acm and deletes it)
 #
@@ -35,6 +40,7 @@
 #   - at most 8 materials and 6,000 vertices after conversion: smooth shading
 #     keeps the count down (flat shading gives every corner its own vertex).
 import math
+import os
 import sys
 
 import bpy
@@ -521,6 +527,7 @@ bpy.ops.outliner.orphans_purge(do_recursive=True)
 sc = bpy.context.scene
 sc.unit_settings.system = "NONE"
 sc.frame_start = sc.frame_end = sc.frame_current = 1
+sc.render.fps = 30  # the game's animation rate, for the animations a modder imports
 col = bpy.data.collections.new("Minty")
 sc.collection.children.link(col)
 for o in list(sc.collection.objects):
@@ -543,8 +550,8 @@ them in the Image Editor, or paint your own.
 The rules the game holds her to:
 - each part is rigid: every vertex in exactly one vertex group, named for its
   bone, at weight 1 (Edit Mode, Object Data > Vertex Groups, Assign);
-- never rename, add or move a bone, and never pose the skeleton: it stays in
-  its rest pose;
+- never rename, add or move a bone, and never change the skeleton's rest pose
+  (Edit Mode on the armature);
 - one mesh, parented to the skeleton, with one Armature modifier;
 - at most 8 materials (Base Color only) and 6,000 vertices after export.
 
@@ -553,9 +560,45 @@ Binary (.glb), Include: Selected Objects, Transform: +Y Up, Data > Armature >
 Export Deformation Bones Only off, Data > Skinning on, Animation off. Save it as
 look/villager.glb and delete look/villager.acm: playac-mod check and pack
 make a new one from it.
+
+The game moves her with its own animations. To watch them on your model here,
+save a rig from the model viewer (https://playaconline.com/viewer/, a villager
+of her species, Save rig), open the text "Import animations" and Run Script
+(Alt P), and pick the rig. Every animation becomes an action on the skeleton:
+pick one in the Dope Sheet's Action Editor and scrub the timeline. They are the
+game's own, made from your copy: run "Remove animations" before you share this
+file or put it in a repository. Export with Animation off as above; the export
+writes the skeleton's rest pose whatever action is showing.
 """)
+here = os.path.dirname(os.path.abspath(__file__))
+with open(os.path.join(here, "model-kit-villager-anims.py"), encoding="utf-8") as f:
+    bpy.data.texts.new("Import animations").write(f.read())
+bpy.data.texts.new("Remove animations").write('''# Remove animations: every action in this file goes, and the skeleton goes
+# back to its rest pose. Run it (Text > Run Script) before you share this .blend
+# or put it in a repository: animations imported from a rig are the game's own.
+import bpy
+
+for o in bpy.data.objects:
+    if o.animation_data:
+        o.animation_data_clear()
+    if o.pose:
+        for pb in o.pose.bones:
+            pb.location = (0, 0, 0)
+            pb.rotation_quaternion = (1, 0, 0, 0)
+            pb.rotation_euler = (0, 0, 0)
+            pb.scale = (1, 1, 1)
+n = len(bpy.data.actions)
+for a in list(bpy.data.actions):
+    bpy.data.actions.remove(a)
+sc = bpy.context.scene
+sc.frame_start = sc.frame_end = 1
+sc.frame_set(1)
+print(f"[remove-animations] {n} actions removed")
+''')
 
 tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
+if bpy.data.actions:
+    raise SystemExit(f"[model-kit] FAIL the .blend would carry {len(bpy.data.actions)} actions: a kit ships no animation")
 print(f"[model-kit] villager: {len(body.data.vertices)} vertices, {len(body.data.polygons)} faces, {tris} triangles, "
       f"{len(body.data.materials)} materials, on {len(arm.data.bones)} bones")
 # The scene alone, not the window manager: a save_as_mainfile also keeps the file
