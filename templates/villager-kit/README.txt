@@ -53,4 +53,4 @@ villagers.json takes more: "voice_of" (whose voice she speaks with),
 "clothes", "umbrella", "house" (her wallpaper, carpet and furniture) and
 "moves_in". The Juniper example in the playac-mods repository
 (examples/juniper) has a house, and the guide has every field:
-https://playaconline.com/modding/guides/more-targets/#villagers
+https://playaconline.com/modding/guides/villagers/

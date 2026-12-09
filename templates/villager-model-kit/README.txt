@@ -79,4 +79,6 @@ repository. They never go into the mod.
 
 A villager changes the town, so this is a World mod ("scope": "world"),
 and a friend who visits needs it too. For every field, the guide:
-https://playaconline.com/modding/guides/more-targets/#villagers
+https://playaconline.com/modding/guides/villagers/
+For making her model in Blender, the models guide:
+https://playaconline.com/modding/guides/models/

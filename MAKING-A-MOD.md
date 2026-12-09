@@ -1048,8 +1048,9 @@ to; keep each part on one bone, as [A villager's model](#a-villagers-model) says
 
 ## Models
 
-A building's body or a room can be your own model (a villager's comes later). Make it
-in Blender (or anything that writes glTF 2.0), export a `.glb`, put it in your
+A building's body, a room or a villager can be your own model (a villager's
+has its own steps, in [A villager's model](#a-villagers-model)). Make it in
+Blender (or anything that writes glTF 2.0), export a `.glb`, put it in your
 mod folder and name it with `.acm` where your file wants a model:
 `playac-mod pack` converts it, and `playac-mod check` converts it too, to show
 problems early. A `.glb` is never part of a package, and a folder that holds a

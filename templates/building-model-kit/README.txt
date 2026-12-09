@@ -74,4 +74,6 @@ building by its key. A building changes the town, so this is a World mod
 ("scope": "world"), and a friend who visits needs it too.
 
 For every field and a building that sells things, the guide:
-https://playaconline.com/modding/guides/more-targets/#buildings
+https://playaconline.com/modding/guides/buildings/
+For making the model in Blender, the models guide:
+https://playaconline.com/modding/guides/models/
