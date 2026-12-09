@@ -925,12 +925,15 @@ building in the map editor's Buildings tab.
   `playac-mod pack` makes the `.acm` and leaves the `.glb` out of the ZIP.
 - `cells` are the tiles the building covers, `[dx, dz]` from the anchor (east
   and south are positive), the anchor `[0, 0]` among them, 1 to 15 tiles within
-  4 of it. Today the game makes the cells within one tile of the anchor solid
-  (a 3 by 3 square), so keep the walls there.
+  4 of it. Every cell you list is solid, so the player walks round the whole
+  building: keep the walls on the tiles you list.
 - `door` is the doorstep: the tile the player stands on to knock, next to the
   building and not one of its cells. `facing` is the side of the building the
-  door is on. The way in is the doorstep's edge that meets the building, so
-  put your model's door there.
+  door is on, and it must be `south`: the game opens a model's door only on
+  its south side, so the doorstep is the tile south of a cell, and the game,
+  the site and `playac-mod check` refuse `west`, `north` and `east`. The way
+  in is the doorstep's north edge, where it meets the building, so put your
+  model's door there.
 - The model's origin is the centre of the anchor tile, on the ground, and its
   front faces south (+z in glTF).
 
@@ -1091,8 +1094,9 @@ by name, never their pixels:
    tool names them when one is not allowed). Its glTF picture is only your
    preview and is never written.
 3. Set its colours in the material's custom properties, as
-   `extras.acm.palette`: 16 colours, `"#rrggbb"` or `"#rrggbbaa"`, or the name
-   of another palette the game allows. Leave it out to keep the game's own.
+   `extras.acm.palette`: 16 colours for a CI4 texture or 256 for a CI8 one,
+   `"#rrggbb"` or `"#rrggbbaa"`, or the name of another palette the game
+   allows. Leave it out to keep the game's own.
 4. Export the `.glb` and pack. The `.acm` names the texture, and each player's
    game fills it from their own disc.
 

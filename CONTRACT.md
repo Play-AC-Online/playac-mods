@@ -936,8 +936,10 @@ object (`building-not-object`) of:
   `sign` go only with a shell, `collision` only with a model.
   `collision.cells`: 1..15 tiles `[dx, dz]`, each -4..4 from the anchor, each
   once, `[0, 0]` among them. `collision.door`: `{ dx, dz, facing }`, dx and dz
-  -4..4, facing `south`, `west`, `north` or `east`: not one of the cells, and the
-  tile one step from it away from `facing` is one (`building-collision`). The
+  -4..4, facing `south` (`west`, `north` and `east` are refused,
+  `building-door-facing`: the game opens a model's door only on its south
+  side): not one of the cells, and the tile north of it is one
+  (`building-collision`). The
   game runs the acre checks it runs for its own buildings at placement.
 - `layouts` (required): 1..8, each `{ name, ground, anchor, decor? }`
   (`building-layouts`): `name` as a key's local part, unique in the kind;
