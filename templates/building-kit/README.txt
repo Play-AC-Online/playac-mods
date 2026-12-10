@@ -57,7 +57,7 @@ and a friend who visits needs it too. A player without the mod, or a
 GameCube, sees plain ground where it stands.
 
 For a building of your own 3D model, a room that sells things with
-cmd.sell, and every field: the Driftwood Kiosk example in the playac-mods
-repository (examples/driftwood-kiosk), and the guide:
+cmd.sell, and every field: the Driftwood Kiosk example,
+https://github.com/Play-AC-Online/playac-example-driftwood-kiosk, and the guide:
 https://playaconline.com/modding/guides/buildings/
 and, for the model, https://playaconline.com/modding/guides/models/

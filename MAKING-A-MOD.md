@@ -818,7 +818,7 @@ player places it again from the mod.
 
 ### A building in five steps
 
-The [Driftwood Kiosk example](examples/driftwood-kiosk/) is all of this in one
+The [Driftwood Kiosk example](https://github.com/Play-AC-Online/playac-example-driftwood-kiosk) is all of this in one
 mod: its own model, a room, Anchovy behind the counter, and a script that sells
 a cup of tea and a coconut.
 
@@ -923,6 +923,9 @@ building in the map editor's Buildings tab.
 
 - Keep `model/kiosk.glb` in the folder and name `model/kiosk.acm` here.
   `playac-mod pack` makes the `.acm` and leaves the `.glb` out of the ZIP.
+  The GitHub import does not convert a `.glb`, so a repository you import
+  keeps the `.acm` itself and the `.glb` in `source/`, as the Driftwood
+  Kiosk's repository and the model kits do.
 - `cells` are the tiles the building covers, `[dx, dz]` from the anchor (east
   and south are positive), the anchor `[0, 0]` among them, 1 to 15 tiles within
   4 of it. Every cell you list is solid, so the player walks round the whole
@@ -1013,7 +1016,7 @@ arrived in API 1.2.
 
 ### A villager in four steps
 
-The [Juniper example](examples/juniper/) is a peppy cat with a striped coat
+The [Juniper example](https://github.com/Play-AC-Online/playac-example-juniper) is a peppy cat with a striped coat
 and lines of her own.
 
 To start from one, copy the villager kit,
@@ -1118,7 +1121,7 @@ villagers' own animations, so you model it once, standing, and never animate it.
 You can still watch it move before you play: the rig below carries every one of
 those animations, and the [villager model kit](templates/villager-model-kit/)
 plays them on your model in Blender.
-[`examples/sprocket/`](examples/sprocket/) is one, a tin wind-up cat.
+The [Sprocket example](https://github.com/Play-AC-Online/playac-example-sprocket) is one, a tin wind-up cat.
 
 Every species shares one skeleton of 26 bones (`root`, `base`, the legs and
 feet, the tail, `chest`, the arms, `hand`, `neck`, `mouth`, `head` and the
