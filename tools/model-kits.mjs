@@ -11,7 +11,8 @@
  * (model-kit-building.py): with BUILD_BAKERY=1 its .blend is made afresh;
  * without, the kit's .blend is exported as it is. Minty is built in
  * Blender from its own primitives on Sprocket's skeleton (model-kit-villager.py;
- * examples/sprocket/look/sprocket.glb, so run example-rigged-villager.mjs first if
+ * playac-example-sprocket/source/sprocket.glb, the example's own repository cloned
+ * beside playac-mods or in EXAMPLE_REPOS, so run example-rigged-villager.mjs first if
  * that changed). Each .blend is exported to a .glb, the CLI's converter
  * (cli/lib/convert.mjs, what `playac-mod pack` runs) turns it into the .acm the
  * kit ZIP installs with, and the .glb is deleted.
@@ -100,5 +101,8 @@ nameHd(building, 'model/bakery.acm', convert(building, 'bakery', 'model/bakery.a
 
 const villager = path.join(ROOT, 'templates', 'villager-model-kit');
 fs.mkdirSync(path.join(villager, 'source'), { recursive: true });
-run('model-kit-villager.py', path.join(ROOT, 'examples', 'sprocket', 'look', 'sprocket.glb'), villager);
+/* Sprocket's skeleton, from the example's own repository */
+const sprocket = path.join(process.env.EXAMPLE_REPOS || path.join(ROOT, '..'), 'playac-example-sprocket', 'source', 'sprocket.glb');
+if (!fs.existsSync(sprocket)) throw new Error(`${sprocket}: clone the Sprocket example beside playac-mods, or set EXAMPLE_REPOS to the folder that holds it`);
+run('model-kit-villager.py', sprocket, villager);
 convert(villager, 'villager', 'look/villager.acm');

@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /* example-assets.mjs - writes the pictures and the glTF model of the two
  * building and villager examples, and the pictures of the two starter kits
- * for them:
+ * for them. Each example is a repository of its own, cloned beside
+ * playac-mods, or in the folder EXAMPLE_REPOS names:
  *
- *   examples/driftwood-kiosk/model/kiosk.glb   the kiosk's model (pack makes kiosk.acm)
- *   examples/driftwood-kiosk/art/*.png         its floor, wall and map icon
- *   examples/juniper/look/*.png                Juniper's coat, eyes and mouths
+ *   playac-example-driftwood-kiosk/source/kiosk.glb  the kiosk's model (the repository
+ *                                                    keeps model/kiosk.acm, converted from it)
+ *   playac-example-driftwood-kiosk/art/*.png         its floor, wall and map icon
+ *   playac-example-juniper/look/*.png                Juniper's coat, eyes and mouths
  *   templates/building-kit/art/*.png           the building kit's palette, sign, room and map icon
  *   templates/villager-kit/look/*.png          the villager kit's coat, eyes and mouths
  *
@@ -187,12 +189,13 @@ quad(MAT.lamp, [[28, 12, f], [44, 12, f], [44, 24, f], [28, 24, f]], [[0, 0], [0
 quad(MAT.lamp, [[-44, 12, f], [-28, 12, f], [-28, 24, f], [-44, 24, f]], [[0, 0], [0, 0], [0, 0], [0, 0]]);
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const EX = path.join(here, '..', 'examples');
+/* the example repositories, cloned side by side with playac-mods */
+const EX = process.env.EXAMPLE_REPOS || path.join(here, '..', '..');
 const write = (rel, bytes) => {
-  const p = path.join(EX, rel);
+  const p = path.join(EX, `playac-example-${rel}`);
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, bytes);
-  console.log(`wrote examples/${rel} (${bytes.length} bytes)`);
+  console.log(`wrote ${p} (${bytes.length} bytes)`);
 };
 
 /* ---- the kiosk's room and map icon: at most 16 colours each ---- */
@@ -264,7 +267,7 @@ const mouth = (open) => png(32, 16, (x, y) => {
 });
 ['mouth0', 'mouth1'].forEach((n, i) => write(`juniper/look/${n}.png`, mouth(i)));
 
-write('driftwood-kiosk/model/kiosk.glb', glb('kiosk', prims, [
+write('driftwood-kiosk/source/kiosk.glb', glb('kiosk', prims, [
   { name: 'planks', pbrMetallicRoughness: { baseColorTexture: { index: 0 } } },
   { name: 'awning', doubleSided: true, pbrMetallicRoughness: { baseColorTexture: { index: 1 } } },
   { name: 'thatch', doubleSided: true, pbrMetallicRoughness: { baseColorTexture: { index: 2 } } },

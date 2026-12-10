@@ -2,8 +2,11 @@
 /* example-rigged-villager.mjs - writes Sprocket's model, a villager whose look
  * is a model of its own rather than pictures over the species' body:
  *
- *   examples/sprocket/look/sprocket.glb   a tin wind-up cat, skinned to the
- *                                         villager skeleton (pack makes sprocket.acm)
+ *   playac-example-sprocket/source/sprocket.glb   a tin wind-up cat, skinned to the
+ *       villager skeleton (the repository keeps look/sprocket.acm, converted from it)
+ *
+ * The example is a repository of its own, cloned beside playac-mods or in
+ * the folder EXAMPLE_REPOS names.
  *
  * A villager's model is a set of rigid parts, each on one bone of the 26-bone
  * skeleton every species shares, modelled in the pose the game binds it in: the
@@ -248,7 +251,7 @@ function skinnedGlb() {
   return Buffer.concat([head, js, binHead, body]);
 }
 
-const out = path.join(ROOT, 'examples/sprocket/look/sprocket.glb');
+const out = path.join(process.env.EXAMPLE_REPOS || path.join(ROOT, '..'), 'playac-example-sprocket', 'source', 'sprocket.glb');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, skinnedGlb());
-console.log(`wrote ${path.relative(ROOT, out)}: ${parts.length} parts, ${parts.length * 12} triangles`);
+console.log(`wrote ${out}: ${parts.length} parts, ${parts.length * 12} triangles`);

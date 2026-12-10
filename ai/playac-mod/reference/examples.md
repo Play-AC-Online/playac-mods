@@ -1460,3 +1460,687 @@ end)
 
 - `hats/`: 3 binary file(s), not shown
 - `shirts/`: 3 binary file(s), not shown
+
+## example.driftwood-kiosk
+
+Repository: https://github.com/Play-AC-Online/playac-example-driftwood-kiosk (tag v1.0.0)
+
+### example.driftwood-kiosk/README.md
+
+```
+# Driftwood Kiosk
+
+A World mod (`"scope": "world"`) that adds a building of its own model: a
+thatched beach kiosk a player places in the map editor. Anchovy keeps it from
+8 a.m. to 8 p.m. and sells a cup of tea (50 Bells) and a coconut (600 Bells).
+
+- `model/kiosk.acm` is the outside, made from the glTF model
+  `source/kiosk.glb` by the playac-mod tool.
+- `buildings.json` says where it may stand (six layouts, one spot each), the
+  tiles it covers, its doorstep, its room, its keeper and its hours.
+- `main.lua` is everything Anchovy says and does, on `keeper_talked`,
+  `keeper_answered` and `cmd.sell`.
+
+A building changes the town, so the mod is a World mod, and a friend who
+visits needs it too. A player without the mod, or a GameCube, sees plain
+ground where it stands.
+
+## In the game
+
+![kiosk](media/kiosk.webp)
+
+The Driftwood Kiosk standing in town: its own model, a thatched roof over plank walls, on an acre of its own.
+
+![room](media/room.webp)
+
+Inside the kiosk's room, Anchovy keeps the counter between 8:00 and 20:00, the building's hours.
+
+![offer](media/offer.webp)
+
+Talking to Anchovy runs the mod's keeper_talked script: a greeting, then a choice of tea for 50 Bells, a coconut for 600 or just looking.
+
+![tea](media/tea.webp)
+
+Tea chosen: cmd.sell takes 50 Bells from the player's funds and Anchovy serves a cup of seaside tea.
+
+[![Play the film](media/film.webp)](media/film.mp4)
+
+The film (click the picture): A walk up to the kiosk and in at its door, then a talk with Anchovy at the counter and a cup of tea bought for 50 Bells.
+
+## The model
+
+The game draws a building's body from an `.acm`, its own model format.
+`source/kiosk.glb` is the model as glTF, and `model/kiosk.acm` is the same
+model converted by the playac-mod tool, which is the file `buildings.json`
+names. The model keeps the rules every building's model keeps: 40 units to a
+tile, the door facing south, the origin on the ground at the centre of the
+anchor tile, each material's picture a PNG from 8 to 128 pixels a side.
+
+The model and its pictures were written by a program, the example assets
+script in the [tools folder](https://github.com/Play-AC-Online/playac-mods/tree/main/tools) of the playac-mods repository, so they can
+be made again byte for byte.
+
+## The building
+
+`buildings.json` holds one kind, `kiosk`, so the building's key is
+`example.driftwood-kiosk:kiosk`. A town keeps the building by that key.
+
+- `body` names the model and its `collision`: the six tiles it covers and the
+  doorstep in front of the door.
+- `layouts` are the six places in an acre it may stand. The map editor's
+  Buildings tab offers them.
+- `hours` open it from 8 to 20. Outside them the door is locked.
+- `keeper` puts Anchovy behind the counter, and `interior` is the room: its
+  floor and wall pictures in `art/`, two pieces of furniture, the shop music
+  and a warm light.
+- `map` gives the town map its label and the icon `art/map-icon.png`.
+- `handbill` is the notice on the board and the letter the town gets when it
+  opens.
+
+## Anchovy's till
+
+`keeper_talked` fires when the player talks to the keeper of any mod's
+building, so the script first checks that `e.building` is its own kiosk. It
+answers with a line and a question of three choices. `keeper_answered` gives
+the choice: 1 is tea, 2 a coconut, 3 or 0 (B pressed) just looking.
+
+`cmd.sell` takes the Bells. Tea is a service, so it has a price and no item.
+The coconut is an item, which may not sell below what Nook would pay for it.
+When the sale fails, the code says why: `command-cannot-pay` when the player
+is short of Bells, `command-no-room` when the pockets are full.
+
+## Install
+
+Download its ZIP from the
+[cookbook](https://playaconline.com/modding/cookbook/), or from this
+repository's release. In Play AC Online open **Settings**, then **Mods**, and
+add the file under **Install from a file**. Then open the map editor's
+Buildings tab, place the Driftwood Kiosk in an acre, and play the town.
+
+## Make your own
+
+This repository is one mod, laid out the way the GitHub import wants it:
+`mod.json` at the top, and a tag named for the version in `mod.json`.
+
+1. Copy the repository to your own account.
+2. Change `"id"` in `mod.json` to your own, like `yourname.driftwood-kiosk`,
+   and `KIOSK` in `main.lua` to match. Ids that start with `example.` are kept
+   for these examples, so the import refuses them.
+3. To change the model, export your `.glb` as `model/kiosk.glb` and delete
+   `model/kiosk.acm`: `playac-mod check` and `playac-mod pack` convert it, and
+   the ZIP holds the `.acm`. The GitHub import does not convert a `.glb`, so
+   before you import, put the `.acm` from that ZIP back in `model/` and move
+   the `.glb` to `source/`.
+4. Tag the commit with the version, like `v1.0.0`.
+5. Push the commit and the tag. Then, in the game, open **Settings**, then
+   **Mods**, and scroll to **Share a mod**. Sign in, answer the age question
+   and accept the mod rules the first time, and type the code from your
+   authenticator app. **Import from GitHub** shows under the upload form once
+   the code is accepted. Paste `github.com/<you>/<repository>@v1.0.0` there
+   and choose **Import**.
+
+Never rename the kind (`kiosk`) once a town holds it: a town keeps the
+building by its key.
+
+The modding guide is at [playaconline.com/modding](https://playaconline.com/modding/),
+and every building field is in its
+[buildings guide](https://playaconline.com/modding/guides/buildings/).
+
+`media/` holds the pictures and the film the cookbook shows, with their
+captions in `media/media.json`. `.playac/screenshots/` holds the listing's
+screenshots.
+
+What goes in the mod's ZIP is decided by the pack rule, the same for
+`playac-mod pack` and the GitHub import:
+
+- Left out: this repository's own files. Those are this `README.md`,
+  `CHANGELOG.md` (it is sent beside the ZIP as the listing's changelog),
+  `LICENSE`, the whole `media/` folder with its pictures, film and
+  `media.json`, the `source/` folder with the `.glb`, and the screenshots
+  (`.playac` starts with a dot). The game ignores the same files in any ZIP.
+- Kept: every other `.json`, `.lua`, `.png` and `.acm` file.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+```
+
+### example.driftwood-kiosk/buildings.json
+
+```json
+{
+  "buildings": {
+    "kiosk": {
+      "name": "Driftwood Kiosk",
+      "body": {
+        "model": "model/kiosk.acm",
+        "collision": {
+          "cells": [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0]],
+          "door": { "dx": 0, "dz": 1, "facing": "south" }
+        }
+      },
+      "layouts": [
+        { "name": "middle", "ground": "plain", "anchor": [8, 8] },
+        { "name": "north", "ground": "plain", "anchor": [8, 4] },
+        { "name": "south", "ground": "plain", "anchor": [8, 11] },
+        { "name": "west", "ground": "plain", "anchor": [4, 8] },
+        { "name": "east", "ground": "plain", "anchor": [11, 8] },
+        { "name": "paved", "ground": "paved", "anchor": [8, 8] }
+      ],
+      "hours": { "open": 8, "close": 20 },
+      "keeper": { "npc": "Anchovy", "x": 160, "z": 120 },
+      "interior": {
+        "floor": "art/floor.png",
+        "wall": "art/wall.png",
+        "furniture": [
+          { "item": "0x1000", "x": 2, "z": 1 },
+          { "item": "0x1008", "x": 5, "z": 1 }
+        ],
+        "bgm": "shop",
+        "light": "warm"
+      },
+      "map": { "label": "Kiosk", "icon": "art/map-icon.png" },
+      "lines": "kiosk",
+      "handbill": {
+        "open": "The Driftwood Kiosk is open! Tea and coconuts by the shore, 8 a.m. to 8 p.m.",
+        "letter": "A kiosk has opened in town. Come by for a cup of tea!"
+      }
+    }
+  }
+}
+```
+
+### example.driftwood-kiosk/main.lua
+
+```lua
+-- Driftwood Kiosk: what Anchovy does behind the counter.
+--
+-- The building itself (its model, its room, where it may stand, its hours) is
+-- buildings.json. Everything the keeper says and does is this script, on the
+-- room events and commands: keeper_talked, keeper_answered and cmd.sell.
+
+local KIOSK = "example.driftwood-kiosk:kiosk"
+local COCONUT = 0x2807
+local TEA_PRICE = 50 -- a service, so no item and no lowest price
+local COCONUT_PRICE = 600 -- an item may not sell below what Nook pays for it
+
+local asking = false
+
+on("keeper_talked", function(e)
+  if e.building ~= KIOSK then return nil end
+  asking = true
+  return {
+    line = "Hey hey! Fresh off the beach today, chirp!",
+    ask = {
+      text = "What'll it be?",
+      choices = { "Tea, 50 Bells", "Coconut, 600", "Just looking" },
+    },
+  }
+end)
+
+on("keeper_answered", function(e)
+  if e.building ~= KIOSK or not asking then return nil end
+  asking = false
+  if e.choice == 3 or e.choice == 0 then
+    return "No rush! The tide's not going anywhere, chirp."
+  end
+  local ok, _, code
+  if e.choice == 1 then
+    ok, _, code = cmd.sell{ price = TEA_PRICE }
+    if ok then return { line = { "One cup of seaside tea, coming up!", "Ahh. Tastes like a sea breeze, chirp!" } } end
+  else
+    ok, _, code = cmd.sell{ item = COCONUT, price = COCONUT_PRICE }
+    if ok then return "One coconut! Mind your toes when you plant it, chirp." end
+  end
+  if code == "command-cannot-pay" then return "Oops, you're a little short on Bells, chirp." end
+  if code == "command-no-room" then return "Your pockets are full! Make some room first, chirp." end
+  log("the sale did not go through:", code)
+  return "Hmm, the till's stuck. Try again later, chirp."
+end)
+```
+
+### example.driftwood-kiosk/messages.json
+
+```json
+{
+  "kiosk.greeting": "Hey hey! Welcome to the Driftwood Kiosk, chirp!"
+}
+```
+
+### example.driftwood-kiosk/mod.json
+
+```json
+{
+  "schema": 1,
+  "api": 1,
+  "id": "example.driftwood-kiosk",
+  "name": "Driftwood Kiosk",
+  "version": "1.0.0",
+  "authors": ["Play AC Online"],
+  "description": "A building of its own model: a thatched beach kiosk a player places in the map editor, made in glTF and converted by the playac-mod tool. Anchovy keeps it and sells a cup of tea and a coconut.",
+  "scope": "world",
+  "tags": ["shops", "scripts"],
+  "content": {
+    "buildings": "buildings.json",
+    "messages": "messages.json"
+  },
+  "scripts": {
+    "main": "main.lua",
+    "events": ["keeper_talked", "keeper_answered"]
+  },
+  "permissions": ["sell"],
+  "assets_original": true
+}
+```
+
+- `art/`: 3 binary file(s), not shown
+- `model/`: 1 binary file(s), not shown
+
+## example.juniper
+
+Repository: https://github.com/Play-AC-Online/playac-example-juniper (tag v1.0.0)
+
+### example.juniper/README.md
+
+```
+# Juniper
+
+A World mod (`"scope": "world"`) that adds a villager: Juniper, a peppy cat
+with a striped orange coat whose catchphrase is "zing". She may move in like
+any villager, and the map editor's villager swap can put her in a house at
+once.
+
+- `villagers.json` names her, her species and personality, her look and her
+  house, and `base`: Kabuki, the cat the save holds in her place.
+- `look/` is her coat, three eyes (open, half shut, shut) and two mouths.
+- `talk.json` gives her lines of her own.
+
+Without the mod, or on a GameCube, the town shows Kabuki in her house, with
+her memories. Switch the mod back on and Juniper is back.
+
+## In the game
+
+![town](media/town.webp)
+
+Juniper in town beside her house: a peppy cat in the mod's own coat, eyes and mouths, drawn over Kabuki's model.
+
+![hello](media/hello.webp)
+
+Meeting her for the first time: the game's own peppy lines, with her catchphrase "zing" from villagers.json.
+
+![stripes](media/stripes.webp)
+
+A line of her own from talk.json, which comes up when she chats about nothing in particular.
+
+[![Play the film](media/film.webp)](media/film.mp4)
+
+The film (click the picture): A walk along the shore to Juniper and a chat: "Let's talk" in the menu brings up one of her lines from talk.json.
+
+## The villager
+
+`villagers.json` holds one villager, `juniper`, so her key is
+`example.juniper:juniper`. A town keeps her by that key.
+
+- `species` and `personality` choose her body, her walk and the game's own
+  lines she says: a cat, and peppy.
+- `base` is a villager of the same species the save holds in her place, here
+  Kabuki, so she and Kabuki cannot live in one town at once.
+- `house` is her wallpaper, carpet and furniture.
+- `moves_in` lets her move in on her own, like any villager.
+
+## Her look
+
+`look.textures` paints her over the cat's own model: `body` is her coat, a
+64 x 32 PNG, and `eyes` and `mouths` are 32 x 16 PNGs, the faces she blinks
+and talks with. The game draws a villager's body, eyes and mouths with one
+palette of at most 16 colours, so all six pictures share one set of 8. Ship
+eyes and mouths with a body: the base's faces would read the wrong colours
+from her palette.
+
+The pictures were drawn by a program, the example assets script in the
+[tools folder](https://github.com/Play-AC-Online/playac-mods/tree/main/tools) of the playac-mods repository, so they can be made again
+byte for byte.
+
+## Her lines
+
+`talk.json` holds one pool in the `topic` place: small talk, the topic a
+villager picks after the hello. `"villager": "Juniper"` means only she says
+them, and `chance` 100 means she says one of them whenever small talk comes
+up.
+
+## Install
+
+Download its ZIP from the
+[cookbook](https://playaconline.com/modding/cookbook/), or from this
+repository's release. In Play AC Online open **Settings**, then **Mods**, and
+add the file under **Install from a file**. Then open the map editor's
+villagers and swap her into a house, or wait for her to move in.
+
+## Make your own
+
+This repository is one mod, laid out the way the GitHub import wants it:
+`mod.json` at the top, and a tag named for the version in `mod.json`.
+
+1. Copy the repository to your own account.
+2. Change `"id"` in `mod.json` to your own, like `yourname.juniper`. Ids that
+   start with `example.` are kept for these examples, so the import refuses
+   them.
+3. Tag the commit with the version, like `v1.0.0`.
+4. Push the commit and the tag. Then, in the game, open **Settings**, then
+   **Mods**, and scroll to **Share a mod**. Sign in, answer the age question
+   and accept the mod rules the first time, and type the code from your
+   authenticator app. **Import from GitHub** shows under the upload form once
+   the code is accepted. Paste `github.com/<you>/<repository>@v1.0.0` there
+   and choose **Import**.
+
+Never rename the villager (`juniper`) once a town holds her: a town keeps her
+by her key.
+
+The modding guide is at [playaconline.com/modding](https://playaconline.com/modding/),
+and every villager field is in its
+[villagers guide](https://playaconline.com/modding/guides/villagers/).
+
+`media/` holds the pictures and the film the cookbook shows, with their
+captions in `media/media.json`. `.playac/screenshots/` holds the listing's
+screenshots.
+
+What goes in the mod's ZIP is decided by the pack rule, the same for
+`playac-mod pack` and the GitHub import:
+
+- Left out: this repository's own files. Those are this `README.md`,
+  `CHANGELOG.md` (it is sent beside the ZIP as the listing's changelog),
+  `LICENSE`, the whole `media/` folder with its pictures, film and
+  `media.json`, and the screenshots (`.playac` starts with a dot). The game
+  ignores the same files in any ZIP.
+- Kept: every other `.json` and `.png` file.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+```
+
+### example.juniper/mod.json
+
+```json
+{
+  "schema": 1,
+  "api": 1,
+  "id": "example.juniper",
+  "name": "Juniper",
+  "version": "1.0.0",
+  "authors": ["Play AC Online"],
+  "description": "A new villager: Juniper, a peppy cat with a striped orange coat who says \"zing\". She may move in like any villager. Without the mod, the save shows Kabuki in her place, with her memories.",
+  "scope": "world",
+  "tags": ["villagers", "dialogue"],
+  "content": {
+    "villagers": "villagers.json",
+    "talk": "talk.json"
+  },
+  "assets_original": true
+}
+```
+
+### example.juniper/talk.json
+
+```json
+{
+  "pools": [
+    {
+      "place": "topic",
+      "villager": "Juniper",
+      "chance": 100,
+      "lines": [
+        "I painted my stripes myself this morning! Okay, not really. But they ARE fabulous, zing!",
+        "Do you think the river sparkles more on Tuesdays? I'm keeping a list!",
+        "I brought my whole collection of hair ribbons when I moved here. All forty of them, zing!"
+      ]
+    }
+  ]
+}
+```
+
+### example.juniper/villagers.json
+
+```json
+{
+  "villagers": {
+    "juniper": {
+      "name": "Juniper",
+      "catchphrase": "zing",
+      "species": "cat",
+      "personality": "peppy",
+      "base": "Kabuki",
+      "look": {
+        "textures": {
+          "body": "look/body.png",
+          "eyes": [
+            "look/eye0.png",
+            "look/eye1.png",
+            "look/eye2.png"
+          ],
+          "mouths": [
+            "look/mouth0.png",
+            "look/mouth1.png"
+          ]
+        }
+      },
+      "house": {
+        "wall": "0x2700",
+        "floor": "0x2600",
+        "furniture": [
+          "0x1000",
+          "0x1008"
+        ]
+      },
+      "moves_in": true
+    }
+  }
+}
+```
+
+- `look/`: 6 binary file(s), not shown
+
+## example.sprocket
+
+Repository: https://github.com/Play-AC-Online/playac-example-sprocket (tag v1.0.0)
+
+### example.sprocket/README.md
+
+```
+# Sprocket
+
+A World mod (`"scope": "world"`) that adds a villager with a model of his own:
+Sprocket, a lazy tin wind-up cat with a brass key in his back, whose
+catchphrase is "clank". The game walks, turns and talks him with the cat's own
+animations.
+
+- `look/sprocket.acm` is his model, made from the glTF model
+  `source/sprocket.glb` by the playac-mod tool.
+- `villagers.json` names him, his species and personality, his look and his
+  house, and `base`: Bob, the cat the save holds in his place.
+- `talk.json` gives him lines of his own.
+
+Without the mod, or on a GameCube, the town shows Bob in his house, with his
+memories. Switch the mod back on and Sprocket is back.
+
+## In the game
+
+![sprocket](media/sprocket.webp)
+
+Sprocket in town: his own model of tin blocks, a square face and brass hands and feet, bound to the cat's skeleton.
+
+![walk](media/walk.webp)
+
+He walks the town with the cat's own walk, his blocky arms and legs moving with the rig's joints.
+
+![hello](media/hello.webp)
+
+Meeting him for the first time: the game's lazy lines, with his name and catchphrase "clank" from villagers.json.
+
+![ears](media/ears.webp)
+
+A line of his own from talk.json, which comes up when he chats about nothing in particular.
+
+[![Play the film](media/film.webp)](media/film.mp4)
+
+The film (click the picture): A walk up to Sprocket by his house and a first talk: he asks if you have met, says "clank" and gives his name.
+
+## His model
+
+`"look": { "model": "look/sprocket.acm" }` gives him a model of his own
+instead of pictures over the cat's body. Every species shares one skeleton of
+26 bones, and the game fastens the model to it in one pose: the species
+standing in the first frame of the villagers' idle. Every part of Sprocket is
+weighted to one bone in that pose, so the game moves him with the cat's own
+walk, run, turn and talk, and he is never animated by hand.
+
+`source/sprocket.glb` is the model as glTF, and `look/sprocket.acm` is the
+same model converted by the playac-mod tool. The model was written by a
+program, the rigged villager script in the [tools folder](https://github.com/Play-AC-Online/playac-mods/tree/main/tools) of the
+playac-mods repository, from boxes and tapered blocks, with the cat's bind
+pose written into the script, so it can be made again byte for byte. In
+Blender you start from the rig you download from the model viewer instead: see
+"A villager's model" in
+[MAKING-A-MOD.md](https://github.com/Play-AC-Online/playac-mods/blob/main/MAKING-A-MOD.md).
+
+## The villager
+
+`villagers.json` holds one villager, `sprocket`, so his key is
+`example.sprocket:sprocket`. A town keeps him by that key.
+
+- `species` and `personality` choose his skeleton, his walk and the game's
+  own lines he says: a cat, and lazy.
+- `base` is a villager of the same species the save holds in his place, here
+  Bob, so he and Bob cannot live in one town at once.
+- `house` is his wallpaper, carpet and furniture.
+- `moves_in` lets him move in on his own, like any villager.
+
+`talk.json` holds one pool in the `topic` place: small talk, the topic a
+villager picks after the hello. `"villager": "Sprocket"` means only he says
+them.
+
+## Install
+
+Download its ZIP from the
+[cookbook](https://playaconline.com/modding/cookbook/), or from this
+repository's release. In Play AC Online open **Settings**, then **Mods**, and
+add the file under **Install from a file**. Then open the map editor's
+villagers and swap him into a house, or wait for him to move in.
+
+## Make your own
+
+This repository is one mod, laid out the way the GitHub import wants it:
+`mod.json` at the top, and a tag named for the version in `mod.json`.
+
+1. Copy the repository to your own account.
+2. Change `"id"` in `mod.json` to your own, like `yourname.sprocket`. Ids
+   that start with `example.` are kept for these examples, so the import
+   refuses them.
+3. To change the model, export your `.glb` as `look/sprocket.glb` and delete
+   `look/sprocket.acm`: `playac-mod check` and `playac-mod pack` convert it,
+   and the ZIP holds the `.acm`. The GitHub import does not convert a `.glb`,
+   so before you import, put the `.acm` from that ZIP back in `look/` and move
+   the `.glb` to `source/`.
+4. Tag the commit with the version, like `v1.0.0`.
+5. Push the commit and the tag. Then, in the game, open **Settings**, then
+   **Mods**, and scroll to **Share a mod**. Sign in, answer the age question
+   and accept the mod rules the first time, and type the code from your
+   authenticator app. **Import from GitHub** shows under the upload form once
+   the code is accepted. Paste `github.com/<you>/<repository>@v1.0.0` there
+   and choose **Import**.
+
+Never rename the villager (`sprocket`) once a town holds him: a town keeps him
+by his key.
+
+The modding guide is at [playaconline.com/modding](https://playaconline.com/modding/),
+with a [models guide](https://playaconline.com/modding/guides/models/) and a
+[villagers guide](https://playaconline.com/modding/guides/villagers/).
+
+`media/` holds the pictures and the film the cookbook shows, with their
+captions in `media/media.json`. `.playac/screenshots/` holds the listing's
+screenshots.
+
+What goes in the mod's ZIP is decided by the pack rule, the same for
+`playac-mod pack` and the GitHub import:
+
+- Left out: this repository's own files. Those are this `README.md`,
+  `CHANGELOG.md` (it is sent beside the ZIP as the listing's changelog),
+  `LICENSE`, the whole `media/` folder with its pictures, film and
+  `media.json`, the `source/` folder with the `.glb`, and the screenshots
+  (`.playac` starts with a dot). The game ignores the same files in any ZIP.
+- Kept: every other `.json` and `.acm` file.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+```
+
+### example.sprocket/mod.json
+
+```json
+{
+  "schema": 1,
+  "api": 1,
+  "id": "example.sprocket",
+  "name": "Sprocket",
+  "version": "1.0.0",
+  "authors": ["Play AC Online"],
+  "description": "A new villager with a model of his own: Sprocket, a tin wind-up cat with a brass key in his back who says \"clank\". He walks and talks with the cat's own animations. Without the mod, the save shows Bob in his place, with his memories.",
+  "scope": "world",
+  "tags": ["villagers", "dialogue"],
+  "content": {
+    "villagers": "villagers.json",
+    "talk": "talk.json"
+  },
+  "assets_original": true
+}
+```
+
+### example.sprocket/talk.json
+
+```json
+{
+  "pools": [
+    {
+      "place": "topic",
+      "villager": "Sprocket",
+      "chance": 100,
+      "lines": [
+        "Could you give my key a turn? I run down around lunchtime, clank.",
+        "I polished my ears this morning. You can see the whole sky in them!",
+        "Rain is the worst. I squeak for days afterwards, clank."
+      ]
+    }
+  ]
+}
+```
+
+### example.sprocket/villagers.json
+
+```json
+{
+  "villagers": {
+    "sprocket": {
+      "name": "Sprocket",
+      "catchphrase": "clank",
+      "species": "cat",
+      "personality": "lazy",
+      "base": "Bob",
+      "look": {
+        "model": "look/sprocket.acm"
+      },
+      "house": {
+        "wall": "0x2700",
+        "floor": "0x2600",
+        "furniture": [
+          "0x1000",
+          "0x1008"
+        ]
+      },
+      "moves_in": true
+    }
+  }
+}
+```
+
+- `look/`: 1 binary file(s), not shown

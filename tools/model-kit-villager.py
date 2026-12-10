@@ -1,7 +1,7 @@
 # model-kit-villager.py: the villager model kit's Blender file (#4295).
 #
 #   /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup \
-#     --python tools/model-kit-villager.py -- examples/sprocket/look/sprocket.glb \
+#     --python tools/model-kit-villager.py -- ../playac-example-sprocket/source/sprocket.glb \
 #     <playac-mods>/templates/villager-model-kit
 #
 # Writes, in the kit folder:
@@ -14,7 +14,7 @@
 #   source/villager.glb     its export (model-kits.mjs converts it to
 #                           look/villager.acm and deletes it)
 #
-# The skeleton is Sprocket's (examples/sprocket): the 26 bones every species
+# The skeleton is Sprocket's (the playac-example-sprocket repository): the 26 bones every species
 # shares, in the pose the game binds a model in, which tools/example-rigged-
 # villager.mjs computes without anyone's disc. Sprocket's boxes are deleted and
 # Minty is made here, every vertex and every texel: nothing comes from the game.
