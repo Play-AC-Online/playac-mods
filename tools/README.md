@@ -13,6 +13,16 @@ Scripts from the game's own build. You do not need any of them to make a mod.
   `examples/sprocket/`: boxes on the cat's skeleton in the pose the game binds
   it in, computed from the same numbers the game uses:
   `node tools/example-rigged-villager.mjs`.
+- `model-kits.mjs` makes the model kits' Blender files and models: Blender
+  runs `model-kit-building.py` and `model-kit-villager.py`: the bakery is the
+  kit's own `.blend` (or, with `COTTAGE_GLB` set, a fresh import of the Dream
+  Suite cottage), and Minty is made on Sprocket's skeleton. The converter then
+  makes the `.acm` models the kits install with. It needs Blender 4.3 or later
+  and playac-mod 1.2 or later in `cli/` (before that, point
+  `PLAYAC_MOD_LIB` at a 1.2 `lib/` folder): `node tools/model-kits.mjs`.
+  `model-kit-villager-anims.py` is the villager kit's "Import animations"
+  text, which puts the animations of a rig saved from the model viewer on
+  Minty's skeleton (the kit holds none).
 - `check-zip.mjs` checks a mod ZIP with the game's rules:
   `node tools/check-zip.mjs my-mod.zip`. `playac-mod check my-mod.zip`
   does the same and says more.

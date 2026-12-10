@@ -7,6 +7,146 @@ A version is MAJOR.MINOR.PATCH. The middle number goes up when the rules, the
 API level or a command changes. The last number goes up for fixes. A release
 never changes after it is listed.
 
+## 1.2.0
+
+- `check` reads mod API 1.2. A mod that uses the names below still says
+  `"api": 1`. `playac-mod --version` names it: `API level 1.2`.
+- A mod can add buildings: `content.buildings` names a `buildings.json`. Each
+  building has a kind, a body (the tailor's shell with your own sign and
+  palette, or a model of your own), a door, hours, a keeper, a room with its
+  own wallpaper, carpet and furniture, a map label and layouts. A layout is one
+  spot, its `anchor`: to offer other spots, add more layouts. `check` holds
+  every field to the game's own limits, and refuses a picture whose size or
+  colours the game cannot draw. A model's door faces south: `check` refuses
+  `"facing"` west, north or east, as the game does.
+- A mod can add villagers: `content.villagers` names a `villagers.json`. Each
+  villager has a name, a catchphrase, a species, a personality, the retail
+  villager it stands in for (`base`), a look (textures, or a model), a house,
+  clothes and an umbrella, and whether it moves in. `voice_of` gives it a
+  retail villager's voice. Clothes, umbrella, wallpaper and carpet must be
+  items of that kind.
+- A villager's look can be a model of your own, rigged to the skeleton every
+  species shares. The model viewer's Save rig gives that skeleton, in the pose
+  the game binds a model in, with the villager's body as a guide. Give each
+  part one bone, export a `.glb`, and `check` converts it.
+- The rig also carries every animation villagers play, to watch a model move
+  in Blender before the game does. `check` warns when a `.glb` carries
+  animations: they are the game's, so export with Animation off.
+- Models come in as glTF: put a `.glb` in the mod and `check` and `pack`
+  convert it to the game's `.acm` mesh, and say what in it the game cannot
+  draw. A material named `disc:<texture>` uses one of the game's own textures
+  from the player's disc.
+- Scripts can run a building's room: the events `keeper_talked`,
+  `keeper_answered`, `furniture_used` and `picker_changed`, `scene_entered`'s
+  `building`, the commands `sell`, `seat_player`, `set_camera`, `keeper_say`,
+  `show_picker`, `set_look` and `close_building`, and `game.can_pay`,
+  `game.item_price`, `game.shop` and `game.event_active` are known to the Lua
+  types.
+- Every villager table a script sees carries `key`: a mod villager's
+  `<mod id>:<villager>`, nil for a retail one. A talk pool may name a mod
+  villager by that key.
+- A mod's `source/` folder is for your working files, a `.blend` or a `.glb`:
+  like `media/`, the game and `pack` leave it out, and `check` converts no
+  `.glb` in it.
+- The manifest tag `buildings` is known.
+- A mod with buildings or villagers is a world mod: it needs `"scope":
+  "world"` and an id of at most 40 characters, and a visitor needs the same
+  mods.
+- `playac-mod new [lines | script | building | villager] <folder> [--id
+  author.name]` starts a mod: a small one that passes `check`,
+  `.vscode/settings.json` for completion in VS Code, the Lua types in
+  `.playac/playac.lua` for a script or a building, and the next three steps.
+  Nothing is downloaded.
+- `new building` writes the building kit: a shop on the tailor's shell with
+  its palette, sign, room pictures and map icon in `art/`, a keeper, hours, a
+  greeting in `messages.json` and a `main.lua` that answers `keeper_talked`
+  for the building's own key. `new villager` writes the villager kit: Clover,
+  a dog standing in for Daisy, with her body, eyes and mouths in `look/` and
+  her lines in `talk.json`. Both are world mods, and their id is at most 40
+  characters.
+- `--help` for `check` and `pack`, and the README, say how a `.glb` becomes
+  the `.acm` the game draws, that `source/` is left out, and every file type
+  `pack` keeps, `.acm` among them.
+- A script that calls a command the game does not have, or one missing from
+  `"permissions"`, now fails `check` (it was a warning): the first stops the
+  script, the second never works. `pack` still goes on, since the script scan
+  reads text and can be wrong. A script with its own `cmd` table is left alone.
+- A misspelt name gets the close one: an event in `"scripts.events"` or in
+  `on()`, a command in `"permissions"` or in a call, a `content` key, a field
+  of a data file (also one that only sounds the same, like `lite`), a keeper,
+  a villager and a shell. The whole list of names is printed only when no name
+  is close, and "the tool is out of date" only for a name no known one is
+  close to.
+- A problem in `buildings.json`, `villagers.json` or `talk.json` gives its
+  line, and the value when the words do not say it: `"hours.open" is "9"`, a
+  pool's bad line by its number.
+- `check` warns when `main.lua` compares a building with a key that is none of
+  the mod's own (`<mod id>:<kind>`), the trap after renaming the building
+  kit's id, and names the right key. It warns about `cmd.sell` with values in
+  a row instead of one table, and a price under what Nook pays for the item.
+- A missing `"api"` no longer hides the other problems in `mod.json`. A
+  command that needs `"scope": "world"` links its own errors entry. `help
+  version` and `help help` answer. `pack --out` into a folder that cannot be
+  made, and a `mod.json` that is a folder, say so in words.
+- HD-only textures: `content.textures_hd` names a folder of pictures
+  the game reads only while an HD texture pack is on, where they beat the same
+  name in `textures/` and in the pack. Its own folder, never inside
+  `textures/`. For a model of your own, name a picture after its material,
+  `<folder>/<material>.png`: `pack` (and developer mode) gives it the
+  texture's name, and `check` says when it names no material, is not a power
+  of two a side, is over 2048, or is not bigger than the texture it replaces.
+- A building's own model can have a door that opens: an object named
+  `door` in the model is the door leaf. Model it closed, in the doorway in the
+  front wall. The game swings it open about its right-hand edge as the player
+  walks in and shuts it behind them. `check` says, with the numbers, when the
+  leaf is not in the doorway `buildings.json` declares, not in the front wall,
+  too narrow to turn, or much smaller than the game's doors, which are about
+  40 wide and 60 tall (one tile, and a tile and a half): it warns under 30 by
+  45. A model without one is drawn as before.
+
+## 1.1.0
+
+- `check` reads mod API 1.1. A minor version adds names and changes nothing
+  else, so a mod that uses the names below still says `"api": 1`.
+  `playac-mod --version` names it: `API level 1.1`.
+- When `check` meets a command or event it does not know, it also says which
+  API version the tool knows and that a newer name needs a newer playac-mod.
+- `check` knows the permission `set_hat`, for `cmd.set_hat`: a mod puts a
+  32 x 32 picture from its own files on the player's hat.
+- `check` knows the permission `set_shirt`, for `cmd.set_shirt`: the same, on
+  the player's shirt.
+- With `set_hat` or `set_shirt` in its permissions, a mod's 32 x 32 PNG files
+  are not called unused: the script names them, not `mod.json`. A PNG of any
+  other size still is, and `check` says those two commands take only 32 x 32.
+- `check` knows the permission `react`, for `cmd.react`: a mod plays one of
+  the reactions bar's reactions on the player's own character. It knows the
+  event `player_acted` too.
+- A script may list `button_pressed` and `button_released`: the player
+  pressed or let go of a button. A keyboard key, a controller button and the
+  touch pad are the same button, so one handler covers them all.
+- `game.input()` is known to the Lua types, at every level: the buttons held now and the main
+  stick, each from -1 to 1.
+- A mod's `permissions` may list `save`, and a script may call `cmd.save()`:
+  it asks the game to save the town where the player could save at Gyroid.
+  `check` knows the command, its permission and its refusal codes
+  (`command-indoors`, `command-busy`, `command-dream`, `command-not-ready`,
+  `command-too-soon`, `command-save-failed`).
+- `game.weather()` and `game.place()` are known to the Lua types, at every
+  level. The
+  weather where the player is (clear, rain or snow, and how hard), and where
+  they are: the scene and, outdoors, the acre as the town map names it and
+  the square inside it.
+- A mod's `permissions` may list `play_sound`, and a script may call
+  `cmd.play_sound(name)`: it plays one of the game's own sound effects, by its
+  name in `sounds.json`, for the mod's own player. `check` knows the command,
+  its permission and its refusal codes (`command-sound-cap`,
+  `command-no-sound`), and warns about a sound name `sounds.json` does not have.
+- A mod's `permissions` may list `set_weather`, and a script may call
+  `cmd.set_weather(kind, intensity)`: it sets the town's weather for the rest
+  of the game day. `check` knows the command, its permission, that it needs
+  `"scope": "world"` and its refusal code `command-weather`, and warns when a
+  script that reads a client setting also sets the weather.
+
 ## 1.0.1
 
 Fixes, no rule changes.

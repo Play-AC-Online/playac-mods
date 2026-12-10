@@ -5,6 +5,7 @@
   "api": {
     "min": 1,
     "max": 1,
+    "minor": 2,
     "policy": {
       "level_support_months": 12,
       "deprecation_levels": 2,
@@ -15,7 +16,19 @@
       {
         "level": 1,
         "date": "2026-11-16",
-        "summary": "The first level. Content is textures (a file may carry a readable label before its name), lines (a messages file), shops (each by its id in the shop table, from Nook's store and the flower shop to Katrina's tent, one block shape for every shop, each block applying while its when holds), new furniture on a vanilla base with pictures of its own (an items file, renames), letter templates, calendar days and villager line pools. Scripts get the events in the events list, each handed one table. They also get log, message, the game queries, a store per town with a part per player and one per browser, settings, remote calls between mods, a seeded rng and timers on the game clock. Eight commands are declared in permissions: six (cmd.send_letter, give_item, show_line, ask, take_item, take_bells) are applied at the end of a frame's update, and two (cmd.set_shop_goods, set_shop_open) are set at the call. Mods also have depends and conflicts with version ranges, and data_version with the data_migrated event. Mods can name optional_depends, and a setting can be world or client."
+        "summary": "The first level. Content is textures (a file may carry a readable label before its name), lines (a messages file), shops (each by its id in the shop table, from Nook's store and the flower shop to Katrina's tent, one block shape for every shop, each block applying while its when holds), new furniture on a vanilla base with pictures of its own (an items file, renames), letter templates, calendar days and villager line pools. Scripts get the events in the events list, each handed one table. They also get log, message, the game queries, a store per town with a part per player and one per browser, settings, remote calls between mods, a seeded rng and timers on the game clock. Eight commands are declared in permissions: six (cmd.send_letter, give_item, show_line, ask, take_item, take_bells) are applied at the end of a frame's update, and two (cmd.set_shop_goods, set_shop_open) are set at the call. Mods also have depends and conflicts with version ranges, and data_version with the data_migrated event. Mods can name optional_depends, and a setting can be world or client.",
+        "minors": [
+          {
+            "minor": 1,
+            "date": "2026-11-26",
+            "summary": "Additions, nothing removed or changed: a mod made for 1.0 works unchanged and keeps saying \"api\": 1. Commands cmd.save, cmd.set_weather and cmd.play_sound are applied at the end of a frame's update; cmd.set_hat, cmd.set_shirt and cmd.react are set at the call. The events button_pressed, button_released and player_acted. The queries game.input(), game.weather() and game.place(), and game.player() now also tells where the player stands and what they are doing. A playac-mod older than 1.1.0 does not know these names and says the tool may be out of date."
+          },
+          {
+            "minor": 2,
+            "date": "2026-12-01",
+            "summary": "Additions, nothing removed or changed: a mod made for 1.0 or 1.1 works unchanged and keeps saying \"api\": 1. The content keys buildings and villagers (each needs scope world and counts for visits), their files buildings.json and villagers.json, and the .acm model file. scene_entered and game.place() also say which mod building the player is in (building), and every villager table a script sees (villager_talked, villager_moved_in, villager_answered) carries key: a mod villager's \"<mod id>:<villager>\", nil for a retail one, and a talk pool may name a mod villager by it. Also the interior primitives, to script the keeper and the room of a mod building: the events keeper_talked, keeper_answered, furniture_used and picker_changed; the commands cmd.sell, cmd.set_camera, cmd.set_look and cmd.close_building, set at the call, and cmd.seat_player, cmd.keeper_say and cmd.show_picker, whose end comes back as command_finished or picker_changed; and the queries game.can_pay(), game.item_price(), game.shop() and game.event_active(). A playac-mod older than 1.2.0 does not know these names and says the tool may be out of date. content.textures_hd is a folder of HD-only textures, named as content.textures files, read only while an HD pack is on, where it beats the same name in content.textures and in the pack."
+          }
+        ]
       }
     ]
   },
@@ -48,7 +61,7 @@
       "value": 2000,
       "unit": "files",
       "since": 1,
-      "description": "The most files one mod may hold. Folder entries and repository files (rule repo_files: hidden names starting with a dot, __MACOSX, Thumbs.db, node_modules, and at the top README.md, CHANGELOG.md, LICENSE and the media folder) are dropped first and not counted.",
+      "description": "The most files one mod may hold. Folder entries and repository files (rule repo_files: hidden names starting with a dot, __MACOSX, Thumbs.db, node_modules, and at the top README.md, CHANGELOG.md, LICENSE and the media and source folders) are dropped first and not counted.",
       "sources": {
         "js": "MAX_FILES",
         "go": "MaxEntries"
@@ -797,6 +810,28 @@
       }
     },
     {
+      "name": "commands.sounds_per_event",
+      "value": 2,
+      "unit": "commands",
+      "since": 1,
+      "since_minor": 1,
+      "description": "play_sound calls one mod may make in one event. They count toward commands.per_event too.",
+      "sources": {
+        "c": "PC_MOD_FX_SOUNDS_PER_EVENT"
+      }
+    },
+    {
+      "name": "commands.sounds_per_minute",
+      "value": 10,
+      "unit": "commands",
+      "since": 1,
+      "since_minor": 1,
+      "description": "Sounds one mod may play in any 60 seconds of the player's real clock, the ones waiting to play included. A sound counts when the game plays it. One refused does not count. A sound has no daily limit.",
+      "sources": {
+        "c": "PC_MOD_FX_SOUNDS_PER_MINUTE"
+      }
+    },
+    {
       "name": "commands.waiting",
       "value": 32,
       "unit": "commands",
@@ -814,6 +849,83 @@
       "description": "Commands one mod may have waiting.",
       "sources": {
         "c": "PC_MOD_FX_QUEUE_PER_MOD"
+      }
+    },
+    {
+      "name": "commands.close_building_minutes",
+      "value": 1440,
+      "unit": "minutes",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The longest close_building may shut a door for, in game minutes: a day.",
+      "sources": {
+        "c": "PC_MOD_ROOM_SHUT_MINUTES"
+      }
+    },
+    {
+      "name": "commands.close_building_sign",
+      "value": 400,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The sign close_building puts on a shut door, in bytes of UTF-8.",
+      "sources": {
+        "c": "PC_MOD_ROOM_SIGN_MAX"
+      }
+    },
+    {
+      "name": "commands.picker_groups",
+      "value": 2,
+      "unit": "groups",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The groups of options a cmd.show_picker panel shows.",
+      "sources": {
+        "c": "PC_MOD_PICK_GROUPS"
+      }
+    },
+    {
+      "name": "commands.picker_options",
+      "value": 12,
+      "unit": "options",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The options in one group of a cmd.show_picker panel.",
+      "sources": {
+        "c": "PC_MOD_PICK_OPTIONS"
+      }
+    },
+    {
+      "name": "commands.picker_title_chars",
+      "value": 32,
+      "unit": "characters",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A cmd.show_picker panel's title, in characters, on one line.",
+      "sources": {
+        "c": "PC_MOD_PICK_TITLE_CHARS"
+      }
+    },
+    {
+      "name": "commands.picker_label_chars",
+      "value": 16,
+      "unit": "characters",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A group's or an option's label in a cmd.show_picker panel, in characters, on one line.",
+      "sources": {
+        "c": "PC_MOD_PICK_LABEL_CHARS"
+      }
+    },
+    {
+      "name": "commands.picker_button_chars",
+      "value": 32,
+      "unit": "characters",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The confirm or the cancel button of a cmd.show_picker panel, in characters, on one line, also when picker_changed relabels the confirm button.",
+      "sources": {
+        "c": "PC_MOD_PICK_BUTTON_CHARS"
       }
     },
     {
@@ -894,6 +1006,39 @@
       "description": "The most Bells a single take_bells may ask for. It is the most a wallet holds.",
       "sources": {
         "c": "PC_MOD_FX_TAKE_BELLS_MAX"
+      }
+    },
+    {
+      "name": "commands.weather_per_day",
+      "value": 4,
+      "unit": "commands",
+      "since": 1,
+      "since_minor": 1,
+      "description": "set_weather per mod per game day in each town. A change counts when the game changes the weather. One refused, or one that found the town already in that weather (via unchanged), does not count. The count is per town and shared by its residents, not per player. It is a safety limit, not a game rule: a sky that changes every few minutes is no weather.",
+      "sources": {
+        "c": "PC_MOD_FX_DAY_WEATHER"
+      }
+    },
+    {
+      "name": "commands.saves_per_day",
+      "value": 32,
+      "unit": "commands",
+      "since": 1,
+      "since_minor": 1,
+      "description": "save per mod per game day in each town. A save counts when the game writes the town. One refused, or one that found nothing changed (via unchanged), does not count. The count is per town and shared by its residents, not per player. It is a safety limit, not a game rule: every save also uploads the town to the cloud.",
+      "sources": {
+        "c": "PC_MOD_FX_DAY_SAVES"
+      }
+    },
+    {
+      "name": "commands.save_spacing_seconds",
+      "value": 10,
+      "unit": "seconds",
+      "since": 1,
+      "since_minor": 1,
+      "description": "The least time between two saves by mods, all mods together, on the player's real clock. A save asked for sooner is refused with command-too-soon. A refused save does not start the wait; one that found nothing changed does.",
+      "sources": {
+        "c": "PC_MOD_FX_SAVE_SPACING_S"
       }
     },
     {
@@ -1016,6 +1161,39 @@
         "c": "PC_MOD_FX_PAPER_NUM",
         "js": "PAPERS",
         "go": "paperCount"
+      }
+    },
+    {
+      "name": "commands.hat_side",
+      "value": 32,
+      "unit": "pixels",
+      "since": 1,
+      "since_minor": 1,
+      "description": "The width and the height of a picture cmd.set_hat puts on the hat or cmd.set_shirt on the shirt. It must be exactly this size, the size of an Able Sisters design.",
+      "sources": {
+        "c": "PC_MOD_HAT_SIDE"
+      }
+    },
+    {
+      "name": "commands.hat_colors",
+      "value": 16,
+      "unit": "colours",
+      "since": 1,
+      "since_minor": 1,
+      "description": "The most colours a hat or shirt picture may have, as a design. Every pixel must be opaque. Colours are kept at 5 bits a channel, as the game keeps a design's.",
+      "sources": {
+        "c": "PC_MOD_HAT_COLORS"
+      }
+    },
+    {
+      "name": "commands.hat_file_bytes",
+      "value": 65536,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 1,
+      "description": "The largest PNG file cmd.set_hat or cmd.set_shirt reads. A 32 x 32 picture is far smaller.",
+      "sources": {
+        "c": "PC_MOD_HAT_FILE_BYTES"
       }
     },
     {
@@ -1245,6 +1423,485 @@
         "go": "maxRangeParts",
         "c": "PC_MOD_RANGE_PARTS_MAX"
       }
+    },
+    {
+      "name": "commands.reacts_per_minute",
+      "value": 10,
+      "unit": "commands",
+      "since": 1,
+      "since_minor": 1,
+      "description": "cmd.react per mod per minute of the game clock. A reaction the game refused does not count. It is a safety limit, so a mod cannot keep a player reacting in a friend's town or The City.",
+      "sources": {
+        "c": "PC_MOD_FX_REACTS_PER_MINUTE"
+      }
+    },
+    {
+      "name": "defs.mod_id_bytes",
+      "value": 40,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The longest mod id a mod with buildings or villagers may have: its id is the first part of every key it owns.",
+      "sources": {
+        "js": "DEF_MOD_ID_MAX",
+        "go": "maxDefModID",
+        "c": "PC_MOD_DEF_MOD_ID_MAX"
+      }
+    },
+    {
+      "name": "defs.local_bytes",
+      "value": 23,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The longest building kind or villager name inside a mod (the part of the key after the colon).",
+      "sources": {
+        "js": "DEF_LOCAL_MAX",
+        "go": "maxDefLocal",
+        "c": "PC_MOD_DEF_LOCAL_MAX"
+      }
+    },
+    {
+      "name": "defs.key_bytes",
+      "value": 64,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The longest building or villager key, mod id, colon and name. It is what the save holds.",
+      "sources": {
+        "js": "DEF_KEY_MAX",
+        "go": "maxDefKey",
+        "c": "PC_MOD_DEF_KEY_MAX"
+      }
+    },
+    {
+      "name": "buildings.total",
+      "value": 8,
+      "unit": "kinds",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Building kinds in one mod, and across every enabled mod together: the game has eight building slots, given out in load order. The two shops built into the game, The Pampered Paw and the flower shop, load first and take two, so players' mods share the other six. A kind past the last slot is left out and named on its mod's row.",
+      "sources": {
+        "js": "BUILDINGS_MAX",
+        "go": "maxBuildings",
+        "c": "PC_MOD_BUILDING_SLOTS"
+      }
+    },
+    {
+      "name": "buildings.name_chars",
+      "value": 24,
+      "unit": "characters",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A building's name, on one line.",
+      "sources": {
+        "js": "BUILDING_NAME_CHARS",
+        "go": "maxBuildingName",
+        "c": "PC_MOD_BUILDING_NAME_CHARS"
+      }
+    },
+    {
+      "name": "buildings.label_chars",
+      "value": 16,
+      "unit": "characters",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A building's label on the town map.",
+      "sources": {
+        "js": "BUILDING_LABEL_CHARS",
+        "go": "maxBuildingLabel",
+        "c": "PC_MOD_BUILDING_LABEL_CHARS"
+      }
+    },
+    {
+      "name": "buildings.layouts",
+      "value": 8,
+      "unit": "layouts",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Layouts one building kind offers the map editor.",
+      "sources": {
+        "js": "BUILDING_LAYOUTS_MAX",
+        "go": "maxBuildingLayouts",
+        "c": "PC_MOD_BUILDING_LAYOUTS"
+      }
+    },
+    {
+      "name": "buildings.decor",
+      "value": 24,
+      "unit": "items",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Decoration pieces one layout plants.",
+      "sources": {
+        "js": "BUILDING_DECOR_MAX",
+        "go": "maxBuildingDecor",
+        "c": "PC_MOD_BUILDING_DECOR"
+      }
+    },
+    {
+      "name": "buildings.furniture",
+      "value": 32,
+      "unit": "items",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Furniture pieces in one building's room.",
+      "sources": {
+        "js": "BUILDING_FURNITURE_MAX",
+        "go": "maxBuildingFurniture",
+        "c": "PC_MOD_BUILDING_FURNITURE"
+      }
+    },
+    {
+      "name": "buildings.cells",
+      "value": 15,
+      "unit": "cells",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Cells a custom body's collision covers, its anchor included and its doorstep not.",
+      "sources": {
+        "js": "BUILDING_CELLS_MAX",
+        "go": "maxBuildingCells",
+        "c": "PC_MOD_BUILDING_CELLS"
+      }
+    },
+    {
+      "name": "buildings.cell_reach",
+      "value": 4,
+      "unit": "tiles",
+      "since": 1,
+      "since_minor": 2,
+      "description": "How far a collision cell or the doorstep may be from the anchor, each way. Decor may stand anywhere in the acre.",
+      "sources": {
+        "js": "BUILDING_REACH",
+        "go": "buildingReach",
+        "c": "PC_MOD_BUILDING_REACH"
+      }
+    },
+    {
+      "name": "buildings.room_tiles",
+      "value": 16,
+      "unit": "tiles",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A room's width and depth in tiles: a furniture piece's x and z are 0 up to one less.",
+      "sources": {
+        "js": "BUILDING_ROOM_TILES",
+        "go": "buildingRoomTiles",
+        "c": "PC_MOD_BUILDING_ROOM_TILES"
+      }
+    },
+    {
+      "name": "buildings.room_units",
+      "value": 640,
+      "unit": "units",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A room's width and depth in the game's units (40 a tile): the keeper's x and z are 0 up to it.",
+      "sources": {
+        "js": "BUILDING_ROOM_UNITS",
+        "go": "buildingRoomUnits",
+        "c": "PC_MOD_BUILDING_ROOM_UNITS"
+      }
+    },
+    {
+      "name": "buildings.handbill_chars",
+      "value": 192,
+      "unit": "characters",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The opening notice or the letter a building sends a town the first day it stands.",
+      "sources": {
+        "js": "BUILDING_HANDBILL_CHARS",
+        "go": "maxBuildingHandbill",
+        "c": "PC_MOD_BUILDING_HANDBILL_CHARS"
+      }
+    },
+    {
+      "name": "buildings.from_chars",
+      "value": 15,
+      "unit": "characters",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The signature on the letter a building sends a town the first day it stands.",
+      "sources": {
+        "js": "BUILDING_FROM_CHARS",
+        "go": "maxBuildingFrom",
+        "c": "PC_MOD_BUILDING_FROM_CHARS"
+      }
+    },
+    {
+      "name": "buildings.models",
+      "value": 8,
+      "unit": "items",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Furniture models one building's room draws in place of a piece of the game's.",
+      "sources": {
+        "js": "BUILDING_MODELS_MAX",
+        "go": "maxBuildingModels",
+        "c": "PC_MOD_BUILDING_MODELS"
+      }
+    },
+    {
+      "name": "buildings.goods",
+      "value": 8,
+      "unit": "tiles",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Tiles of a building's room where its shop's goods stand.",
+      "sources": {
+        "js": "BUILDING_GOODS_MAX",
+        "go": "maxBuildingGoods",
+        "c": "PC_MOD_BUILDING_GOODS"
+      }
+    },
+    {
+      "name": "buildings.sign_side",
+      "value": 64,
+      "unit": "pixels",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A shell's sign picture is this many pixels square.",
+      "sources": {
+        "js": "BUILDING_SIGN_SIDE",
+        "go": "buildingSignSide",
+        "c": "PC_MOD_BUILDING_SIGN_SIDE"
+      }
+    },
+    {
+      "name": "buildings.icon_side",
+      "value": 16,
+      "unit": "pixels",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A building's town map icon is this many pixels square.",
+      "sources": {
+        "js": "BUILDING_ICON_SIDE",
+        "go": "buildingIconSide",
+        "c": "PC_MOD_BUILDING_ICON_SIDE"
+      }
+    },
+    {
+      "name": "buildings.palette_colors",
+      "value": 16,
+      "unit": "colors",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A shell's palette picture is this many pixels wide and 2 tall: summer's colors on the top row, winter's below.",
+      "sources": {
+        "js": "BUILDING_PALETTE_COLORS",
+        "go": "buildingPaletteColors",
+        "c": "PC_MOD_BUILDING_PALETTE_COLORS"
+      }
+    },
+    {
+      "name": "buildings.wall_width",
+      "value": 64,
+      "unit": "pixels",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A room's wall picture's width.",
+      "sources": {
+        "js": "BUILDING_WALL_WIDTH",
+        "go": "buildingWallWidth",
+        "c": "PC_MOD_BUILDING_WALL_WIDTH"
+      }
+    },
+    {
+      "name": "buildings.wall_height",
+      "value": 128,
+      "unit": "pixels",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A room's wall picture's height: the upper half first.",
+      "sources": {
+        "js": "BUILDING_WALL_HEIGHT",
+        "go": "buildingWallHeight",
+        "c": "PC_MOD_BUILDING_WALL_HEIGHT"
+      }
+    },
+    {
+      "name": "buildings.floor_side",
+      "value": 128,
+      "unit": "pixels",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A room's floor picture is this many pixels square.",
+      "sources": {
+        "js": "BUILDING_FLOOR_SIDE",
+        "go": "buildingFloorSide",
+        "c": "PC_MOD_BUILDING_FLOOR_SIDE"
+      }
+    },
+    {
+      "name": "buildings.picture_colors",
+      "value": 16,
+      "unit": "colors",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The most colors a sign, wall or floor picture may use (every fully see-through pixel counts as one): the game draws each with a palette of 16, taken from the picture as it is.",
+      "sources": {
+        "js": "BUILDING_PICTURE_COLORS",
+        "go": "maxBuildingPictureColors",
+        "c": "PC_MOD_BUILDING_PICTURE_COLORS"
+      }
+    },
+    {
+      "name": "villagers.total",
+      "value": 17,
+      "unit": "villagers",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Villagers in one mod, and across every enabled mod together: the game has 17 mod villager ids, given out in load order. A villager past them is left out and named on its mod's row.",
+      "sources": {
+        "js": "VILLAGERS_MAX",
+        "go": "maxVillagers",
+        "c": "PC_MOD_VILLAGER_SLOTS"
+      }
+    },
+    {
+      "name": "villagers.name_chars",
+      "value": 8,
+      "unit": "characters",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A villager's name, in the game's font.",
+      "sources": {
+        "js": "VILLAGER_NAME_CHARS",
+        "go": "maxVillagerNameChars",
+        "c": "PC_MOD_VILLAGER_NAME_CHARS"
+      }
+    },
+    {
+      "name": "villagers.catchphrase_chars",
+      "value": 10,
+      "unit": "characters",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A villager's catchphrase, in the game's font.",
+      "sources": {
+        "js": "VILLAGER_PHRASE_CHARS",
+        "go": "maxVillagerPhrase",
+        "c": "PC_MOD_VILLAGER_PHRASE_CHARS"
+      }
+    },
+    {
+      "name": "villagers.eyes",
+      "value": 8,
+      "unit": "pictures",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Eye pictures one villager's look lists (the game blinks through eight).",
+      "sources": {
+        "js": "VILLAGER_EYES_MAX",
+        "go": "maxVillagerEyes",
+        "c": "PC_MOD_VILLAGER_EYES"
+      }
+    },
+    {
+      "name": "villagers.mouths",
+      "value": 6,
+      "unit": "pictures",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Mouth pictures one villager's look lists (the game talks through six).",
+      "sources": {
+        "js": "VILLAGER_MOUTHS_MAX",
+        "go": "maxVillagerMouths",
+        "c": "PC_MOD_VILLAGER_MOUTHS"
+      }
+    },
+    {
+      "name": "villagers.face_width",
+      "value": 32,
+      "unit": "pixels",
+      "since": 1,
+      "since_minor": 2,
+      "description": "An eye or mouth picture's width.",
+      "sources": {
+        "js": "VILLAGER_FACE_WIDTH",
+        "go": "villagerFaceWidth",
+        "c": "PC_MOD_VILLAGER_FACE_WIDTH"
+      }
+    },
+    {
+      "name": "villagers.face_height",
+      "value": 16,
+      "unit": "pixels",
+      "since": 1,
+      "since_minor": 2,
+      "description": "An eye or mouth picture's height.",
+      "sources": {
+        "js": "VILLAGER_FACE_HEIGHT",
+        "go": "villagerFaceHeight",
+        "c": "PC_MOD_VILLAGER_FACE_HEIGHT"
+      }
+    },
+    {
+      "name": "villagers.body_width",
+      "value": 64,
+      "unit": "pixels",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A body picture's width: the species' body sheet as the model viewer exports it.",
+      "sources": {
+        "js": "VILLAGER_BODY_WIDTH",
+        "go": "villagerBodyWidth",
+        "c": "PC_MOD_VILLAGER_BODY_WIDTH"
+      }
+    },
+    {
+      "name": "villagers.body_height",
+      "value": 32,
+      "unit": "pixels",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A body picture's height.",
+      "sources": {
+        "js": "VILLAGER_BODY_HEIGHT",
+        "go": "villagerBodyHeight",
+        "c": "PC_MOD_VILLAGER_BODY_HEIGHT"
+      }
+    },
+    {
+      "name": "villagers.house_furniture",
+      "value": 16,
+      "unit": "items",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Furniture pieces in a villager's house.",
+      "sources": {
+        "js": "VILLAGER_HOUSE_FURNITURE_MAX",
+        "go": "maxVillagerHouseFurniture",
+        "c": "PC_MOD_VILLAGER_HOUSE_FURNITURE"
+      }
+    },
+    {
+      "name": "acm.file_bytes",
+      "value": 1048576,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The largest .acm model file.",
+      "sources": {
+        "js": "ACM_FILE_MAX",
+        "go": "maxAcmFile",
+        "c": "PC_MOD_ACM_FILE_MAX"
+      }
+    },
+    {
+      "name": "acm.mod_bytes",
+      "value": 4194304,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 2,
+      "description": "All of one mod's .acm model files together.",
+      "sources": {
+        "js": "ACM_MOD_MAX",
+        "go": "maxAcmMod",
+        "c": "PC_MOD_ACM_MOD_MAX"
+      }
     }
   ],
   "manifest": [
@@ -1272,7 +1929,7 @@
       "name": "api",
       "since": 1,
       "required": true,
-      "description": "The mod API level the mod is made for. The game checks a mod by the rules of its own level. It runs an older level through shims while that level is supported. Use the newest level.",
+      "description": "The mod API level the mod is made for. The game checks a mod by the rules of its own level. It runs an older level through shims while that level is supported. A level only changes for a breaking change; new names arrive as a minor version of the level (API 1.1), and a mod made for 1.0 still says 1. Use the newest level.",
       "example": 1,
       "schema": {
         "type": "integer",
@@ -1370,7 +2027,8 @@
             "quality-of-life",
             "humor",
             "accessibility",
-            "scripts"
+            "scripts",
+            "buildings"
           ]
         }
       }
@@ -1392,7 +2050,7 @@
       "name": "content",
       "since": 1,
       "required": false,
-      "description": "What the mod adds, each a path inside the mod: textures, messages, shops, items, letters, calendar and talk. Anything else is refused. textures names a folder, and every other key names one file. Every text shows as written.",
+      "description": "What the mod adds, each a path inside the mod: textures, textures_hd, messages, shops, items, letters, calendar, talk, buildings and villagers. Anything else is refused. textures and textures_hd name a folder, and every other key names one file. Every text shows as written.",
       "example": {
         "messages": "messages.json"
       },
@@ -1404,6 +2062,11 @@
             "type": "string",
             "minLength": 1,
             "description": "A folder with at least one texture file."
+          },
+          "textures_hd": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Since API 1.2. A folder with at least one texture file, named as in textures, that the game reads only while an HD pack is on. Not inside the textures folder, and not holding it."
           },
           "messages": {
             "type": "string",
@@ -1434,17 +2097,30 @@
             "type": "string",
             "minLength": 1,
             "description": "The talk pools file."
+          },
+          "buildings": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The buildings file. Needs scope world, and a mod id of at most 40 characters."
+          },
+          "villagers": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The villagers file. Needs scope world, and a mod id of at most 40 characters."
           }
         }
       },
       "keys": [
         "textures",
+        "textures_hd",
         "messages",
         "shops",
         "items",
         "letters",
         "calendar",
-        "talk"
+        "talk",
+        "buildings",
+        "villagers"
       ]
     },
     {
@@ -1492,7 +2168,7 @@
       "name": "permissions",
       "since": 1,
       "required": false,
-      "description": "The commands the mod's script may queue, each once. The game refuses any command the list leaves out. The Mods tab and the moderators' review show what the list lets the mod do. take_item and take_bells let the mod ask the player for items or Bells. The game itself shows the question with the true item and amount, and nothing is taken unless the player says yes. set_shop_goods and set_shop_open change a shop for the day and need scope world. Needs scripts.",
+      "description": "The commands the mod's script may queue, each once. The game refuses any command the list leaves out. The Mods tab and the moderators' review show what the list lets the mod do. take_item and take_bells let the mod ask the player for items or Bells. The game itself shows the question with the true item and amount, and nothing is taken unless the player says yes. save lets the mod save the town where the player could save at Gyroid. play_sound lets the mod play the game's own sound effects, heard only by its own player. set_weather sets the town's weather for the day, and set_shop_goods and set_shop_open change a shop for the day. The three need scope world. set_hat and set_shirt change only how the player's hat or shirt looks on their own screen and work in any mod. react plays one of the reactions on the player's own character and works in any mod. The interior commands script a mod building's keeper and room: sell and close_building need scope world; seat_player, set_camera, keeper_say, show_picker and set_look change only the player and their own screen. Needs scripts.",
       "example": [
         "send_letter"
       ],
@@ -1508,8 +2184,21 @@
             "ask",
             "take_item",
             "take_bells",
+            "save",
+            "set_weather",
+            "play_sound",
             "set_shop_goods",
-            "set_shop_open"
+            "set_shop_open",
+            "set_hat",
+            "set_shirt",
+            "react",
+            "sell",
+            "seat_player",
+            "set_camera",
+            "keeper_say",
+            "show_picker",
+            "set_look",
+            "close_building"
           ]
         }
       },
@@ -1520,8 +2209,21 @@
         "ask",
         "take_item",
         "take_bells",
+        "save",
+        "set_weather",
+        "play_sound",
         "set_shop_goods",
-        "set_shop_open"
+        "set_shop_open",
+        "set_hat",
+        "set_shirt",
+        "react",
+        "sell",
+        "seat_player",
+        "set_camera",
+        "keeper_say",
+        "show_picker",
+        "set_look",
+        "close_building"
       ]
     },
     {
@@ -1899,20 +2601,21 @@
     {
       "name": "extensions",
       "since": 1,
-      "description": "A mod may hold only these file types (case-insensitive).",
+      "description": "A mod may hold only these file types (case-insensitive). An .acm is a model the playac-mod tool converts from a .glb when it packs the mod: a .glb itself is not allowed in a mod.",
       "values": [
         ".json",
         ".lua",
         ".dds",
         ".png",
         ".txt",
-        ".md"
+        ".md",
+        ".acm"
       ]
     },
     {
       "name": "repo_files",
       "since": 1,
-      "description": "Files a mod repository holds for people, not for the game. playac-mod pack leaves them out, and the game and the mod list ignore them in any ZIP: they are dropped before any other rule, never unpacked or stored, and counted toward no limit. So a ZIP made by hand of a whole mod repository installs. They are any part of a path that starts with a dot (.git, .github, .gitignore, .vscode, .playac, .DS_Store), any part named in any_parts, and at the top of the mod (inside the one top folder, when the ZIP has one) a file named in top_files, a file whose name before its extension is in top_stems (LICENSE, LICENSE.md, license.txt), and everything in a folder named in top_folders (media/, for the README's pictures, film and media.json). Names match in any letter case.",
+      "description": "Files a mod repository holds for people, not for the game. playac-mod pack leaves them out, and the game and the mod list ignore them in any ZIP: they are dropped before any other rule, never unpacked or stored, and counted toward no limit. So a ZIP made by hand of a whole mod repository installs. They are any part of a path that starts with a dot (.git, .github, .gitignore, .vscode, .playac, .DS_Store), any part named in any_parts, and at the top of the mod (inside the one top folder, when the ZIP has one) a file named in top_files, a file whose name before its extension is in top_stems (LICENSE, LICENSE.md, license.txt), and everything in a folder named in top_folders (media/, for the README's pictures, film and media.json; source/, for the author's working files, a .blend or a .glb the game never reads). Names match in any letter case.",
       "any_parts": [
         "__MACOSX",
         "Thumbs.db",
@@ -1927,7 +2630,8 @@
         "LICENCE"
       ],
       "top_folders": [
-        "media"
+        "media",
+        "source"
       ]
     },
     {
@@ -1953,14 +2657,25 @@
     {
       "name": "visit_scope",
       "since": 1,
-      "description": "Which mods a friend visit compares. A Just you mod never counts. A World mod counts if its content has textures, shops or items (visit_scope_content), if its permissions name set_shop_goods or set_shop_open (they change a shop), or if its permissions are not a list of strings. Every other World mod does not count. That covers a mod with only lines, letters, calendar days or talk pools. No command makes a mod count. send_letter, give_item, take_item and take_bells are refused on a visit, and show_line and ask show only to their own player. Only mods that count must match between the two towns. An optional dependency is a mod like any other here. When it is a World mod that counts, it is in the list, and installing it changes what a visit compares.",
+      "description": "Which mods a friend visit compares. A Just you mod never counts. A World mod counts if its content has textures, textures_hd, shops, items, buildings or villagers (visit_scope_content), if its permissions name set_shop_goods or set_shop_open (they change a shop), or if its permissions are not a list of strings. Every other World mod does not count. That covers a mod with only lines, letters, calendar days or talk pools. No command makes a mod count. send_letter, give_item, take_item, take_bells, save and set_weather are refused on a visit, show_line, ask and play_sound reach only their own player, set_hat and set_shirt change only how the player's hat or shirt looks on their own screen, and react moves only the player's own character, and seat_player, set_camera, keeper_say, show_picker and set_look change only the player and their own screen. A visitor sees the host's weather through the game itself, with or without the mod that set it. Only mods that count must match between the two towns. An optional dependency is a mod like any other here. When it is a World mod that counts, it is in the list, and installing it changes what a visit compares.",
       "values": [
         "send_letter",
         "give_item",
         "show_line",
         "ask",
         "take_item",
-        "take_bells"
+        "take_bells",
+        "save",
+        "set_weather",
+        "play_sound",
+        "set_hat",
+        "set_shirt",
+        "react",
+        "seat_player",
+        "set_camera",
+        "keeper_say",
+        "show_picker",
+        "set_look"
       ]
     },
     {
@@ -1969,19 +2684,27 @@
       "description": "The content keys that make a World mod count for visits, whatever its permissions. They are what a visitor must draw or meet in the town.",
       "values": [
         "textures",
+        "textures_hd",
         "shops",
-        "items"
+        "items",
+        "buildings",
+        "villagers"
       ]
     },
     {
       "name": "world_scope",
       "since": 1,
-      "description": "What needs scope world, because it changes the town a visitor sees: a shops file (content.shops), a calendar file with a board notice, and the permissions set_shop_goods and set_shop_open. Everything else may be client (only you see it) or world.",
+      "description": "What needs scope world, because it changes the town a visitor sees: a shops file (content.shops), a buildings file (content.buildings), a villagers file (content.villagers), a calendar file with a board notice, and the permissions set_weather, set_shop_goods, set_shop_open, sell and close_building. Everything else may be client (only you see it) or world.",
       "values": [
         "shops",
+        "buildings",
+        "villagers",
         "board",
+        "set_weather",
         "set_shop_goods",
-        "set_shop_open"
+        "set_shop_open",
+        "sell",
+        "close_building"
       ]
     },
     {
@@ -2004,7 +2727,7 @@
     {
       "name": "dev_reload_hot",
       "since": 1,
-      "description": "Developer mode reloads these while you play, with no restart: the content files named here, any .lua script (\"scripts\") and the files under content.textures. Developer mode means a mod loaded from a folder or from playac-mod dev. Each value is a content key, or \"scripts\".",
+      "description": "Developer mode reloads these while you play, with no restart: the content files named here, any .lua script (\"scripts\") and the files under content.textures and content.textures_hd (the second only while an HD pack is on). Developer mode means a mod loaded from a folder or from playac-mod dev. Each value is a content key, or \"scripts\".",
       "values": [
         "messages",
         "shops",
@@ -2013,15 +2736,18 @@
         "calendar",
         "items",
         "scripts",
-        "textures"
+        "textures",
+        "textures_hd"
       ]
     },
     {
       "name": "dev_reload_restart",
       "since": 1,
-      "description": "Developer mode loads a change to these only when the game restarts: mod.json and the content files named here. mod.json is read once at start, and so is a file added or removed. Each value is \"mod.json\" or a content key.",
+      "description": "Developer mode loads a change to these only when the game restarts: mod.json and the content files named here. mod.json is read once at start, and so is a file added or removed. The buildings and villagers files are read once too: the game gives out building slots and villager ids at start. Each value is \"mod.json\" or a content key.",
       "values": [
-        "mod.json"
+        "mod.json",
+        "buildings",
+        "villagers"
       ]
     },
     {
@@ -2142,12 +2868,12 @@
     {
       "name": "commands_between_frames",
       "since": 1,
-      "description": "An event handler never changes the game. Each cmd.* call queues a command. The game applies the queue at one point in each frame: at the end of the game's update, after the world moves and before that frame is drawn. It applies commands only while the player is free, which means not in a talk, menu, cutscene, door or scene change. A command's result comes back as a command_finished event to the mod that queued it."
+      "description": "An event handler never changes the game. Each cmd.* call queues a command. The game applies the queue at one point in each frame: at the end of the game's update, after the world moves and before that frame is drawn. It applies commands only while the player is free, which means not in a talk, menu, cutscene, door or scene change. A sound (play_sound) is the one exception: it changes nothing, so it plays at the next point in a frame wherever the player is, and never waits behind a line. A command's result comes back as a command_finished event to the mod that queued it."
     },
     {
       "name": "commands_host_only",
       "since": 1,
-      "description": "Every command is refused in The City. On a visit to a friend's town, send_letter, give_item, take_item and take_bells are refused, because only the town owner's game changes a town or a player's save. show_line and ask still run."
+      "description": "Every command but set_hat, set_shirt and react is refused in The City. On a visit to a friend's town, send_letter, give_item, take_item, take_bells, save, set_weather and close_building are refused, because only the town owner's game changes a town, its weather, its buildings or a player's save. show_line, ask, play_sound, set_hat, set_shirt and react still run, for the visitor only, and so do the interior commands sell (the visitor pays from their own wallet into their own pockets), seat_player, set_camera, keeper_say, show_picker and set_look, which change only the visitor and their own screen. set_hat, set_shirt and react change only the player's own character and nothing saved."
     },
     {
       "name": "command_items",
@@ -2167,7 +2893,8 @@
         "send_letter",
         "give_item",
         "take_item",
-        "take_bells"
+        "take_bells",
+        "set_weather"
       ]
     },
     {
@@ -2179,6 +2906,24 @@
       "name": "optional_depends_cycle",
       "since": 1,
       "description": "A cycle through an optional dependency never stops a mod from loading. When every mod left to place waits for another, the earliest of them in the player's order whose needed dependencies are all placed loads next. It loads before the optional dependencies it was waiting for, and they load after it. Such a dependency is still present. remote.version and remote.call work in events. Only the promise that it loads first is dropped for that one mod, so its main chunk must not count on the dependency. A cycle made only of needed dependencies is still refused."
+    },
+    {
+      "name": "buildings_need_world",
+      "since": 1,
+      "since_minor": 2,
+      "description": "content.buildings and content.villagers require scope world, and a mod id of at most 40 characters (defs.mod_id_bytes)."
+    },
+    {
+      "name": "def_keys",
+      "since": 1,
+      "since_minor": 2,
+      "description": "A building kind or a villager is named by its key, <mod id>:<name>, which is what the save holds. The name is lowercase letters, digits and dashes, starting with a letter or digit, at most 23 characters, unique in its file. Renaming one is removing it and adding another: a town that held the old key keeps it, unused, until the mod with that key is back."
+    },
+    {
+      "name": "def_slots",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The game holds 8 building kinds and 17 mod villagers across every enabled mod. Two of the building kinds are the shops built into the game, which load first, so players' mods share 6. They are given out in load order: a kind or villager past the last is left out, named on its mod's row, and a town that holds it keeps it, unused."
     }
   ],
   "files": [
@@ -2511,7 +3256,8 @@
             "stock"
           ],
           "spots": "Six spots on the benches, one kind.",
-          "opens": "open: true opens it when the clock has it shut (2 AM to 7 AM), but not while its keeper is out on her Sunday round. open: false shuts it, with its name on the door sign."
+          "opens": "open: true opens it when the clock has it shut (2 AM to 7 AM), but not while its keeper is out on her Sunday round. open: false shuts it, with its name on the door sign.",
+          "building": true
         },
         {
           "id": "redd",
@@ -2577,8 +3323,9 @@
           "services": [
             "haircut"
           ],
-          "spots": "No goods. Tybalt sells one service, a haircut.",
-          "opens": "open: true opens it when the clock has it shut (2 AM to 7 AM). open: false shuts it."
+          "spots": "No goods. Monique sells one service, a haircut.",
+          "opens": "open: true opens it when the clock has it shut (2 AM to 7 AM). open: false shuts it.",
+          "building": true
         },
         {
           "id": "dream",
@@ -2695,6 +3442,45 @@
       "name_regex": "^([a-z0-9-]{1,40}_)?tex1_[0-9]+x[0-9]+_[0-9a-fA-F]{16}(_([0-9a-fA-F]{16}|\\$))?_[0-9]+\\.([dD][dD][sS]|[pP][nN][gG])$",
       "image_formats": "DDS: BC7, BC1/DXT1, BC3/DXT5 (legacy FourCC or DX10), DX10 R8G8B8A8 or B8G8R8A8, or legacy uncompressed 32 bits a pixel. 1 to 16384 a side. Level 0 only, no stored mipmaps. PNG: grey, RGB, palette, grey with alpha or RGBA, 1 to 16 bits, interlaced or not, tRNS. At most 2048 a side.",
       "example": "textures/tex1_32x32_8b5a1b4a83d4d7c7_14.dds"
+    },
+    {
+      "name": "textures_hd",
+      "since": 1,
+      "since_minor": 2,
+      "manifest_key": "content.textures_hd",
+      "format": "folder",
+      "title": "textures_hd folder",
+      "guides": [
+        {
+          "path": "/modding/guides/textures/#hd-only-textures",
+          "title": "HD-only textures"
+        }
+      ],
+      "error_areas": [
+        "textures"
+      ],
+      "limits": [
+        "textures.label_chars",
+        "textures.png_side",
+        "textures.png_decoded_bytes",
+        "textures.png_decoded_bytes_phone",
+        "textures.dds_bytes",
+        "textures.dds_bytes_phone"
+      ],
+      "description": "A folder of replacement textures that the game reads only while an HD pack is on, as the game's own HD art. The files are named exactly as in the textures folder, by the same rules, with the same refusals and the same limits. With an HD pack on, a file here beats the same name in any mod's textures folder and in the HD pack. With it off, the folder is never opened: its pictures take no pixels of the PNG and DDS limits and no graphics memory. Among mods, the one lower in the list wins. It is a folder of its own: not inside the textures folder, and not holding it. A picture for a mod's own model: name it after the model's material (front.png for the material front) and playac-mod pack names it for you.",
+      "naming": [
+        {
+          "pattern": "<label>_tex1_<w>x<h>_<data>[_<tlut>|_$]_<fmt>.png",
+          "description": "The textures folder's names, labels included."
+        },
+        {
+          "pattern": "<material>.png",
+          "description": "In the mod's source folder only: a picture for the material of that name in one of the mod's .glb models. playac-mod pack computes the texture's name from the converted model and writes the file as <material>_tex1_..._<fmt>.png. A file named this way in a ZIP is not a texture name, and the game leaves it out."
+        }
+      ],
+      "name_regex": "^([a-z0-9-]{1,40}_)?tex1_[0-9]+x[0-9]+_[0-9a-fA-F]{16}(_([0-9a-fA-F]{16}|\\$))?_[0-9]+\\.([dD][dD][sS]|[pP][nN][gG])$",
+      "image_formats": "As the textures folder: DDS (BC7, BC1/DXT1, BC3/DXT5, uncompressed 32 bits) and PNG at most 2048 a side.",
+      "example": "model/hd/front_tex1_64x32_0123456789abcdef_fedcba9876543210_8.png"
     },
     {
       "name": "scripts",
@@ -3172,10 +3958,22 @@
                   "description": "Not with villager."
                 },
                 "villager": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 8,
-                  "description": "A villager's name, any case. Not with personality."
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8,
+                      "pattern": "^[^:]*$",
+                      "description": "A villager's name, any case."
+                    },
+                    {
+                      "type": "string",
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9][a-z0-9-]*\\.[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]{0,22}$",
+                      "description": "A mod villager's key: its mod's id, a colon and its name in villagers.json (API 1.2)."
+                    }
+                  ],
+                  "description": "A villager's name, any case, or a mod villager's key. Not with personality."
                 },
                 "season": {
                   "enum": [
@@ -3289,6 +4087,952 @@
             ]
           }
         ]
+      }
+    },
+    {
+      "name": "buildings",
+      "since": 1,
+      "since_minor": 2,
+      "manifest_key": "content.buildings",
+      "format": "json",
+      "title": "buildings.json",
+      "guides": [
+        {
+          "path": "/modding/guides/buildings/",
+          "title": "Buildings"
+        },
+        {
+          "path": "/modding/guides/buildings/#fields",
+          "title": "Buildings: every field"
+        },
+        {
+          "path": "/modding/guides/models/",
+          "title": "Models"
+        }
+      ],
+      "error_areas": [
+        "buildings"
+      ],
+      "limits": [
+        "buildings.total",
+        "buildings.name_chars",
+        "buildings.label_chars",
+        "buildings.layouts",
+        "buildings.decor",
+        "buildings.furniture",
+        "buildings.models",
+        "buildings.goods",
+        "buildings.cells",
+        "buildings.cell_reach",
+        "buildings.room_tiles",
+        "buildings.room_units",
+        "buildings.handbill_chars",
+        "buildings.from_chars",
+        "buildings.sign_side",
+        "buildings.icon_side",
+        "buildings.palette_colors",
+        "defs.mod_id_bytes",
+        "defs.local_bytes",
+        "defs.key_bytes",
+        "acm.file_bytes",
+        "acm.mod_bytes",
+        "buildings.wall_width",
+        "buildings.wall_height",
+        "buildings.floor_side",
+        "buildings.picture_colors"
+      ],
+      "schema_file": "buildings.schema.json",
+      "description": "New buildings a player places in the map editor, each a kind named by its key, <mod id>:<kind>. A body is the tailor's shell with your colors and sign, or your own model with its own footprint. A building has layouts (how it stands in an acre, each at its anchor tile), hours, a keeper, a room with furniture, a map label and an opening notice. What the keeper says and does is the mod's script. Needs scope world: a visitor meets the building, so the mod counts for visits. The game holds 8 kinds across all mods, in load order, and the two shops built into the game take 2 of them first, so players' mods share 6. Every file a building names must be in the mod. A town keeps a placed building whose mod is gone, unused, until the mod is back.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "buildings"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "type": "string"
+          },
+          "buildings": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 8,
+            "propertyNames": {
+              "pattern": "^[a-z0-9][a-z0-9-]{0,22}$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "name",
+                "body",
+                "layouts",
+                "interior"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24,
+                  "description": "Required: the building's name, 1 to 24 characters on one line. The sign, the map and the editor show it."
+                },
+                "body": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Required: what the building looks like outside. Either a shell the game ships, reskinned ({ \"shell\", \"palette\", \"sign\" }), or the mod's own model ({ \"model\", \"collision\" }), never both.",
+                  "properties": {
+                    "shell": {
+                      "enum": [
+                        "tailor"
+                      ],
+                      "description": "The shell: tailor is the tailor's body, Able's shop with your colors and sign. Its footprint is the shell's own."
+                    },
+                    "palette": {
+                      "type": "string",
+                      "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                      "description": "A shell's colors: a PNG 16 pixels wide and 2 tall, summer on the top row and winter below, each pixel one of the shell's 16 colors in order, used as they are. Without it the shell keeps its own."
+                    },
+                    "sign": {
+                      "type": "string",
+                      "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                      "description": "A shell's sign: a PNG 64 pixels square of at most 16 colors, used as its palette as they are, drawn upright: rows 0 to 30 are the board, and rows 32 to 59 of columns 0 to 29 the shingle. Fully see-through pixels are left clear. Without it the shell keeps its own."
+                    },
+                    "model": {
+                      "type": "string",
+                      "pattern": "^[^#]+\\.[Aa][Cc][Mm]$",
+                      "description": "A custom body: the .acm model the playac-mod tool makes from your .glb. Since API 1.2, an object named door in the model is its door leaf, made closed in the doorway: it swings open about its right-hand edge as the player walks in and shuts behind them. Without one the door is part of the walls and does not move."
+                    },
+                    "collision": {
+                      "type": "object",
+                      "required": [
+                        "cells",
+                        "door"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Required with a model: the tiles the building stands on and its door.",
+                      "properties": {
+                        "cells": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 15,
+                          "items": {
+                            "type": "array",
+                            "minItems": 2,
+                            "maxItems": 2,
+                            "items": {
+                              "type": "integer",
+                              "minimum": -4,
+                              "maximum": 4,
+                              "description": "dx, then dz: tiles from the anchor, -4 to 4."
+                            },
+                            "description": "[dx, dz]: tiles east (dx) and south (dz) of the anchor, -4 to 4."
+                          },
+                          "description": "Every tile the building covers, [dx, dz] from the anchor, the anchor [0, 0] among them, each once. 1 to 15 tiles, all within 4 of the anchor."
+                        },
+                        "door": {
+                          "type": "object",
+                          "required": [
+                            "dx",
+                            "dz",
+                            "facing"
+                          ],
+                          "additionalProperties": false,
+                          "description": "The doorstep: a tile next to the building, not one of its cells, that the player walks up to.",
+                          "properties": {
+                            "dx": {
+                              "type": "integer",
+                              "minimum": -4,
+                              "maximum": 4,
+                              "description": "Tiles east of the anchor."
+                            },
+                            "dz": {
+                              "type": "integer",
+                              "minimum": -4,
+                              "maximum": 4,
+                              "description": "Tiles south of the anchor."
+                            },
+                            "facing": {
+                              "enum": [
+                                "south"
+                              ],
+                              "description": "The side of the building the door is on: south, the only side the game opens a model's door on. The tile north of the doorstep must be one of the cells."
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "sign_hd": {
+                      "type": "string",
+                      "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                      "description": "Optional, only with shell and sign: the sign for an HD pack, a PNG 512 pixels square drawn upright like sign, in any colors. Without it an HD pack shows sign."
+                    }
+                  }
+                },
+                "layouts": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "description": "Required: 1 to 8 ways the building can stand in an acre, each at its own anchor tile. The map editor offers each that fits; the save holds its index, so add a new layout at the end and never move one.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "ground",
+                      "anchor"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9-]{0,22}$",
+                        "description": "Required: lowercase letters, digits and dashes, 1 to 23, unique in the building."
+                      },
+                      "ground": {
+                        "enum": [
+                          "plain",
+                          "paved",
+                          "flat"
+                        ],
+                        "description": "Required: plain is the acre's own grass. paved is the museum acre's ground, its cobble pad under the door. flat is a level acre with a paved yard round the building, clearing the acre once when placed."
+                      },
+                      "anchor": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 15,
+                          "description": "x, then z: 0 to 15."
+                        },
+                        "description": "Required: the tile [x, z] of the acre (0 to 15) the building stands at. A town keeps only which layout it holds, so a layout is one spot: to offer other spots, add more layouts."
+                      },
+                      "decor": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 24,
+                        "description": "Optional: up to 24 pieces planted once when the building is placed, each a flower, a tree or a furniture piece, anywhere in the acre.",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "item",
+                            "dx",
+                            "dz"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "item": {
+                              "type": "string",
+                              "pattern": "^0x[0-9A-Fa-f]{4}$",
+                              "description": "A flower, a tree or a furniture piece, \"0x\" and 4 hex digits: 0x0800 to 0x0869 (the field's flowers and trees, like 0x084B a red tulip or 0x0804 a tree), 0x1000 to 0x1FFF or 0x3000 to 0x33C7."
+                            },
+                            "dx": {
+                              "type": "integer",
+                              "minimum": -15,
+                              "maximum": 15,
+                              "description": "Tiles east of the anchor, -15 to 15: the piece must land inside the acre (the anchor's tile plus it is 0 to 15)."
+                            },
+                            "dz": {
+                              "type": "integer",
+                              "minimum": -15,
+                              "maximum": 15,
+                              "description": "Tiles south of the anchor, -15 to 15: the piece must land inside the acre (the anchor's tile plus it is 0 to 15)."
+                            }
+                          },
+                          "description": "A piece: its item and where it stands from the anchor."
+                        }
+                      }
+                    },
+                    "description": "A layout: how and where the building stands in an acre."
+                  }
+                },
+                "hours": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Optional: when the door opens. Without it the building is always open.",
+                  "properties": {
+                    "open": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 23,
+                      "description": "The hour it opens, 0 to 23."
+                    },
+                    "close": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 24,
+                      "description": "The hour it shuts, 1 to 24, not open's. At or before open it shuts past midnight: open 7 and close 2 is 7:00 to 2:00."
+                    },
+                    "closed_days": {
+                      "type": "array",
+                      "maxItems": 6,
+                      "uniqueItems": true,
+                      "items": {
+                        "enum": [
+                          "sunday",
+                          "monday",
+                          "tuesday",
+                          "wednesday",
+                          "thursday",
+                          "friday",
+                          "saturday"
+                        ],
+                        "description": "A weekday, sunday to saturday."
+                      },
+                      "description": "Weekdays it stays shut all day."
+                    }
+                  }
+                },
+                "keeper": {
+                  "type": "object",
+                  "required": [
+                    "npc",
+                    "x",
+                    "z"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Optional: who stands inside. What they say and do is the mod's script (the keeper_talked event).",
+                  "properties": {
+                    "npc": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8,
+                      "description": "joan, or a villager's name from the villagers list (/schemas/villagers.json), any case. A villager wears cloth."
+                    },
+                    "cloth": {
+                      "type": "string",
+                      "pattern": "^0x[0-9A-Fa-f]{4}$",
+                      "description": "Optional, only for a villager: the shirt they wear, \"0x\" and 4 hex digits. Without it, their own."
+                    },
+                    "x": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 640,
+                      "description": "Where they stand in the room, in the game's units (40 a tile), 0 to 640."
+                    },
+                    "z": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 640,
+                      "description": "The same, front to back."
+                    },
+                    "floor": {
+                      "type": "array",
+                      "minItems": 4,
+                      "maxItems": 4,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 640,
+                        "description": "In the game's units, 0 to 640."
+                      },
+                      "description": "Optional: the box [x0, z0, x1, z1] of the room the keeper walks in: she follows the customer round it as Nook does, to the point of it nearest them, and walks over when the player points at a good from far. x0 at most x1, z0 at most z1, each 0 to 640. Without it the keeper stands at x, z and only turns."
+                    }
+                  }
+                },
+                "interior": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Required: the room inside.",
+                  "properties": {
+                    "room": {
+                      "type": "string",
+                      "pattern": "^[^#]+\\.[Aa][Cc][Mm]$",
+                      "description": "Optional: the room's own .acm model. Without it the shell's room."
+                    },
+                    "floor": {
+                      "type": "string",
+                      "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                      "description": "Optional: the floor picture, a PNG 128 pixels square of at most 16 colors."
+                    },
+                    "wall": {
+                      "type": "string",
+                      "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                      "description": "Optional: the wall picture, a PNG 64 pixels wide and 128 tall (the upper half first) of at most 16 colors."
+                    },
+                    "furniture": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 32,
+                      "description": "Optional: up to 32 pieces set in the room.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "item",
+                          "x",
+                          "z"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "item": {
+                            "type": "string",
+                            "pattern": "^0x[0-9A-Fa-f]{4}$",
+                            "description": "A furniture piece, \"0x\" and 4 hex digits."
+                          },
+                          "x": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 15,
+                            "description": "Tile from the west wall, 0 to 15."
+                          },
+                          "z": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 15,
+                            "description": "Tile from the back wall, 0 to 15."
+                          },
+                          "dir": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3,
+                            "description": "Optional: 0 south (default), 1 east, 2 north, 3 west."
+                          },
+                          "top": {
+                            "type": "boolean",
+                            "description": "Optional: true stands the piece on the one below it, on the room's second layer (a vase on a table). false (default) stands it on the floor."
+                          }
+                        },
+                        "description": "A piece: its item, its tile and the way it faces."
+                      }
+                    },
+                    "bgm": {
+                      "enum": [
+                        "shop",
+                        "house",
+                        "quiet"
+                      ],
+                      "description": "Optional: the music. shop (default), house, or quiet."
+                    },
+                    "light": {
+                      "enum": [
+                        "warm",
+                        "day",
+                        "dim"
+                      ],
+                      "description": "Optional: the light. warm (default), day or dim."
+                    },
+                    "wallpaper": {
+                      "type": "string",
+                      "pattern": "^0x[0-9A-Fa-f]{4}$",
+                      "description": "Optional: a wallpaper off the disc for the walls, \"0x\" and 4 hex digits, 0x2700 to 0x2742. Not with wall."
+                    },
+                    "carpet": {
+                      "type": "string",
+                      "pattern": "^0x[0-9A-Fa-f]{4}$",
+                      "description": "Optional: a carpet off the disc for the floor, \"0x\" and 4 hex digits, 0x2600 to 0x2642. Not with floor."
+                    },
+                    "models": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "description": "Optional: up to 8 pieces of furniture the room draws with your own model while it is up. Each furniture item at most once.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "item",
+                          "model"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A model: the furniture it stands in for and the .acm it draws.",
+                        "properties": {
+                          "item": {
+                            "type": "string",
+                            "pattern": "^0x[0-9A-Fa-f]{4}$",
+                            "description": "The furniture piece, \"0x\" and 4 hex digits, any facing: every piece of it in the room draws as model."
+                          },
+                          "model": {
+                            "type": "string",
+                            "pattern": "^[^#]+\\.[Aa][Cc][Mm]$",
+                            "description": "The .acm model the playac-mod tool makes from your .glb."
+                          },
+                          "height": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 60,
+                            "description": "Optional: how high the seat is, in the game's units, 0 (default) to 60."
+                          },
+                          "sit": {
+                            "type": "boolean",
+                            "description": "Optional: true lets the player sit in it like a chair. false (default): it is not a seat."
+                          }
+                        }
+                      }
+                    },
+                    "music": {
+                      "type": "object",
+                      "required": [
+                        "stereo",
+                        "disc"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Optional: a K.K. song playing on a stereo in the room. The stereo must be one of furniture's pieces.",
+                      "properties": {
+                        "stereo": {
+                          "type": "string",
+                          "pattern": "^0x[0-9A-Fa-f]{4}$",
+                          "description": "The stereo, a piece of furniture's list, \"0x\" and 4 hex digits, any facing."
+                        },
+                        "disc": {
+                          "type": "string",
+                          "pattern": "^0x[0-9A-Fa-f]{4}$",
+                          "description": "The K.K. song, \"0x\" and 4 hex digits, 0x2A00 to 0x2A36."
+                        }
+                      }
+                    },
+                    "goods": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 8,
+                      "description": "Optional: 1 to 8 tiles of the room's second layer where the shop's goods stand, set out from shop's goods each time the room is built. A on one is furniture_used with top true.",
+                      "items": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 15,
+                          "description": "x, then z: 0 to 15."
+                        },
+                        "description": "A tile [x, z] of the room, each 0 to 15, each tile once."
+                      }
+                    }
+                  }
+                },
+                "pole": {
+                  "type": "string",
+                  "pattern": "^0x[0-9A-Fa-f]{4}$",
+                  "description": "Optional: a furniture piece planted by the door once, the building's trade sign."
+                },
+                "map": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Optional: how the town map shows it: its label, an icon, and the pictures it draws over the acre.",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 16,
+                      "description": "1 to 16 characters. Without it, the name."
+                    },
+                    "icon": {
+                      "type": "string",
+                      "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                      "description": "A grey PNG 16 pixels square: every pixel black, white or a grey between. Without it, a plain mark."
+                    },
+                    "picture": {
+                      "type": "string",
+                      "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                      "description": "The picture the town map draws over the acre: a PNG 16 pixels square of at most 3 colors (clear, the outline, the fill; fully see-through pixels count as one)."
+                    },
+                    "picture_small": {
+                      "type": "string",
+                      "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                      "description": "The same for the compact map: a PNG 16 pixels square of at most 3 colors."
+                    },
+                    "picture_hd": {
+                      "type": "string",
+                      "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                      "description": "Only with picture: picture for an HD pack, a PNG 128 pixels square in any colors."
+                    },
+                    "picture_small_hd": {
+                      "type": "string",
+                      "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                      "description": "Only with picture_small: picture_small for an HD pack, a PNG 128 pixels square in any colors."
+                    }
+                  }
+                },
+                "lines": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_.-]{1,48}$",
+                  "description": "Optional: a prefix of keys in this mod's messages file (content.messages, which it then needs). The keeper's lines are the keys that start with it and a dot: <lines>.greeting is what the keeper says when no script takes the talk."
+                },
+                "handbill": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Optional: what a town gets the first day the building stands.",
+                  "properties": {
+                    "open": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 192,
+                      "description": "The notice on the board, 1 to 192 characters. {acre} in it becomes the acre's name, like B-3."
+                    },
+                    "letter": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 192,
+                      "description": "A letter to every player, 1 to 192 characters. {acre} in it becomes the acre's name, like B-3."
+                    },
+                    "from": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 15,
+                      "description": "The letter's signature, 1 to 15 characters on one line."
+                    },
+                    "paper": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 63,
+                      "description": "The letter's stationery, 0 to 63. Without it, the game's own."
+                    }
+                  }
+                },
+                "shop": {
+                  "enum": [
+                    "flower",
+                    "barber"
+                  ],
+                  "description": "Optional: a shop of the shop table that is a building (flower or barber). Its blocks in shops.json open, shut, name and stock this building. Two buildings may not name the same shop."
+                }
+              },
+              "description": "A building kind, by its name: the key is <mod id>:<name>."
+            },
+            "description": "Required: 1 to 8 building kinds by name (lowercase letters, digits and dashes, 1 to 23)."
+          }
+        }
+      },
+      "example": {
+        "buildings": {
+          "salon": {
+            "name": "The Pampered Paw",
+            "body": {
+              "shell": "tailor",
+              "palette": "art/palette.png",
+              "sign": "art/sign.png"
+            },
+            "layouts": [
+              {
+                "name": "plain",
+                "ground": "plain",
+                "anchor": [
+                  8,
+                  11
+                ]
+              },
+              {
+                "name": "styled",
+                "ground": "paved",
+                "decor": [
+                  {
+                    "item": "0x15A8",
+                    "dx": -1,
+                    "dz": 3
+                  }
+                ],
+                "anchor": [
+                  9,
+                  7
+                ]
+              }
+            ],
+            "hours": {
+              "open": 9,
+              "close": 21,
+              "closed_days": [
+                "wednesday"
+              ]
+            },
+            "keeper": {
+              "npc": "Monique",
+              "cloth": "0x2423",
+              "x": 160,
+              "z": 120
+            },
+            "interior": {
+              "floor": "art/floor.png",
+              "wall": "art/wall.png",
+              "furniture": [
+                {
+                  "item": "0x1000",
+                  "x": 3,
+                  "z": 2,
+                  "dir": 0
+                }
+              ],
+              "bgm": "shop",
+              "light": "warm"
+            },
+            "map": {
+              "label": "Salon",
+              "icon": "art/map-icon.png"
+            },
+            "lines": "salon",
+            "handbill": {
+              "open": "The Pampered Paw opens today!",
+              "letter": "Come and see our new salon."
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "villagers",
+      "since": 1,
+      "since_minor": 2,
+      "manifest_key": "content.villagers",
+      "format": "json",
+      "title": "villagers.json",
+      "guides": [
+        {
+          "path": "/modding/guides/villagers/",
+          "title": "Villagers"
+        },
+        {
+          "path": "/modding/guides/models/#villager-model",
+          "title": "Models: a villager's model"
+        }
+      ],
+      "error_areas": [
+        "villagers"
+      ],
+      "limits": [
+        "villagers.total",
+        "villagers.name_chars",
+        "villagers.catchphrase_chars",
+        "villagers.eyes",
+        "villagers.mouths",
+        "villagers.face_width",
+        "villagers.face_height",
+        "villagers.body_width",
+        "villagers.body_height",
+        "villagers.house_furniture",
+        "defs.mod_id_bytes",
+        "defs.local_bytes",
+        "defs.key_bytes",
+        "acm.file_bytes",
+        "acm.mod_bytes"
+      ],
+      "schema_file": "villagers.schema.json",
+      "description": "New villagers, each named by its key, <mod id>:<name>, who move in like any other. A villager stands in for a base villager of the same species: the save holds the base villager in its place, so a player without the mod, or a GameCube, meets the base villager with this one's memories. A look is pictures over the species' body or a model rigged to its skeleton. Talk pools (talk.json) find a mod villager by its name or its key. Needs scope world: a visitor meets the villager, so the mod counts for visits. The game holds 17 mod villagers across all mods, in load order.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "villagers"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "type": "string"
+          },
+          "villagers": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 17,
+            "propertyNames": {
+              "pattern": "^[a-z0-9][a-z0-9-]{0,22}$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "name",
+                "catchphrase",
+                "species",
+                "personality",
+                "base",
+                "look"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8,
+                  "description": "Required: 1 to 8 characters the game's font has."
+                },
+                "catchphrase": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10,
+                  "description": "Required: 1 to 10 characters the game's font has."
+                },
+                "species": {
+                  "enum": [
+                    "alligator",
+                    "anteater",
+                    "bear",
+                    "bird",
+                    "bull",
+                    "cat",
+                    "chicken",
+                    "cow",
+                    "cub",
+                    "dog",
+                    "duck",
+                    "eagle",
+                    "elephant",
+                    "frog",
+                    "goat",
+                    "gorilla",
+                    "hippo",
+                    "horse",
+                    "kangaroo",
+                    "koala",
+                    "lion",
+                    "mouse",
+                    "octopus",
+                    "ostrich",
+                    "penguin",
+                    "pig",
+                    "rabbit",
+                    "rhino",
+                    "sheep",
+                    "squirrel",
+                    "tiger",
+                    "wolf"
+                  ],
+                  "description": "Required: the species, whose body and skeleton the villager uses."
+                },
+                "personality": {
+                  "enum": [
+                    "normal",
+                    "peppy",
+                    "lazy",
+                    "jock",
+                    "cranky",
+                    "snooty"
+                  ],
+                  "description": "Required: the personality."
+                },
+                "base": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8,
+                  "description": "Required: a villager of the same species from the villagers list (/schemas/villagers.json), any case. The save holds them in this villager's place, so a player without the mod (or a GameCube) meets them instead."
+                },
+                "voice_of": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8,
+                  "description": "Optional: a villager from the villagers list (/schemas/villagers.json), any case, of any species, whose voice this one speaks with. Without it, the base villager's voice."
+                },
+                "look": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Required: either pictures over the species' own body ({ \"textures\" }) or a model rigged to its skeleton ({ \"model\" }), never both.",
+                  "properties": {
+                    "textures": {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": false,
+                      "description": "The pictures, any of them. What is left out stays the base villager's.",
+                      "properties": {
+                        "body": {
+                          "type": "string",
+                          "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                          "description": "A PNG 64 by 32 pixels: the body sheet as the model viewer exports it."
+                        },
+                        "eyes": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 8,
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                            "description": "A PNG 32 by 16 pixels."
+                          },
+                          "description": "1 to 8 eye pictures, in the game's blink order. Past the last, the first is used."
+                        },
+                        "mouths": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 6,
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                            "description": "A PNG 32 by 16 pixels."
+                          },
+                          "description": "1 to 6 mouth pictures, in the game's talk order. Past the last, the first is used."
+                        }
+                      }
+                    },
+                    "model": {
+                      "type": "string",
+                      "pattern": "^[^#]+\\.[Aa][Cc][Mm]$",
+                      "description": "A model rigged to the species' skeleton: the .acm the playac-mod tool makes from your .glb."
+                    }
+                  }
+                },
+                "house": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Optional: their house. What is left out is the base villager's.",
+                  "properties": {
+                    "wall": {
+                      "type": "string",
+                      "pattern": "^0x[0-9A-Fa-f]{4}$",
+                      "description": "Wallpaper, \"0x\" and 4 hex digits, 0x2700 to 0x2742."
+                    },
+                    "floor": {
+                      "type": "string",
+                      "pattern": "^0x[0-9A-Fa-f]{4}$",
+                      "description": "A carpet, \"0x\" and 4 hex digits, 0x2600 to 0x2642."
+                    },
+                    "furniture": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 16,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^0x[0-9A-Fa-f]{4}$",
+                        "description": "A furniture piece."
+                      },
+                      "description": "1 to 16 pieces."
+                    }
+                  }
+                },
+                "clothes": {
+                  "type": "string",
+                  "pattern": "^0x[0-9A-Fa-f]{4}$",
+                  "description": "Optional: the shirt they wear, \"0x\" and 4 hex digits, 0x2400 to 0x24FE. Without it, the base villager's."
+                },
+                "umbrella": {
+                  "type": "string",
+                  "pattern": "^0x[0-9A-Fa-f]{4}$",
+                  "description": "Optional: the umbrella they carry, 0x2204 to 0x222B. Without it, the base villager's."
+                },
+                "moves_in": {
+                  "type": "boolean",
+                  "description": "Optional: true (default) puts them among the villagers who may move in. false: only a script or the map editor brings them."
+                }
+              },
+              "description": "A villager, by its key name: the key is <mod id>:<name>."
+            },
+            "description": "Required: 1 to 17 villagers by name in the key (lowercase letters, digits and dashes, 1 to 23)."
+          }
+        }
+      },
+      "example": {
+        "villagers": {
+          "pepper": {
+            "name": "Pepper",
+            "catchphrase": "spicy",
+            "species": "cat",
+            "personality": "peppy",
+            "base": "Bob",
+            "voice_of": "Rosie",
+            "look": {
+              "textures": {
+                "body": "look/body.png",
+                "eyes": [
+                  "look/eye0.png"
+                ],
+                "mouths": [
+                  "look/mouth0.png"
+                ]
+              }
+            },
+            "house": {
+              "wall": "0x2700",
+              "floor": "0x2600",
+              "furniture": [
+                "0x1000"
+              ]
+            },
+            "clothes": "0x2400",
+            "moves_in": true
+          }
+        }
       }
     }
   ],
@@ -3497,7 +5241,7 @@
           "name": "villagers",
           "kind": "function",
           "since": 1,
-          "description": "The town's villagers: { { id, name, species, personality }, ... }. Returns {} before a town is loaded.",
+          "description": "The town's villagers: { { id, name, species, personality, key }, ... }. Returns {} before a town is loaded.",
           "params": [],
           "returns": {
             "type": "table",
@@ -3525,6 +5269,12 @@
                   "name": "personality",
                   "type": "string|nil",
                   "description": "normal, peppy, lazy, jock, cranky or snooty. nil when the game cannot tell."
+                },
+                {
+                  "name": "key",
+                  "type": "string|nil",
+                  "since_minor": 2,
+                  "description": "A mod villager's key, \"<mod id>:<villager>\" (villagers.json). nil for one of the game's own villagers."
                 }
               ]
             }
@@ -3534,7 +5284,7 @@
           "name": "player",
           "kind": "function",
           "since": 1,
-          "description": "The player: { name, id }, or nil before a town is loaded. A town has up to 4 residents, each playing it from their own save slot.",
+          "description": "The player playing this game: who they are, where they stand, what they hold and what they are doing, or nil before a town is loaded. A town has up to 4 residents, each playing it from their own save slot. Every call reads the game as it is now, so it is cheap to call from any event, such as button_pressed or timer_fired. On a visit it is the visitor, standing in the host's town. Where the player stands and what they do (every field after id) is nil while the scene is still being built, such as in day_started as the game starts.",
           "params": [],
           "returns": {
             "type": "table|nil",
@@ -3547,6 +5297,70 @@
                 "name": "id",
                 "type": "integer",
                 "description": "Stays the same for that resident in that town. It holds the resident's save slot. A new resident who later takes a freed slot can get the same id, and never gets the old resident's store.player data: the game deletes that when a resident is deleted and again when a new one is made in the slot. On a visit it is the visitor's own number, never equal to a resident's."
+              },
+              {
+                "name": "face",
+                "type": "integer|nil",
+                "since_minor": 2,
+                "description": "The player's face, 0 to 7: in this game the face is the hair colour and the eyes together (cmd.set_look)."
+              },
+              {
+                "name": "tone",
+                "type": "integer|nil",
+                "since_minor": 2,
+                "description": "The player's skin tone, 0 to 8 (cmd.set_look)."
+              },
+              {
+                "name": "x",
+                "type": "number|nil",
+                "description": "Where the player stands, east to west, in the game's units: a ground tile is 40 across, and an acre 16 tiles (640). It grows to the east. Inside a building it is the room's own."
+              },
+              {
+                "name": "y",
+                "type": "number|nil",
+                "description": "The player's height in the same units. It changes on a cliff or a slope."
+              },
+              {
+                "name": "z",
+                "type": "number|nil",
+                "description": "Where the player stands, north to south, in the same units. It grows to the south, down the screen."
+              },
+              {
+                "name": "angle",
+                "type": "integer|nil",
+                "description": "Which way the player faces, in whole degrees from 0 to 359: 0 faces south (toward the camera), 90 east, 180 north and 270 west."
+              },
+              {
+                "name": "acre",
+                "type": "table|nil",
+                "description": "The town acre the player stands in, as the map counts them. nil in any scene but the town.",
+                "fields": [
+                  {
+                    "name": "x",
+                    "type": "integer",
+                    "description": "The acre's column, 1 to 5 from west to east. 0 and 6 are the town's edges."
+                  },
+                  {
+                    "name": "z",
+                    "type": "integer",
+                    "description": "The acre's row, 1 to 6 from north to south: 1 is the row with the train station (A on the map), 6 the beach row (F). 0 is the edge above, and 7 and up are the sea and the island."
+                  }
+                ]
+              },
+              {
+                "name": "scene",
+                "type": "string|nil",
+                "description": "The scene's name from scenes.json, like \"town\", as scene_entered names it. nil for a scene with no published name."
+              },
+              {
+                "name": "tool",
+                "type": "string|nil",
+                "description": "The tool in the player's hand: \"axe\", \"net\", \"rod\", \"shovel\" or \"umbrella\". A golden tool counts as its kind. nil when the hand is empty or holds something else, such as a balloon, a pinwheel or a fan."
+              },
+              {
+                "name": "state",
+                "type": "string|nil",
+                "description": "What the player is doing, in one word: \"standing\", \"walking\", \"running\", \"sitting\" (on a chair, a sofa, a rock or a stump), \"lying\" (on a bed), \"wading\" (walking over into the next acre while the screen scrolls; the town has no water a player can wade into) or \"busy\" (anything else, such as a tool swing, picking something up, a talk, a door or a cutscene). The list may grow: treat a word you do not know as \"busy\"."
               }
             ]
           }
@@ -3562,6 +5376,243 @@
             "items": {
               "type": "string"
             }
+          }
+        },
+        {
+          "name": "weather",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 1,
+          "description": "The weather where the player is now: { kind, intensity }, or nil before a town is loaded. kind is clear, rain or snow, the words shops and talk pools use: cherry blossom petals and falling leaves count as clear. Indoors it is the weather outside, on the island it is the island's, and on a visit it is the weather of the town being visited. Reading it changes nothing and needs no permission.",
+          "params": [],
+          "returns": {
+            "type": "table|nil",
+            "fields": [
+              {
+                "name": "kind",
+                "type": "string",
+                "description": "clear, rain or snow."
+              },
+              {
+                "name": "intensity",
+                "type": "string",
+                "description": "light, normal or heavy for rain and snow. none when clear."
+              }
+            ]
+          }
+        },
+        {
+          "name": "place",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 1,
+          "description": "Where the player is now: { scene, name, island, acre, acre_x, acre_z, unit_x, unit_z }, or nil before a town is loaded. scene and name are the scene, as scene_entered gives them. The acre fields are there only outdoors in the town or on the island, standing in an acre the town map shows. It names the acre and the square inside it, one of the 16 by 16 squares of an acre, the way the town map does; game.player() gives the exact position. Both are only ever the player's own: a mod never sees where another player is. On a visit it is the place in the town being visited, the same town game.town() names. Reading it changes nothing and needs no permission.",
+          "params": [],
+          "returns": {
+            "type": "table|nil",
+            "fields": [
+              {
+                "name": "scene",
+                "type": "integer",
+                "description": "The scene number (scenes.json)."
+              },
+              {
+                "name": "name",
+                "type": "string|nil",
+                "description": "The scene's name from scenes.json, like \"town\". nil for a scene with no published name."
+              },
+              {
+                "name": "building",
+                "type": "string|nil",
+                "description": "In a mod building's room (name \"mod_room\"): its building kind's key, \"<mod id>:<kind>\". The room's scene number depends on the order the mods load in, so the key is what names it. nil anywhere else.",
+                "since_minor": 2
+              },
+              {
+                "name": "island",
+                "type": "boolean",
+                "description": "true on the island, outdoors or in a cottage."
+              },
+              {
+                "name": "acre",
+                "type": "string|nil",
+                "description": "The acre as the town map labels it: the row letter and the column, \"A-1\" to \"F-5\". On the island \"island-1\" or \"island-2\", from the left. nil indoors."
+              },
+              {
+                "name": "acre_x",
+                "type": "integer|nil",
+                "description": "The acre's column: 1 to 5 in town, 1 or 2 on the island. nil indoors."
+              },
+              {
+                "name": "acre_z",
+                "type": "integer|nil",
+                "description": "The acre's row: 1 (A) to 6 (F). nil on the island and indoors."
+              },
+              {
+                "name": "unit_x",
+                "type": "integer|nil",
+                "description": "The unit inside the acre, 0 (west) to 15 (east). nil indoors."
+              },
+              {
+                "name": "unit_z",
+                "type": "integer|nil",
+                "description": "The unit inside the acre, 0 (north) to 15 (south). nil indoors."
+              }
+            ]
+          }
+        },
+        {
+          "name": "input",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 1,
+          "description": "The player's game inputs right now: { a, b, x, y, z, l, r, start, dpad_up, dpad_down, dpad_left, dpad_right, c_up, c_down, c_left, c_right, stick_x, stick_y }. Each button is true while held. The player's game inputs are the controller the game itself reads, so a keyboard key, a controller button and the on-screen touch pad are all the same button here, with the player's own key and button settings applied. A mod never sees which key was typed: the keyboard reaches it only through the buttons it plays, and nothing reaches it while the game's text editor is open (writing a letter or a name, by keyboard or by controller). It is nil while the text editor is open. Use it for a stick or a combination, such as L held while A is pressed; use button_pressed for a single press. It reads the controller when it is called, which in a button event that waited for a busy frame is a frame or two after the press.",
+          "params": [],
+          "returns": {
+            "type": "table|nil",
+            "fields": [
+              {
+                "name": "a",
+                "type": "boolean"
+              },
+              {
+                "name": "b",
+                "type": "boolean"
+              },
+              {
+                "name": "x",
+                "type": "boolean"
+              },
+              {
+                "name": "y",
+                "type": "boolean"
+              },
+              {
+                "name": "z",
+                "type": "boolean"
+              },
+              {
+                "name": "l",
+                "type": "boolean"
+              },
+              {
+                "name": "r",
+                "type": "boolean"
+              },
+              {
+                "name": "start",
+                "type": "boolean"
+              },
+              {
+                "name": "dpad_up",
+                "type": "boolean"
+              },
+              {
+                "name": "dpad_down",
+                "type": "boolean"
+              },
+              {
+                "name": "dpad_left",
+                "type": "boolean"
+              },
+              {
+                "name": "dpad_right",
+                "type": "boolean"
+              },
+              {
+                "name": "c_up",
+                "type": "boolean"
+              },
+              {
+                "name": "c_down",
+                "type": "boolean"
+              },
+              {
+                "name": "c_left",
+                "type": "boolean"
+              },
+              {
+                "name": "c_right",
+                "type": "boolean"
+              },
+              {
+                "name": "stick_x",
+                "type": "number",
+                "description": "The main stick, from -1 (left) to 1 (right). 0 at rest. A keyboard's movement keys tilt it fully."
+              },
+              {
+                "name": "stick_y",
+                "type": "number",
+                "description": "The main stick, from -1 (down) to 1 (up). 0 at rest."
+              }
+            ]
+          }
+        },
+        {
+          "name": "can_pay",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 2,
+          "description": "true when the player can pay that many Bells at a shop: the wallet and the Bell bags in the pockets together, the check cmd.sell makes. nil before a town is loaded. Reading it changes nothing and needs no permission.",
+          "params": [
+            {
+              "name": "price",
+              "type": "integer",
+              "description": "0 to shops.price_max Bells."
+            }
+          ],
+          "returns": {
+            "type": "boolean|nil"
+          }
+        },
+        {
+          "name": "shop",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 2,
+          "description": "What shops.json blocks and scripts say of a shop now, for a mod whose script keeps that shop (a building's keeper): nil when nothing applies. { name, open, price_percent, services = { <service> = Bells }, lines = { <slot> = a line, one of a list picked each time }, goods = { [item] = price } } with every mod's blocks in, the view the game's own shops read. The Pampered Paw honours \"barber\" with it, the flower shop \"flower\". Reading it changes nothing and needs no permission.",
+          "params": [
+            {
+              "name": "id",
+              "type": "string",
+              "description": "A shop id from the shop table, like \"flower\"."
+            }
+          ],
+          "returns": {
+            "type": "table|nil"
+          }
+        },
+        {
+          "name": "event_active",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 2,
+          "description": "true while a retail event runs in this town, false when it does not, nil for a name the game does not know. The one name today is turnip_seller: the turnip seller's Sunday morning, which can run past noon while she is still in town. Reading it changes nothing and needs no permission.",
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "description": "turnip_seller."
+            }
+          ],
+          "returns": {
+            "type": "boolean|nil"
+          }
+        },
+        {
+          "name": "item_price",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 2,
+          "description": "The game's own price for an item in this town, the number Nook's store and the flower shop start from: a town's own fruit costs less than a fruit from away. A mod item by its full id answers its base piece's price. nil for a number that is no item, or before a town is loaded. Reading it changes nothing and needs no permission.",
+          "params": [
+            {
+              "name": "item",
+              "type": "integer|string",
+              "description": "An item number, \"0x\" and four hex digits, or this mod's \"author.mod:thing\"."
+            }
+          ],
+          "returns": {
+            "type": "integer|nil"
           }
         }
       ]
@@ -3826,7 +5877,7 @@
       "name": "cmd",
       "kind": "table",
       "since": 1,
-      "description": "The commands. Each queues an effect that the game applies at the end of a frame's update, before the frame is drawn. Each needs its name in mod.json permissions. A call returns the command's id. When it is refused at once, it returns nil, a message and a code (command_codes). In The City every command is refused at once. On a visit send_letter, give_item, take_item and take_bells are refused at once. A command refused at once counts against no daily limit. A command queued at home and applied after the player left comes back as a failed command_finished, and its count is given back.",
+      "description": "The commands, each named in mod.json permissions. Most queue an effect that the game applies at the end of a frame's update, before the frame is drawn: the call returns the command's id, and command_finished says how it ended. The rest are set at the call and return true: set_shop_goods, set_shop_open, set_hat, set_shirt and react, and the interior commands sell, set_camera, set_look and close_building. cmd.show_picker returns its panel's id, and its moves come back as picker_changed. When a command is refused at once, it returns nil, a message and a code (command_codes). In The City every command but set_hat, set_shirt and react is refused at once. On a visit send_letter, give_item, take_item, take_bells, save, set_weather and close_building are refused at once; the rest run, for the visitor only (rule commands_host_only). A command refused at once counts against no daily limit. A command queued at home and applied after the player left comes back as a failed command_finished, and its count is given back.",
       "members": [
         {
           "name": "send_letter",
@@ -4003,6 +6054,95 @@
           }
         },
         {
+          "name": "save",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 1,
+          "description": "Asks the game to save the town, as the Autosave setting does, for a mod such as a save-anywhere button. The game writes the home save only where the player could save at Gyroid: outdoors in their own town, in free control, with no menu, talk or scene change. It writes a settled copy of the town and never changes the town being played, so nothing is lost or doubled however often it runs. command_finished says via saved, or via unchanged when nothing changed since the last save (nothing is written). It is refused with command-indoors inside a house, a shop or any place that is not the town outdoors, command-busy when the player is not in free control, command-dream in a dream, command-not-ready before a save is loaded or while the page is replacing the save, command-too-soon within commands.save_spacing_seconds of any mod's last save, and command-save-failed when the write itself fails. It is refused on a visit and in The City, because a visitor's game does not hold the town it stands in. It does not run what Gyroid's save does on top: a villager's mood and clothes reach the save at the next change of scene or Gyroid save.",
+          "params": [],
+          "returns": {
+            "type": "integer|nil",
+            "description": "The command's id. When it is refused at once: nil, then a message and a code.",
+            "more": [
+              {
+                "name": "message",
+                "type": "string|nil",
+                "description": "Why it was refused, in words."
+              },
+              {
+                "name": "code",
+                "type": "CommandCode|nil",
+                "description": "The refusal's stable code (command_codes)."
+              }
+            ]
+          }
+        },
+        {
+          "name": "set_weather",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 1,
+          "description": "Sets the town's weather for the rest of the game day: kind \"clear\", \"rain\" or \"snow\", and for rain or snow an intensity, \"light\" (when left out) or \"heavy\". Heavy rain is a storm, with lightning in June to August, and heavy snow is a blizzard. The game changes it as its own weather changes: the last drops or flakes fall, then the new weather fades in with its light and sound. Villagers, fish, bugs and the rain sound follow it as they follow any rainy or snowy day. The next game day the game rolls its own weather again, and a day after rain or snow can bring a rainbow and a gyroid, as after a real rainy day. A reload the same day keeps it. Only weather the game itself could roll on that date is allowed. Clear is always allowed. Rain is allowed from February 25 to November 15, and snow from November 1 to February 24, but neither on the days the game keeps clear: January 1 to 7, April 1 to 8 (the cherry blossoms), April 20, October 31 and December 31. On an event day the event's weather holds, and the player's first day of work for Nook stays dry. Those are refused with command-weather. command_finished says via set, or via unchanged when the town already has that weather as game.weather() reads it: cherry blossom petals and falling leaves count as clear, so on those days \"clear\" is unchanged and the petals or leaves stay, and putting back the weather a mod read changes nothing. While a change of weather is under way the command waits for it to end. It is refused on a visit and in The City, because the host's game decides the weather and a visitor sees the host's. Needs scope world.",
+          "params": [
+            {
+              "name": "kind",
+              "type": "string",
+              "description": "\"clear\", \"rain\" or \"snow\"."
+            },
+            {
+              "name": "intensity",
+              "type": "string|nil",
+              "description": "For rain or snow, \"light\" or \"heavy\". nil is light. For clear, nil or \"none\"."
+            }
+          ],
+          "returns": {
+            "type": "integer|nil",
+            "description": "The command's id. When it is refused at once: nil, then a message and a code.",
+            "more": [
+              {
+                "name": "message",
+                "type": "string|nil",
+                "description": "Why it was refused, in words."
+              },
+              {
+                "name": "code",
+                "type": "CommandCode|nil",
+                "description": "The refusal's stable code (command_codes)."
+              }
+            ]
+          }
+        },
+        {
+          "name": "play_sound",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 1,
+          "description": "Plays one of the game's own sound effects, by its name in sounds.json: a jingle, a menu tick, a page turn. Only this player hears it: in a visit the friend does not, and nothing reaches the town or the save. Every sound in the list is one the game plays once and stops on its own, never a sound that loops. A sound changes nothing, so it does not wait for the player to be free: it plays at the end of the next frame's update, in a talk or a menu too. command_finished says via played. At most commands.sounds_per_event in one event and commands.sounds_per_minute in any minute for each mod (command-event-cap, command-sound-cap). A name not in sounds.json is refused with command-args. While an NES game is being played the game's sound is the NES game's, and a sound is refused with command-no-sound. It is refused in The City.",
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "description": "A sound's name from sounds.json, like \"item_get\"."
+            }
+          ],
+          "returns": {
+            "type": "integer|nil",
+            "description": "The command's id. When it is refused at once: nil, then a message and a code.",
+            "more": [
+              {
+                "name": "message",
+                "type": "string|nil",
+                "description": "Why it was refused, in words."
+              },
+              {
+                "name": "code",
+                "type": "CommandCode|nil",
+                "description": "The refusal's stable code (command_codes)."
+              }
+            ]
+          }
+        },
+        {
           "name": "set_shop_goods",
           "kind": "function",
           "since": 1,
@@ -4052,6 +6192,324 @@
               "name": "open",
               "type": "boolean|nil",
               "description": "true opens it, false shuts it, nil clears."
+            }
+          ],
+          "returns": {
+            "type": "boolean|nil",
+            "name": "ok",
+            "description": "true when it is set. When it is refused: nil, then a message and a code.",
+            "more": [
+              {
+                "name": "message",
+                "type": "string|nil",
+                "description": "Why it was refused, in words."
+              },
+              {
+                "name": "code",
+                "type": "CommandCode|nil",
+                "description": "The refusal's stable code (command_codes)."
+              }
+            ]
+          }
+        },
+        {
+          "name": "set_hat",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 1,
+          "description": "Puts a picture from the mod's own files on the hat of the player playing this game, in place of the design or the shirt the hat wears. nil takes it off. It is set at the call, with no queue, no daily cap and no command_finished, and shows from the next frame. The picture is the path of a PNG inside the mod, like \"hats/stripes.png\": exactly 32 x 32 pixels, every pixel opaque, at most 16 colours, as an Able Sisters design. Keep it outside the mod's textures folder. A mod's hat beats a design on the hat. When two mods set one, the mod later in the load order wins. The hat is this player's own, by who they are and their home town, so a hat set at home stays on when they visit a friend or go to The City. Only this player's own screen draws it: friends on a visit and players in The City see the hat as the game would draw it. Nothing is saved: the hat is gone when the game restarts. A reload of the mod's script in developer mode keeps it. Keep the player's pick in store.player and set it again from scene_entered. Away from home store.player starts empty, so set the hat only when the store holds a pick: a nil there is no reason to take it off. It changes only how the player looks, so it works in a Just you mod, on a visit and in The City.",
+          "params": [
+            {
+              "name": "picture",
+              "type": "string|nil",
+              "description": "The path of a 32 x 32 PNG in this mod, like \"hats/stripes.png\", or nil to take the hat off."
+            }
+          ],
+          "returns": {
+            "type": "boolean|nil",
+            "name": "ok",
+            "description": "true when it is set. When it is refused: nil, then a message and a code.",
+            "more": [
+              {
+                "name": "message",
+                "type": "string|nil",
+                "description": "Why it was refused, in words."
+              },
+              {
+                "name": "code",
+                "type": "CommandCode|nil",
+                "description": "The refusal's stable code (command_codes)."
+              }
+            ]
+          }
+        },
+        {
+          "name": "set_shirt",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 1,
+          "description": "Puts a picture from the mod's own files on the shirt of the player playing this game, in place of the clothes they wear. nil takes it off. It is set at the call, with no queue, no daily cap and no command_finished, and shows from the next frame. The picture is the path of a PNG inside the mod, like \"shirts/stripes.png\": exactly 32 x 32 pixels, every pixel opaque, at most 16 colours, as an Able Sisters design, and it wraps the body and the sleeves the way a design does. Keep it outside the mod's textures folder. It beats the clothes the player wears: putting on other clothes changes what is underneath, and the picture stays on top until the mod takes it off. The hat matches the shirt, as in the game, so with no design or mod hat on the hat it wears the picture too. When two mods set one, the mod later in the load order wins. The shirt is this player's own, by who they are and their home town, so a shirt set at home stays on when they visit a friend or go to The City. Only this player's own screen draws it: friends on a visit and players in The City see the clothes the player wears. Nothing is saved: the shirt is gone when the game restarts, and the save keeps the clothes the player wears. A reload of the mod's script in developer mode keeps it. Keep the player's pick in store.player and set it again from scene_entered. Away from home store.player starts empty, so set the shirt only when the store holds a pick: a nil there is no reason to take it off. It changes only how the player looks, so it works in a Just you mod, on a visit and in The City.",
+          "params": [
+            {
+              "name": "picture",
+              "type": "string|nil",
+              "description": "The path of a 32 x 32 PNG in this mod, like \"shirts/stripes.png\", or nil to take the shirt off."
+            }
+          ],
+          "returns": {
+            "type": "boolean|nil",
+            "name": "ok",
+            "description": "true when it is set. When it is refused: nil, then a message and a code.",
+            "more": [
+              {
+                "name": "message",
+                "type": "string|nil",
+                "description": "Why it was refused, in words."
+              },
+              {
+                "name": "code",
+                "type": "CommandCode|nil",
+                "description": "The refusal's stable code (command_codes)."
+              }
+            ]
+          }
+        },
+        {
+          "name": "react",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 1,
+          "description": "Plays one of the reactions from the reactions bar on the player's own character: \"hooray\", \"dance\", \"hug\", \"thanks\", \"ouch\", \"trip\", \"spin\", \"hide\" or \"pose\". It is the same reaction the bar plays, so friends on a visit and players in The City see it as they see one from the bar. It is set at the call, with no queue, no daily cap and no command_finished: the game is asked there and then, and the reaction plays from the next frame for at most 1.5 seconds; any move from 0.3 seconds on walks out of it. Only from standing, walking or running, and only while the player is free: refused (command-busy) during a menu, a talk, a message, a door, a cutscene or a scene change, and refused (command-cannot-react) when the game says no, such as while sitting, swinging a tool or holding furniture. One reaction at a time: once one is taken the player is in it, so another call in the same moment, or in a player_acted handler (the player is in the action that just started), is refused with command-busy. React from a later moment, such as a timer. At most commands.reacts_per_minute a minute for each mod (command-minute-cap). It moves only the player's own body and changes nothing saved, so it works in a Just you mod, on a visit and in The City. When it plays, player_acted fires with reacted.",
+          "params": [
+            {
+              "name": "name",
+              "type": "string",
+              "description": "Which reaction: hooray, dance, hug, thanks, ouch, trip, spin, hide or pose.",
+              "values": [
+                "hooray",
+                "dance",
+                "hug",
+                "thanks",
+                "ouch",
+                "trip",
+                "spin",
+                "hide",
+                "pose"
+              ]
+            }
+          ],
+          "returns": {
+            "type": "boolean|nil",
+            "name": "ok",
+            "description": "true when the game took it. When it is refused: nil, then a message and a code.",
+            "more": [
+              {
+                "name": "message",
+                "type": "string|nil",
+                "description": "Why it was refused, in words."
+              },
+              {
+                "name": "code",
+                "type": "CommandCode|nil",
+                "description": "The refusal's stable code (command_codes)."
+              }
+            ]
+          }
+        },
+        {
+          "name": "sell",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 2,
+          "description": "The shop's till, inside a talk with a mod building's keeper (keeper_talked, keeper_answered or a furniture_used check). In one go: the player's money is checked, the wallet and Bell bags in the pockets as at every shop; a free pocket is found; the item goes in (a mod item keeps its identity); the Bells are taken, breaking a bag when the wallet is short; then item_bought fires with shop set to the building's key. With no item it is a service, like a haircut: only the Bells. It is set at the call, with no queue, no daily cap and no command_finished, so the handler knows at once which line to say. An item's price may not be below what Nook pays for it (command-price). Needs scope world. A service may also be settled while this mod's own fitting is open (set_look with fitting), the salon's till after the chair. Refused outside those (command-no-talk) and in The City. On a visit the player pays from their own wallet into their own pockets.",
+          "params": [
+            {
+              "name": "sale",
+              "type": "table",
+              "description": "{ item?, price }: item an item number, \"0x\" and four hex digits or this mod's \"author.mod:thing\"; price 1 to shops.price_max Bells."
+            }
+          ],
+          "returns": {
+            "type": "boolean|nil",
+            "name": "ok",
+            "description": "true when it is set. When it is refused: nil, then a message and a code.",
+            "more": [
+              {
+                "name": "message",
+                "type": "string|nil",
+                "description": "Why it was refused, in words."
+              },
+              {
+                "name": "code",
+                "type": "CommandCode|nil",
+                "description": "The refusal's stable code (command_codes)."
+              }
+            ]
+          }
+        },
+        {
+          "name": "seat_player",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 2,
+          "description": "Walks the player to the tile in front of the seat at unit (x, z) of this mod building's room, gives them their legs back and sits them down, the way the salon seats a customer. It starts once no talk holds the player. command_finished says via = \"seated\" once they are settled in the seat, or code command-not-seated when the seat is not there or something took the player away. One seat walk at a time (command-in-use). Only inside a mod building.",
+          "params": [
+            {
+              "name": "seat",
+              "type": "table",
+              "description": "{ x, z, facing }: the seat's unit in the room (0 to 15 each) and the way it faces, south (the default), north, east or west."
+            }
+          ],
+          "returns": {
+            "type": "integer|nil",
+            "description": "The command's id. When it is refused at once: nil, then a message and a code.",
+            "more": [
+              {
+                "name": "message",
+                "type": "string|nil",
+                "description": "Why it was refused, in words."
+              },
+              {
+                "name": "code",
+                "type": "CommandCode|nil",
+                "description": "The refusal's stable code (command_codes)."
+              }
+            ]
+          }
+        },
+        {
+          "name": "set_camera",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 2,
+          "description": "Holds a camera shot in this mod building's room until it is changed or the player leaves: chair frames the face of the player (the salon's mirror shot), counter frames the keeper, default gives the room its own camera back. It is set at the call, with no queue, no daily cap and no command_finished. Only this player's screen.",
+          "params": [
+            {
+              "name": "preset",
+              "type": "string",
+              "description": "chair, counter or default."
+            }
+          ],
+          "returns": {
+            "type": "boolean|nil",
+            "name": "ok",
+            "description": "true when it is set. When it is refused: nil, then a message and a code.",
+            "more": [
+              {
+                "name": "message",
+                "type": "string|nil",
+                "description": "Why it was refused, in words."
+              },
+              {
+                "name": "code",
+                "type": "CommandCode|nil",
+                "description": "The refusal's stable code (command_codes)."
+              }
+            ]
+          }
+        },
+        {
+          "name": "keeper_say",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 2,
+          "description": "The keeper of this mod building says a line, with their name plate, outside any talk, and a seated player hears it without standing up: the salon's sign-off from the chair. It waits for any talk that is up to end. command_finished says via = \"said\" once the player closed it.",
+          "params": [
+            {
+              "name": "line",
+              "type": "string",
+              "description": "The line, 1 to messages.text_bytes bytes."
+            }
+          ],
+          "returns": {
+            "type": "integer|nil",
+            "description": "The command's id. When it is refused at once: nil, then a message and a code.",
+            "more": [
+              {
+                "name": "message",
+                "type": "string|nil",
+                "description": "Why it was refused, in words."
+              },
+              {
+                "name": "code",
+                "type": "CommandCode|nil",
+                "description": "The refusal's stable code (command_codes)."
+              }
+            ]
+          }
+        },
+        {
+          "name": "show_picker",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 2,
+          "description": "Opens a picker panel over the game, which the page draws: a title, one to commands.picker_groups groups of one to commands.picker_options options, a confirm and a cancel button. Each option has a label and may have a picture: a PNG in the mod (\"faces/curly.png\"), or face:<n> (0 to 7) and tone:<n> (0 to 8), which the page draws from the player's own disc in the player's colours. The player's pad drives the panel while it is up. Each move of the cursor and the close come back as picker_changed events to this mod. One panel at a time (command-in-use). cmd.show_picker(nil) closes this mod's own panel with no picker_changed event, and returns its id, or nil when none was open.",
+          "params": [
+            {
+              "name": "panel",
+              "type": "table|nil",
+              "description": "{ title, groups = { { label, options = { { label, image? } }, selected? } }, ok?, cancel? }: a title of 1 to commands.picker_title_chars characters; 1 to commands.picker_groups groups of 1 to commands.picker_options options; a group's and an option's label 1 to commands.picker_label_chars characters; ok and cancel 1 to commands.picker_button_chars characters (\"OK\" and \"Cancel\" when left out); image a path in the mod of up to zip.path_bytes bytes. nil closes this mod's panel."
+            }
+          ],
+          "returns": {
+            "type": "integer|nil",
+            "description": "The command's id. When it is refused at once: nil, then a message and a code.",
+            "more": [
+              {
+                "name": "message",
+                "type": "string|nil",
+                "description": "Why it was refused, in words."
+              },
+              {
+                "name": "code",
+                "type": "CommandCode|nil",
+                "description": "The refusal's stable code (command_codes)."
+              }
+            ]
+          }
+        },
+        {
+          "name": "set_look",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 2,
+          "description": "Sets the player's face (0 to 7: in this game the face is the hair colour and the eyes) and skin tone (0 to 8, kept from fading). It is set at the call, with no queue, no daily cap and no command_finished. With fitting = true the look is tried on: the game keeps the look the player walked in with and puts it back on every way out the script did not settle, leaving the room, the scene ending or a visit being saved, so a look nobody paid for is never kept. { keep = true } settles the fitting, { undo = true } puts the look back now. It changes the player's own look, so it works in a Just you mod and on a visit.",
+          "params": [
+            {
+              "name": "look",
+              "type": "table",
+              "description": "{ face?, tone?, fitting? }, { keep = true } or { undo = true }."
+            }
+          ],
+          "returns": {
+            "type": "boolean|nil",
+            "name": "ok",
+            "description": "true when it is set. When it is refused: nil, then a message and a code.",
+            "more": [
+              {
+                "name": "message",
+                "type": "string|nil",
+                "description": "Why it was refused, in words."
+              },
+              {
+                "name": "code",
+                "type": "CommandCode|nil",
+                "description": "The refusal's stable code (command_codes)."
+              }
+            ]
+          }
+        },
+        {
+          "name": "close_building",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 2,
+          "description": "Shuts the door of one of this mod's own buildings (another mod's is command-permission), with a sign the player reads when they knock, and sends its keeper away, until a number of game minutes has passed or until an hour of the clock: a keeper's day off, or Joan out on her Sunday round. It is set at the call, with no queue, no daily cap and no command_finished, and it is held in memory: set it again from day_started or hour_changed after a restart. Needs scope world. Refused on a visit.",
+          "params": [
+            {
+              "name": "shut",
+              "type": "table",
+              "description": "{ building, minutes or until_hour, sign }: the building's key, which starts with this mod's id; 1 to commands.close_building_minutes game minutes or an hour 0 to 23; and the sign's text, 1 to commands.close_building_sign bytes."
             }
           ],
           "returns": {
@@ -4379,6 +6837,12 @@
                   "name": "personality",
                   "type": "string|nil",
                   "description": "normal, peppy, lazy, jock, cranky or snooty. nil when the game cannot tell."
+                },
+                {
+                  "name": "key",
+                  "type": "string|nil",
+                  "since_minor": 2,
+                  "description": "A mod villager's key, \"<mod id>:<villager>\" (villagers.json). nil for one of the game's own villagers."
                 }
               ]
             }
@@ -4469,6 +6933,12 @@
               "name": "name",
               "type": "string|nil",
               "description": "The scene's name from scenes.json, like \"town\". nil for a scene with no published name."
+            },
+            {
+              "name": "building",
+              "type": "string|nil",
+              "description": "In a mod building's room (name \"mod_room\"): its building kind's key, \"<mod id>:<kind>\". Compare it with your own key: every mod hears every room. nil anywhere else, so a handler that sees nil (or another key) knows the player left your building.",
+              "since_minor": 2
             }
           ]
         }
@@ -4742,6 +7212,12 @@
                   "name": "personality",
                   "type": "string|nil",
                   "description": "normal, peppy, lazy, jock, cranky or snooty. nil when the game cannot tell."
+                },
+                {
+                  "name": "key",
+                  "type": "string|nil",
+                  "since_minor": 2,
+                  "description": "A mod villager's key, \"<mod id>:<villager>\" (villagers.json). nil for one of the game's own villagers."
                 }
               ]
             }
@@ -4776,7 +7252,7 @@
     {
       "name": "command_finished",
       "since": 1,
-      "description": "A command this mod queued was applied or refused. When applied, ok is true and via says how (mailbox, post_office, pockets, mail, shown or taken). When refused, ok is false, with a code (command_codes) and a message. Sent only to that mod.",
+      "description": "A command this mod queued was applied or refused. When applied, ok is true and via says how (mailbox, post_office, pockets, mail, shown, taken, saved, set, unchanged, played, seated or said). When refused, ok is false, with a code (command_codes) and a message. Sent only to that mod. The commands set at the call (set_shop_goods, set_shop_open, set_hat, set_shirt, react, sell, set_camera, set_look and close_building) answer at once and never come back here; cmd.show_picker's panel comes back as picker_changed.",
       "params": [
         {
           "name": "e",
@@ -4790,7 +7266,7 @@
             {
               "name": "command",
               "type": "string",
-              "description": "send_letter, give_item, show_line, ask, take_item or take_bells."
+              "description": "send_letter, give_item, show_line, ask, take_item, take_bells, save, set_weather, play_sound, seat_player or keeper_say."
             },
             {
               "name": "ok",
@@ -4799,7 +7275,7 @@
             {
               "name": "via",
               "type": "string|nil",
-              "description": "How it was applied: mailbox, post_office, pockets, mail, shown or taken. nil when refused."
+              "description": "How it was applied: mailbox, post_office, pockets, mail, shown, taken, saved, set, unchanged, played, seated or said. nil when refused."
             },
             {
               "name": "code",
@@ -4913,6 +7389,12 @@
                   "name": "personality",
                   "type": "string|nil",
                   "description": "normal, peppy, lazy, jock, cranky or snooty. nil when the game cannot tell."
+                },
+                {
+                  "name": "key",
+                  "type": "string|nil",
+                  "since_minor": 2,
+                  "description": "A mod villager's key, \"<mod id>:<villager>\" (villagers.json). nil for one of the game's own villagers."
                 }
               ]
             },
@@ -4932,6 +7414,279 @@
       "returns": {
         "type": "string|table|nil",
         "description": "nil, a line, or a reply table { line, ask }."
+      }
+    },
+    {
+      "name": "button_pressed",
+      "since": 1,
+      "since_minor": 1,
+      "description": "A button on the player's controller was pressed. The player's game inputs are the controller the game itself reads, so a keyboard key, a controller button and the on-screen touch pad are all the same button here, with the player's own key and button settings applied. A mod never sees which key was typed: the keyboard reaches it only through the buttons it plays, and nothing reaches it while the game's text editor is open (writing a letter or a name, by keyboard or by controller). Events come once a frame, only while the player's own game is running: releases first, then presses, each in button order. A button already held when play starts, or held through a change of scene or the text editor, is not a press. The C stick is the four c_ buttons. To read the stick, or several buttons held at once, call game.input(). A handler runs at the frame it was sent in unless the frame is already busy, when it can run a frame or two later: game.input() then reads the controller as it is when the handler runs, so a combination is safest tracked from the events themselves.",
+      "params": [
+        {
+          "name": "e",
+          "type": "table",
+          "fields": [
+            {
+              "name": "button",
+              "type": "string",
+              "description": "One of a, b, x, y, z, l, r, start, dpad_up, dpad_down, dpad_left, dpad_right, c_up, c_down, c_left and c_right."
+            }
+          ]
+        }
+      ],
+      "returns": {
+        "type": "nil"
+      }
+    },
+    {
+      "name": "button_released",
+      "since": 1,
+      "since_minor": 1,
+      "description": "A button on the player's controller was let go. The player's game inputs are the controller the game itself reads, so a keyboard key, a controller button and the on-screen touch pad are all the same button here, with the player's own key and button settings applied. A mod never sees which key was typed: the keyboard reaches it only through the buttons it plays, and nothing reaches it while the game's text editor is open (writing a letter or a name, by keyboard or by controller). Events come once a frame, only while the player's own game is running: releases first, then presses, each in button order. A button already held when play starts, or held through a change of scene or the text editor, is not a press. The C stick is the four c_ buttons. To read the stick, or several buttons held at once, call game.input(). A handler runs at the frame it was sent in unless the frame is already busy, when it can run a frame or two later: game.input() then reads the controller as it is when the handler runs, so a combination is safest tracked from the events themselves.",
+      "params": [
+        {
+          "name": "e",
+          "type": "table",
+          "fields": [
+            {
+              "name": "button",
+              "type": "string",
+              "description": "One of a, b, x, y, z, l, r, start, dpad_up, dpad_down, dpad_left, dpad_right, c_up, c_down, c_left and c_right."
+            }
+          ]
+        }
+      ],
+      "returns": {
+        "type": "nil"
+      }
+    },
+    {
+      "name": "player_acted",
+      "since": 1,
+      "since_minor": 1,
+      "description": "The player started one of the actions below. Only these, never standing, walking or running: poll game.player().state for those. Only the player playing this game: a friend on a visit or another player in The City does not send it. It is the action starting, not its result: axe_swung fires for every swing, and the tree falls or not afterwards. It fires on a visit too, where the player acts in the host's town, and in The City. It changes nothing, so it needs no permission.",
+      "params": [
+        {
+          "name": "e",
+          "type": "table",
+          "fields": [
+            {
+              "name": "action",
+              "type": "string",
+              "description": "One of: axe_swung (at a tree or at nothing), axe_hit_rock (the axe bounced off a rock or something hard), axe_broke, net_swung, rod_cast, shovel_dug (a hole), hole_filled, tree_shaken, sat_down, stood_up (from a seat or out of bed), lay_down (on a bed), stung (by a bee or a mosquito), fell_in_pitfall, tripped, shocked (the game startles the player, such as at a cockroach), door_entered, reacted (a reaction: from the reactions bar or cmd.react). The list may grow: ignore a word you do not know.",
+              "values": [
+                "axe_swung",
+                "axe_hit_rock",
+                "axe_broke",
+                "net_swung",
+                "rod_cast",
+                "shovel_dug",
+                "hole_filled",
+                "tree_shaken",
+                "sat_down",
+                "stood_up",
+                "lay_down",
+                "stung",
+                "fell_in_pitfall",
+                "tripped",
+                "shocked",
+                "door_entered",
+                "reacted"
+              ]
+            },
+            {
+              "name": "item",
+              "type": "integer|nil",
+              "description": "The tool's item number (items.json) for an axe, net, rod or shovel action, as the game holds it at that moment: an axe's number changes as it wears. nil for every other action."
+            },
+            {
+              "name": "reaction",
+              "type": "string|nil",
+              "description": "For reacted, which reaction: one of cmd.react's names. nil for every other action.",
+              "values": [
+                "hooray",
+                "dance",
+                "hug",
+                "thanks",
+                "ouch",
+                "trip",
+                "spin",
+                "hide",
+                "pose"
+              ]
+            }
+          ]
+        }
+      ],
+      "returns": {
+        "type": "nil"
+      }
+    },
+    {
+      "name": "keeper_talked",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The player pressed A on a mod building's keeper. Every mod's handler is asked, in load order, until one returns something: return what the keeper says, a line, or { line, ask } to ask a question. The keeper says it in their own talk window, with their voice, name plate and talk camera. A question's answer comes back as keeper_answered, to the mod that asked. Return nil and the next mod is asked; when none says anything, the keeper says their own greeting. cmd.sell works inside this talk.",
+      "params": [
+        {
+          "name": "e",
+          "type": "table",
+          "fields": [
+            {
+              "name": "building",
+              "type": "string",
+              "description": "The building kind's key, \"<mod id>:<kind>\"."
+            },
+            {
+              "name": "keeper",
+              "type": "table",
+              "description": "The keeper. A copy.",
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "string|nil",
+                  "description": "The keeper's name, as the game shows it."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "returns": {
+        "type": "string|table|nil",
+        "description": "nil, a line, or a reply table { line, ask }."
+      }
+    },
+    {
+      "name": "keeper_answered",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The player answered the question this mod's keeper asked (keeper_talked, a furniture_used check or an earlier keeper_answered returned an ask). Sent only to that mod, while the window waits. Return what the keeper says next: a line, or { line, ask } to ask again. Return nil and the talk ends. This is where a shop sells: call cmd.sell, then say the line its answer calls for.",
+      "params": [
+        {
+          "name": "e",
+          "type": "table",
+          "fields": [
+            {
+              "name": "building",
+              "type": "string",
+              "description": "The building kind's key, \"<mod id>:<kind>\"."
+            },
+            {
+              "name": "choice",
+              "type": "integer",
+              "description": "Which answer, counting from 1."
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "description": "The answer's text."
+            }
+          ]
+        }
+      ],
+      "returns": {
+        "type": "string|table|nil",
+        "description": "nil, a line, or a reply table { line, ask }."
+      }
+    },
+    {
+      "name": "furniture_used",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The player pressed A facing a piece of furniture inside a mod building, or facing a good standing on it (a flower on a bench). how is check. A handler may return a line or { line, ask }: the keeper walks over when far and says it, as a shopkeeper offers the good the player points at, and the answer comes back as keeper_answered. Every mod is asked in load order until one returns something. The player sitting down is player_acted, with action sat_down.",
+      "params": [
+        {
+          "name": "e",
+          "type": "table",
+          "fields": [
+            {
+              "name": "building",
+              "type": "string",
+              "description": "The building kind's key, \"<mod id>:<kind>\"."
+            },
+            {
+              "name": "how",
+              "type": "string",
+              "description": "check: the player pressed A facing it.",
+              "values": [
+                "check"
+              ]
+            },
+            {
+              "name": "item",
+              "type": "integer",
+              "description": "The item number (items.json) of the piece, or of the good on it."
+            },
+            {
+              "name": "mod_item",
+              "type": "string|nil",
+              "description": "The full id (author.mod:thing) when the good is a mod's own item, nil for a plain one."
+            },
+            {
+              "name": "name",
+              "type": "string|nil",
+              "description": "The item's name as the game spells it."
+            },
+            {
+              "name": "x",
+              "type": "integer",
+              "description": "The unit in the room, 0 to 15 from the west wall."
+            },
+            {
+              "name": "z",
+              "type": "integer",
+              "description": "The unit in the room, 0 to 15 from the north wall."
+            },
+            {
+              "name": "top",
+              "type": "boolean",
+              "description": "true when it is a good standing on a piece of furniture."
+            }
+          ]
+        }
+      ],
+      "returns": {
+        "type": "string|table|nil",
+        "description": "nil, a line, or a reply table { line, ask }."
+      }
+    },
+    {
+      "name": "picker_changed",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The player moved the cursor in this mod's cmd.show_picker panel (done is false: try the option on, as a salon shows a look) or closed it (done is true; choice is 0 when they cancelled). Sent only to the mod whose panel it is, at the end of the frame the page answered in. Return { ok = \"label\" } to change the confirm button's words (1 to commands.picker_button_chars characters), as the salon's says the price only while the look differs, or nil.",
+      "params": [
+        {
+          "name": "e",
+          "type": "table",
+          "fields": [
+            {
+              "name": "id",
+              "type": "integer",
+              "description": "The panel's id, as cmd.show_picker returned it."
+            },
+            {
+              "name": "group",
+              "type": "integer",
+              "description": "Which group the cursor is in, counting from 1. 0 for the two buttons, when the panel closed."
+            },
+            {
+              "name": "choice",
+              "type": "integer",
+              "description": "Which option of the group, counting from 1. For the buttons (group 0): 1 the confirm button, 0 cancel (B, Escape or the cancel button)."
+            },
+            {
+              "name": "done",
+              "type": "boolean",
+              "description": "true when the panel closed: confirmed (choice above 0) or cancelled."
+            }
+          ]
+        }
+      ],
+      "returns": {
+        "type": "table|nil",
+        "description": "nil, or { ok = \"label\" }."
       }
     }
   ],
@@ -5117,6 +7872,98 @@
       "permission": "take_bells"
     },
     {
+      "name": "save",
+      "kind": "function",
+      "since": 1,
+      "since_minor": 1,
+      "description": "Asks the game to save the town, as the Autosave setting does, for a mod such as a save-anywhere button. The game writes the home save only where the player could save at Gyroid: outdoors in their own town, in free control, with no menu, talk or scene change. It writes a settled copy of the town and never changes the town being played, so nothing is lost or doubled however often it runs. command_finished says via saved, or via unchanged when nothing changed since the last save (nothing is written). It is refused with command-indoors inside a house, a shop or any place that is not the town outdoors, command-busy when the player is not in free control, command-dream in a dream, command-not-ready before a save is loaded or while the page is replacing the save, command-too-soon within commands.save_spacing_seconds of any mod's last save, and command-save-failed when the write itself fails. It is refused on a visit and in The City, because a visitor's game does not hold the town it stands in. It does not run what Gyroid's save does on top: a villager's mood and clothes reach the save at the next change of scene or Gyroid save.",
+      "params": [],
+      "returns": {
+        "type": "integer|nil",
+        "description": "The command's id. When it is refused at once: nil, then a message and a code.",
+        "more": [
+          {
+            "name": "message",
+            "type": "string|nil",
+            "description": "Why it was refused, in words."
+          },
+          {
+            "name": "code",
+            "type": "CommandCode|nil",
+            "description": "The refusal's stable code (command_codes)."
+          }
+        ]
+      },
+      "permission": "save"
+    },
+    {
+      "name": "set_weather",
+      "kind": "function",
+      "since": 1,
+      "since_minor": 1,
+      "description": "Sets the town's weather for the rest of the game day: kind \"clear\", \"rain\" or \"snow\", and for rain or snow an intensity, \"light\" (when left out) or \"heavy\". Heavy rain is a storm, with lightning in June to August, and heavy snow is a blizzard. The game changes it as its own weather changes: the last drops or flakes fall, then the new weather fades in with its light and sound. Villagers, fish, bugs and the rain sound follow it as they follow any rainy or snowy day. The next game day the game rolls its own weather again, and a day after rain or snow can bring a rainbow and a gyroid, as after a real rainy day. A reload the same day keeps it. Only weather the game itself could roll on that date is allowed. Clear is always allowed. Rain is allowed from February 25 to November 15, and snow from November 1 to February 24, but neither on the days the game keeps clear: January 1 to 7, April 1 to 8 (the cherry blossoms), April 20, October 31 and December 31. On an event day the event's weather holds, and the player's first day of work for Nook stays dry. Those are refused with command-weather. command_finished says via set, or via unchanged when the town already has that weather as game.weather() reads it: cherry blossom petals and falling leaves count as clear, so on those days \"clear\" is unchanged and the petals or leaves stay, and putting back the weather a mod read changes nothing. While a change of weather is under way the command waits for it to end. It is refused on a visit and in The City, because the host's game decides the weather and a visitor sees the host's. Needs scope world.",
+      "params": [
+        {
+          "name": "kind",
+          "type": "string",
+          "description": "\"clear\", \"rain\" or \"snow\"."
+        },
+        {
+          "name": "intensity",
+          "type": "string|nil",
+          "description": "For rain or snow, \"light\" or \"heavy\". nil is light. For clear, nil or \"none\"."
+        }
+      ],
+      "returns": {
+        "type": "integer|nil",
+        "description": "The command's id. When it is refused at once: nil, then a message and a code.",
+        "more": [
+          {
+            "name": "message",
+            "type": "string|nil",
+            "description": "Why it was refused, in words."
+          },
+          {
+            "name": "code",
+            "type": "CommandCode|nil",
+            "description": "The refusal's stable code (command_codes)."
+          }
+        ]
+      },
+      "permission": "set_weather"
+    },
+    {
+      "name": "play_sound",
+      "kind": "function",
+      "since": 1,
+      "since_minor": 1,
+      "description": "Plays one of the game's own sound effects, by its name in sounds.json: a jingle, a menu tick, a page turn. Only this player hears it: in a visit the friend does not, and nothing reaches the town or the save. Every sound in the list is one the game plays once and stops on its own, never a sound that loops. A sound changes nothing, so it does not wait for the player to be free: it plays at the end of the next frame's update, in a talk or a menu too. command_finished says via played. At most commands.sounds_per_event in one event and commands.sounds_per_minute in any minute for each mod (command-event-cap, command-sound-cap). A name not in sounds.json is refused with command-args. While an NES game is being played the game's sound is the NES game's, and a sound is refused with command-no-sound. It is refused in The City.",
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "A sound's name from sounds.json, like \"item_get\"."
+        }
+      ],
+      "returns": {
+        "type": "integer|nil",
+        "description": "The command's id. When it is refused at once: nil, then a message and a code.",
+        "more": [
+          {
+            "name": "message",
+            "type": "string|nil",
+            "description": "Why it was refused, in words."
+          },
+          {
+            "name": "code",
+            "type": "CommandCode|nil",
+            "description": "The refusal's stable code (command_codes)."
+          }
+        ]
+      },
+      "permission": "play_sound"
+    },
+    {
       "name": "set_shop_goods",
       "kind": "function",
       "since": 1,
@@ -5187,6 +8034,334 @@
         ]
       },
       "permission": "set_shop_open"
+    },
+    {
+      "name": "set_hat",
+      "kind": "function",
+      "since": 1,
+      "since_minor": 1,
+      "description": "Puts a picture from the mod's own files on the hat of the player playing this game, in place of the design or the shirt the hat wears. nil takes it off. It is set at the call, with no queue, no daily cap and no command_finished, and shows from the next frame. The picture is the path of a PNG inside the mod, like \"hats/stripes.png\": exactly 32 x 32 pixels, every pixel opaque, at most 16 colours, as an Able Sisters design. Keep it outside the mod's textures folder. A mod's hat beats a design on the hat. When two mods set one, the mod later in the load order wins. The hat is this player's own, by who they are and their home town, so a hat set at home stays on when they visit a friend or go to The City. Only this player's own screen draws it: friends on a visit and players in The City see the hat as the game would draw it. Nothing is saved: the hat is gone when the game restarts. A reload of the mod's script in developer mode keeps it. Keep the player's pick in store.player and set it again from scene_entered. Away from home store.player starts empty, so set the hat only when the store holds a pick: a nil there is no reason to take it off. It changes only how the player looks, so it works in a Just you mod, on a visit and in The City.",
+      "params": [
+        {
+          "name": "picture",
+          "type": "string|nil",
+          "description": "The path of a 32 x 32 PNG in this mod, like \"hats/stripes.png\", or nil to take the hat off."
+        }
+      ],
+      "returns": {
+        "type": "boolean|nil",
+        "name": "ok",
+        "description": "true when it is set. When it is refused: nil, then a message and a code.",
+        "more": [
+          {
+            "name": "message",
+            "type": "string|nil",
+            "description": "Why it was refused, in words."
+          },
+          {
+            "name": "code",
+            "type": "CommandCode|nil",
+            "description": "The refusal's stable code (command_codes)."
+          }
+        ]
+      },
+      "permission": "set_hat"
+    },
+    {
+      "name": "set_shirt",
+      "kind": "function",
+      "since": 1,
+      "since_minor": 1,
+      "description": "Puts a picture from the mod's own files on the shirt of the player playing this game, in place of the clothes they wear. nil takes it off. It is set at the call, with no queue, no daily cap and no command_finished, and shows from the next frame. The picture is the path of a PNG inside the mod, like \"shirts/stripes.png\": exactly 32 x 32 pixels, every pixel opaque, at most 16 colours, as an Able Sisters design, and it wraps the body and the sleeves the way a design does. Keep it outside the mod's textures folder. It beats the clothes the player wears: putting on other clothes changes what is underneath, and the picture stays on top until the mod takes it off. The hat matches the shirt, as in the game, so with no design or mod hat on the hat it wears the picture too. When two mods set one, the mod later in the load order wins. The shirt is this player's own, by who they are and their home town, so a shirt set at home stays on when they visit a friend or go to The City. Only this player's own screen draws it: friends on a visit and players in The City see the clothes the player wears. Nothing is saved: the shirt is gone when the game restarts, and the save keeps the clothes the player wears. A reload of the mod's script in developer mode keeps it. Keep the player's pick in store.player and set it again from scene_entered. Away from home store.player starts empty, so set the shirt only when the store holds a pick: a nil there is no reason to take it off. It changes only how the player looks, so it works in a Just you mod, on a visit and in The City.",
+      "params": [
+        {
+          "name": "picture",
+          "type": "string|nil",
+          "description": "The path of a 32 x 32 PNG in this mod, like \"shirts/stripes.png\", or nil to take the shirt off."
+        }
+      ],
+      "returns": {
+        "type": "boolean|nil",
+        "name": "ok",
+        "description": "true when it is set. When it is refused: nil, then a message and a code.",
+        "more": [
+          {
+            "name": "message",
+            "type": "string|nil",
+            "description": "Why it was refused, in words."
+          },
+          {
+            "name": "code",
+            "type": "CommandCode|nil",
+            "description": "The refusal's stable code (command_codes)."
+          }
+        ]
+      },
+      "permission": "set_shirt"
+    },
+    {
+      "name": "react",
+      "kind": "function",
+      "since": 1,
+      "since_minor": 1,
+      "description": "Plays one of the reactions from the reactions bar on the player's own character: \"hooray\", \"dance\", \"hug\", \"thanks\", \"ouch\", \"trip\", \"spin\", \"hide\" or \"pose\". It is the same reaction the bar plays, so friends on a visit and players in The City see it as they see one from the bar. It is set at the call, with no queue, no daily cap and no command_finished: the game is asked there and then, and the reaction plays from the next frame for at most 1.5 seconds; any move from 0.3 seconds on walks out of it. Only from standing, walking or running, and only while the player is free: refused (command-busy) during a menu, a talk, a message, a door, a cutscene or a scene change, and refused (command-cannot-react) when the game says no, such as while sitting, swinging a tool or holding furniture. One reaction at a time: once one is taken the player is in it, so another call in the same moment, or in a player_acted handler (the player is in the action that just started), is refused with command-busy. React from a later moment, such as a timer. At most commands.reacts_per_minute a minute for each mod (command-minute-cap). It moves only the player's own body and changes nothing saved, so it works in a Just you mod, on a visit and in The City. When it plays, player_acted fires with reacted.",
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Which reaction: hooray, dance, hug, thanks, ouch, trip, spin, hide or pose.",
+          "values": [
+            "hooray",
+            "dance",
+            "hug",
+            "thanks",
+            "ouch",
+            "trip",
+            "spin",
+            "hide",
+            "pose"
+          ]
+        }
+      ],
+      "returns": {
+        "type": "boolean|nil",
+        "name": "ok",
+        "description": "true when the game took it. When it is refused: nil, then a message and a code.",
+        "more": [
+          {
+            "name": "message",
+            "type": "string|nil",
+            "description": "Why it was refused, in words."
+          },
+          {
+            "name": "code",
+            "type": "CommandCode|nil",
+            "description": "The refusal's stable code (command_codes)."
+          }
+        ]
+      },
+      "permission": "react"
+    },
+    {
+      "name": "sell",
+      "kind": "function",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The shop's till, inside a talk with a mod building's keeper (keeper_talked, keeper_answered or a furniture_used check). In one go: the player's money is checked, the wallet and Bell bags in the pockets as at every shop; a free pocket is found; the item goes in (a mod item keeps its identity); the Bells are taken, breaking a bag when the wallet is short; then item_bought fires with shop set to the building's key. With no item it is a service, like a haircut: only the Bells. It is set at the call, with no queue, no daily cap and no command_finished, so the handler knows at once which line to say. An item's price may not be below what Nook pays for it (command-price). Needs scope world. A service may also be settled while this mod's own fitting is open (set_look with fitting), the salon's till after the chair. Refused outside those (command-no-talk) and in The City. On a visit the player pays from their own wallet into their own pockets.",
+      "params": [
+        {
+          "name": "sale",
+          "type": "table",
+          "description": "{ item?, price }: item an item number, \"0x\" and four hex digits or this mod's \"author.mod:thing\"; price 1 to shops.price_max Bells."
+        }
+      ],
+      "returns": {
+        "type": "boolean|nil",
+        "name": "ok",
+        "description": "true when it is set. When it is refused: nil, then a message and a code.",
+        "more": [
+          {
+            "name": "message",
+            "type": "string|nil",
+            "description": "Why it was refused, in words."
+          },
+          {
+            "name": "code",
+            "type": "CommandCode|nil",
+            "description": "The refusal's stable code (command_codes)."
+          }
+        ]
+      },
+      "permission": "sell"
+    },
+    {
+      "name": "seat_player",
+      "kind": "function",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Walks the player to the tile in front of the seat at unit (x, z) of this mod building's room, gives them their legs back and sits them down, the way the salon seats a customer. It starts once no talk holds the player. command_finished says via = \"seated\" once they are settled in the seat, or code command-not-seated when the seat is not there or something took the player away. One seat walk at a time (command-in-use). Only inside a mod building.",
+      "params": [
+        {
+          "name": "seat",
+          "type": "table",
+          "description": "{ x, z, facing }: the seat's unit in the room (0 to 15 each) and the way it faces, south (the default), north, east or west."
+        }
+      ],
+      "returns": {
+        "type": "integer|nil",
+        "description": "The command's id. When it is refused at once: nil, then a message and a code.",
+        "more": [
+          {
+            "name": "message",
+            "type": "string|nil",
+            "description": "Why it was refused, in words."
+          },
+          {
+            "name": "code",
+            "type": "CommandCode|nil",
+            "description": "The refusal's stable code (command_codes)."
+          }
+        ]
+      },
+      "permission": "seat_player"
+    },
+    {
+      "name": "set_camera",
+      "kind": "function",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Holds a camera shot in this mod building's room until it is changed or the player leaves: chair frames the face of the player (the salon's mirror shot), counter frames the keeper, default gives the room its own camera back. It is set at the call, with no queue, no daily cap and no command_finished. Only this player's screen.",
+      "params": [
+        {
+          "name": "preset",
+          "type": "string",
+          "description": "chair, counter or default."
+        }
+      ],
+      "returns": {
+        "type": "boolean|nil",
+        "name": "ok",
+        "description": "true when it is set. When it is refused: nil, then a message and a code.",
+        "more": [
+          {
+            "name": "message",
+            "type": "string|nil",
+            "description": "Why it was refused, in words."
+          },
+          {
+            "name": "code",
+            "type": "CommandCode|nil",
+            "description": "The refusal's stable code (command_codes)."
+          }
+        ]
+      },
+      "permission": "set_camera"
+    },
+    {
+      "name": "keeper_say",
+      "kind": "function",
+      "since": 1,
+      "since_minor": 2,
+      "description": "The keeper of this mod building says a line, with their name plate, outside any talk, and a seated player hears it without standing up: the salon's sign-off from the chair. It waits for any talk that is up to end. command_finished says via = \"said\" once the player closed it.",
+      "params": [
+        {
+          "name": "line",
+          "type": "string",
+          "description": "The line, 1 to messages.text_bytes bytes."
+        }
+      ],
+      "returns": {
+        "type": "integer|nil",
+        "description": "The command's id. When it is refused at once: nil, then a message and a code.",
+        "more": [
+          {
+            "name": "message",
+            "type": "string|nil",
+            "description": "Why it was refused, in words."
+          },
+          {
+            "name": "code",
+            "type": "CommandCode|nil",
+            "description": "The refusal's stable code (command_codes)."
+          }
+        ]
+      },
+      "permission": "keeper_say"
+    },
+    {
+      "name": "show_picker",
+      "kind": "function",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Opens a picker panel over the game, which the page draws: a title, one to commands.picker_groups groups of one to commands.picker_options options, a confirm and a cancel button. Each option has a label and may have a picture: a PNG in the mod (\"faces/curly.png\"), or face:<n> (0 to 7) and tone:<n> (0 to 8), which the page draws from the player's own disc in the player's colours. The player's pad drives the panel while it is up. Each move of the cursor and the close come back as picker_changed events to this mod. One panel at a time (command-in-use). cmd.show_picker(nil) closes this mod's own panel with no picker_changed event, and returns its id, or nil when none was open.",
+      "params": [
+        {
+          "name": "panel",
+          "type": "table|nil",
+          "description": "{ title, groups = { { label, options = { { label, image? } }, selected? } }, ok?, cancel? }: a title of 1 to commands.picker_title_chars characters; 1 to commands.picker_groups groups of 1 to commands.picker_options options; a group's and an option's label 1 to commands.picker_label_chars characters; ok and cancel 1 to commands.picker_button_chars characters (\"OK\" and \"Cancel\" when left out); image a path in the mod of up to zip.path_bytes bytes. nil closes this mod's panel."
+        }
+      ],
+      "returns": {
+        "type": "integer|nil",
+        "description": "The command's id. When it is refused at once: nil, then a message and a code.",
+        "more": [
+          {
+            "name": "message",
+            "type": "string|nil",
+            "description": "Why it was refused, in words."
+          },
+          {
+            "name": "code",
+            "type": "CommandCode|nil",
+            "description": "The refusal's stable code (command_codes)."
+          }
+        ]
+      },
+      "permission": "show_picker"
+    },
+    {
+      "name": "set_look",
+      "kind": "function",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Sets the player's face (0 to 7: in this game the face is the hair colour and the eyes) and skin tone (0 to 8, kept from fading). It is set at the call, with no queue, no daily cap and no command_finished. With fitting = true the look is tried on: the game keeps the look the player walked in with and puts it back on every way out the script did not settle, leaving the room, the scene ending or a visit being saved, so a look nobody paid for is never kept. { keep = true } settles the fitting, { undo = true } puts the look back now. It changes the player's own look, so it works in a Just you mod and on a visit.",
+      "params": [
+        {
+          "name": "look",
+          "type": "table",
+          "description": "{ face?, tone?, fitting? }, { keep = true } or { undo = true }."
+        }
+      ],
+      "returns": {
+        "type": "boolean|nil",
+        "name": "ok",
+        "description": "true when it is set. When it is refused: nil, then a message and a code.",
+        "more": [
+          {
+            "name": "message",
+            "type": "string|nil",
+            "description": "Why it was refused, in words."
+          },
+          {
+            "name": "code",
+            "type": "CommandCode|nil",
+            "description": "The refusal's stable code (command_codes)."
+          }
+        ]
+      },
+      "permission": "set_look"
+    },
+    {
+      "name": "close_building",
+      "kind": "function",
+      "since": 1,
+      "since_minor": 2,
+      "description": "Shuts the door of one of this mod's own buildings (another mod's is command-permission), with a sign the player reads when they knock, and sends its keeper away, until a number of game minutes has passed or until an hour of the clock: a keeper's day off, or Joan out on her Sunday round. It is set at the call, with no queue, no daily cap and no command_finished, and it is held in memory: set it again from day_started or hour_changed after a restart. Needs scope world. Refused on a visit.",
+      "params": [
+        {
+          "name": "shut",
+          "type": "table",
+          "description": "{ building, minutes or until_hour, sign }: the building's key, which starts with this mod's id; 1 to commands.close_building_minutes game minutes or an hour 0 to 23; and the sign's text, 1 to commands.close_building_sign bytes."
+        }
+      ],
+      "returns": {
+        "type": "boolean|nil",
+        "name": "ok",
+        "description": "true when it is set. When it is refused: nil, then a message and a code.",
+        "more": [
+          {
+            "name": "message",
+            "type": "string|nil",
+            "description": "Why it was refused, in words."
+          },
+          {
+            "name": "code",
+            "type": "CommandCode|nil",
+            "description": "The refusal's stable code (command_codes)."
+          }
+        ]
+      },
+      "permission": "close_building"
     }
   ],
   "command_codes": [
@@ -5198,7 +8373,7 @@
     {
       "code": "command-permission",
       "retry": "never",
-      "description": "The command is not in mod.json permissions."
+      "description": "The command is not in mod.json permissions. The interior commands sell and close_building are also refused with it in a mod without scope world, and close_building of another mod's building."
     },
     {
       "code": "command-args",
@@ -5264,6 +8439,108 @@
       "code": "command-client-setting",
       "retry": "never",
       "description": "The event read a client setting, and a client setting cannot decide what the town gets or gives up. Make the setting world, or do not read it in an event that sends a letter, gives an item, or takes an item or Bells."
+    },
+    {
+      "code": "command-not-ready",
+      "retry": "later",
+      "description": "A save before the player's save has loaded, or while the page is replacing or restoring the save."
+    },
+    {
+      "code": "command-indoors",
+      "retry": "later",
+      "description": "A save anywhere but the town outdoors: a house, a shop, a museum, the train. Inside a house the furniture still holds the items kept in it, so the game would save the house with its storage empty."
+    },
+    {
+      "code": "command-picture",
+      "retry": "never",
+      "description": "cmd.set_hat's or cmd.set_shirt's picture is not in the mod, or is not a 32 x 32 PNG with opaque pixels and at most 16 colours."
+    },
+    {
+      "code": "command-busy",
+      "retry": "later",
+      "description": "The player is not free now: a menu, a talk, a message window, a door, a cutscene, a tool swing or a scene change has them. For cmd.save, also right after the game itself settled this scene for a save that did not finish, until the next change of scene. For cmd.react, also an action they just started (as in a player_acted handler) or a reaction already playing. Try again from a later moment."
+    },
+    {
+      "code": "command-dream",
+      "retry": "later",
+      "description": "A save in a dream town. A dream is never written to the player's save."
+    },
+    {
+      "code": "command-too-soon",
+      "retry": "later",
+      "description": "A save within commands.save_spacing_seconds of the last save by any mod, or a second save while this mod's last one is still waiting."
+    },
+    {
+      "code": "command-save-failed",
+      "retry": "later",
+      "description": "The game could not write the save file. The town in play is unchanged."
+    },
+    {
+      "code": "command-weather",
+      "retry": "later",
+      "description": "A weather the game would not have today: snow outside the months it snows, rain outside the months it rains, any weather but the event's on an event day, or rain on the player's first day of work for Nook. The date decides, so the next day may allow it."
+    },
+    {
+      "code": "command-sound-cap",
+      "retry": "later",
+      "description": "A sound when this mod already played commands.sounds_per_minute sounds in the last minute, counting the ones still waiting. Wait and play it later."
+    },
+    {
+      "code": "command-no-sound",
+      "retry": "later",
+      "description": "A sound while an NES game is being played: the game's sound belongs to the NES game until it ends."
+    },
+    {
+      "code": "command-cannot-react",
+      "retry": "later",
+      "description": "cmd.react: the game did not take the reaction. It plays only while the player stands, walks or runs, so not while sitting, lying, swinging a tool or holding furniture, and something more important (a talk, a door, a bee) outranks it."
+    },
+    {
+      "code": "command-minute-cap",
+      "retry": "later",
+      "description": "cmd.react: the mod already played commands.reacts_per_minute reactions this minute of the game clock. Try again next minute."
+    },
+    {
+      "code": "command-not-mod-room",
+      "since_minor": 2,
+      "retry": "never",
+      "description": "An interior command outside a mod building's room (sell, seat_player, set_camera and keeper_say need the player inside one), or a room left while a seat walk or a keeper line was still going."
+    },
+    {
+      "code": "command-no-talk",
+      "since_minor": 2,
+      "retry": "never",
+      "description": "cmd.sell outside a talk with a mod building's keeper: call it from keeper_talked, keeper_answered or a furniture_used check, or while this mod's own fitting is open."
+    },
+    {
+      "code": "command-cannot-pay",
+      "since_minor": 2,
+      "retry": "later",
+      "description": "cmd.sell: the wallet and the Bell bags in the pockets fall short of the price. Nothing was taken."
+    },
+    {
+      "code": "command-price",
+      "since_minor": 2,
+      "retry": "never",
+      "description": "cmd.sell: the price is below what Nook pays for the item, which would let a player make Bells by buying and selling."
+    },
+    {
+      "code": "command-sale-failed",
+      "since_minor": 2,
+      "retry": "later",
+      "description": "cmd.sell: the till could not finish the sale, as when no player is up or a mod item could not go into the pockets. Nothing was taken and nothing was given."
+    },
+    {
+      "code": "command-not-seated",
+      "since_minor": 2,
+      "retry": "later",
+      "description": "cmd.seat_player: no seat stands at that unit, or the player did not end up in it (something took them away first)."
+    },
+    {
+      "code": "command-in-use",
+      "since_minor": 2,
+      "retry": "later",
+      "description": "One seat walk, one keeper line, one picker panel and one fitting at a time: the one before has not finished, or another mod has a fitting open. Also close_building with eight doors shut already."
     }
   ],
   "reference_lists": [
@@ -5315,6 +8592,24 @@
           "name": "personality",
           "type": "string",
           "description": "normal, peppy, lazy, jock, cranky or snooty. It is the one the villager starts with."
+        }
+      ]
+    },
+    {
+      "name": "sounds",
+      "file": "sounds.json",
+      "url": "https://playaconline.com/schemas/sounds.json",
+      "description": "Every sound cmd.play_sound can play, from the game's own sound effects. Each is a sound the game plays once and stops on its own. None loops, and none is one a scene starts and stops itself. A name, once listed, never changes.",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "The stable lower_snake name cmd.play_sound takes, like \"item_get\"."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The sound in plain words."
         }
       ]
     }

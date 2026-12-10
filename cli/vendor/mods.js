@@ -24,10 +24,36 @@
   const KIB = 1024;
   const MIB = 1024 * 1024;
 
+  const ACM_FILE_MAX = 1048576;
+  const ACM_MOD_MAX = 4194304;
   const AUTHOR_CHARS = 40;
   const AUTHORS_MAX = 8;
+  const BUILDING_CELLS_MAX = 15;
+  const BUILDING_DECOR_MAX = 24;
+  const BUILDING_FLOOR_SIDE = 128;
+  const BUILDING_FROM_CHARS = 15;
+  const BUILDING_FURNITURE_MAX = 32;
+  const BUILDING_GOODS_MAX = 8;
+  const BUILDING_HANDBILL_CHARS = 192;
+  const BUILDING_ICON_SIDE = 16;
+  const BUILDING_LABEL_CHARS = 16;
+  const BUILDING_LAYOUTS_MAX = 8;
+  const BUILDING_MODELS_MAX = 8;
+  const BUILDING_NAME_CHARS = 24;
+  const BUILDING_PALETTE_COLORS = 16;
+  const BUILDING_PICTURE_COLORS = 16;
+  const BUILDING_REACH = 4;
+  const BUILDING_ROOM_TILES = 16;
+  const BUILDING_ROOM_UNITS = 640;
+  const BUILDING_SIGN_SIDE = 64;
+  const BUILDING_WALL_HEIGHT = 128;
+  const BUILDING_WALL_WIDTH = 64;
+  const BUILDINGS_MAX = 8;
   const CALENDAR_MAX = 16;
   const DATA_VERSION_MAX = 1000000;
+  const DEF_KEY_MAX = 64;
+  const DEF_LOCAL_MAX = 23;
+  const DEF_MOD_ID_MAX = 40;
   const DESCRIPTION_CHARS = 500;
   const EXPORT_DESC_MAX = 120;
   const EXPORTS_MAX = 32;
@@ -83,12 +109,24 @@
   const TALK_LINE_NEWLINES = 3;
   const TALK_PAGES_MAX = 8;
   const TEXTURE_LABEL_CHARS = 40;
+  const VILLAGER_BODY_HEIGHT = 32;
+  const VILLAGER_BODY_WIDTH = 64;
   const VILLAGER_CHARS = 8;
+  const VILLAGER_EYES_MAX = 8;
+  const VILLAGER_FACE_HEIGHT = 16;
+  const VILLAGER_FACE_WIDTH = 32;
+  const VILLAGER_HOUSE_FURNITURE_MAX = 16;
+  const VILLAGER_MOUTHS_MAX = 6;
+  const VILLAGER_NAME_CHARS = 8;
+  const VILLAGER_PHRASE_CHARS = 10;
+  const VILLAGERS_MAX = 17;
   const VISITOR_STOCK_MAX = 6;
 
   const SHOP_KEYS = ['when', 'open', 'own_goods', 'goods', 'price_percent', 'buy_back_percent', 'services', 'name', 'lines'];
   const WHEN_KEYS = ['hours', 'time', 'season', 'weather', 'weekday', 'month', 'setting'];
   const SHOP_IDS = ['nook', 'flower', 'redd', 'saharah', 'fireworks', 'able', 'barber', 'dream', 'katrina'];
+
+  const SHOP_BUILDING_IDS = ['flower', 'barber'];
 
   const FTR_NO_MODEL = [31, 32, 33, 35, 36, 37, 38, 39, 40, 44, 45, 48, 51, 52, 53, 126, 128, 129, 130, 136, 137, 144, 145, 146, 148, 188, 197, 209, 254, 255, 256, 262, 264, 268, 269, 270, 271, 275, 277, 278, 280, 281, 285, 292, 294, 296, 300, 301, 302, 303, 307, 328, 330, 331, 338, 339, 340, 345, 349, 357, 358, 925, 926, 928, 929, 951, 952, 1002, 1038, 1039, 1040, 1046, 1047, 1050, 1051, 1059, 1062, 1135, 1142, 1143, 1159, 1162, 1164, 1265];
   const SHOP_INFO = {
@@ -103,26 +141,271 @@
     katrina: { words: 'Katrina\'s tent', fields: ['when', 'services'], goods: 0, services: ['fortune'], lines: [] }
   };
 
-  const REPO_FILES = { any_parts: ['__MACOSX', 'Thumbs.db', 'node_modules'], top_files: ['README.md', 'CHANGELOG.md'], top_stems: ['LICENSE', 'LICENCE'], top_folders: ['media'] };
+  const REPO_FILES = { any_parts: ['__MACOSX', 'Thumbs.db', 'node_modules'], top_files: ['README.md', 'CHANGELOG.md'], top_stems: ['LICENSE', 'LICENCE'], top_folders: ['media', 'source'] };
+
+  const RETAIL_VILLAGERS = [
+    ["bob", 0xE000, "cat"],
+    ["olivia", 0xE001, "cat"],
+    ["mitzi", 0xE002, "cat"],
+    ["kiki", 0xE003, "cat"],
+    ["tangy", 0xE004, "cat"],
+    ["kabuki", 0xE005, "cat"],
+    ["tabby", 0xE006, "cat"],
+    ["monique", 0xE007, "cat"],
+    ["stinky", 0xE008, "cat"],
+    ["purrl", 0xE009, "cat"],
+    ["kitty", 0xE00A, "cat"],
+    ["tom", 0xE00B, "cat"],
+    ["rosie", 0xE00C, "cat"],
+    ["nosegay", 0xE00D, "anteater"],
+    ["zoe", 0xE00E, "anteater"],
+    ["pango", 0xE00F, "anteater"],
+    ["cyrano", 0xE010, "anteater"],
+    ["snooty", 0xE011, "anteater"],
+    ["teddy", 0xE012, "bear"],
+    ["chow", 0xE013, "bear"],
+    ["dozer", 0xE014, "bear"],
+    ["nate", 0xE015, "bear"],
+    ["groucho", 0xE016, "bear"],
+    ["tutu", 0xE017, "bear"],
+    ["ursala", 0xE018, "bear"],
+    ["grizzly", 0xE019, "bear"],
+    ["pinky", 0xE01A, "bear"],
+    ["jay", 0xE01B, "bird"],
+    ["twiggy", 0xE01C, "bird"],
+    ["anchovy", 0xE01D, "bird"],
+    ["piper", 0xE01E, "bird"],
+    ["admiral", 0xE01F, "bird"],
+    ["otis", 0xE020, "bird"],
+    ["robin", 0xE021, "bird"],
+    ["midge", 0xE022, "bird"],
+    ["ace", 0xE023, "bird"],
+    ["twirp", 0xE024, "bird"],
+    ["chuck", 0xE025, "bull"],
+    ["stu", 0xE026, "bull"],
+    ["goose", 0xE027, "chicken"],
+    ["betty", 0xE028, "chicken"],
+    ["hector", 0xE029, "chicken"],
+    ["egbert", 0xE02A, "chicken"],
+    ["ava", 0xE02B, "chicken"],
+    ["hank", 0xE02C, "chicken"],
+    ["leigh", 0xE02D, "chicken"],
+    ["rhoda", 0xE02E, "chicken"],
+    ["vladimir", 0xE02F, "cub"],
+    ["murphy", 0xE030, "cub"],
+    ["cupcake", 0xE031, "cub"],
+    ["kody", 0xE032, "cub"],
+    ["maple", 0xE033, "cub"],
+    ["pudge", 0xE034, "cub"],
+    ["olive", 0xE035, "cub"],
+    ["poncho", 0xE036, "cub"],
+    ["bluebear", 0xE037, "cub"],
+    ["patty", 0xE038, "cow"],
+    ["petunia", 0xE039, "cow"],
+    ["bessie", 0xE03A, "cow"],
+    ["belle", 0xE03B, "cow"],
+    ["alfonso", 0xE03C, "alligator"],
+    ["boots", 0xE03D, "alligator"],
+    ["liz", 0xE03E, "alligator"],
+    ["biskit", 0xE03F, "dog"],
+    ["goldie", 0xE040, "dog"],
+    ["daisy", 0xE041, "dog"],
+    ["lucky", 0xE042, "dog"],
+    ["portia", 0xE043, "dog"],
+    ["maddie", 0xE044, "dog"],
+    ["butch", 0xE045, "dog"],
+    ["bill", 0xE046, "duck"],
+    ["pompom", 0xE047, "duck"],
+    ["joey", 0xE048, "duck"],
+    ["scoot", 0xE049, "duck"],
+    ["derwin", 0xE04A, "duck"],
+    ["freckles", 0xE04B, "duck"],
+    ["paolo", 0xE04C, "elephant"],
+    ["dizzy", 0xE04D, "elephant"],
+    ["axel", 0xE04E, "elephant"],
+    ["emerald", 0xE04F, "frog"],
+    ["tad", 0xE050, "frog"],
+    ["wart jr", 0xE051, "frog"],
+    ["cousteau", 0xE052, "frog"],
+    ["puddles", 0xE053, "frog"],
+    ["lily", 0xE054, "frog"],
+    ["jeremiah", 0xE055, "frog"],
+    ["huck", 0xE056, "frog"],
+    ["camofrog", 0xE057, "frog"],
+    ["ribbot", 0xE058, "frog"],
+    ["prince", 0xE059, "frog"],
+    ["jambette", 0xE05A, "frog"],
+    ["billy", 0xE05B, "goat"],
+    ["chevre", 0xE05C, "goat"],
+    ["iggy", 0xE05D, "goat"],
+    ["gruff", 0xE05E, "goat"],
+    ["sven", 0xE05F, "goat"],
+    ["velma", 0xE060, "goat"],
+    ["jane", 0xE061, "gorilla"],
+    ["cesar", 0xE062, "gorilla"],
+    ["louie", 0xE063, "gorilla"],
+    ["peewee", 0xE064, "gorilla"],
+    ["rollo", 0xE065, "hippo"],
+    ["bubbles", 0xE066, "hippo"],
+    ["bertha", 0xE067, "hippo"],
+    ["elmer", 0xE068, "horse"],
+    ["winnie", 0xE069, "horse"],
+    ["savannah", 0xE06A, "horse"],
+    ["ed", 0xE06B, "horse"],
+    ["cleo", 0xE06C, "horse"],
+    ["peaches", 0xE06D, "horse"],
+    ["buck", 0xE06E, "horse"],
+    ["carrie", 0xE06F, "kangaroo"],
+    ["mathilda", 0xE070, "kangaroo"],
+    ["marcy", 0xE071, "kangaroo"],
+    ["kitt", 0xE072, "kangaroo"],
+    ["valise", 0xE073, "kangaroo"],
+    ["astrid", 0xE074, "kangaroo"],
+    ["sydney", 0xE075, "koala"],
+    ["gonzo", 0xE076, "koala"],
+    ["ozzie", 0xE077, "koala"],
+    ["yuka", 0xE078, "koala"],
+    ["huggy", 0xE079, "koala"],
+    ["rex", 0xE07A, "lion"],
+    ["aziz", 0xE07B, "lion"],
+    ["leopold", 0xE07C, "lion"],
+    ["samson", 0xE07D, "mouse"],
+    ["penny", 0xE07E, "mouse"],
+    ["dora", 0xE07F, "mouse"],
+    ["chico", 0xE080, "mouse"],
+    ["candi", 0xE081, "mouse"],
+    ["rizzo", 0xE082, "mouse"],
+    ["anicotti", 0xE083, "mouse"],
+    ["limberg", 0xE084, "mouse"],
+    ["carmen", 0xE085, "mouse"],
+    ["octavian", 0xE086, "octopus"],
+    ["sandy", 0xE087, "ostrich"],
+    ["sprocket", 0xE088, "ostrich"],
+    ["rio", 0xE089, "ostrich"],
+    ["queenie", 0xE08A, "ostrich"],
+    ["apollo", 0xE08B, "eagle"],
+    ["buzz", 0xE08C, "eagle"],
+    ["quetzal", 0xE08D, "eagle"],
+    ["amelia", 0xE08E, "eagle"],
+    ["pierce", 0xE08F, "eagle"],
+    ["roald", 0xE090, "penguin"],
+    ["aurora", 0xE091, "penguin"],
+    ["hopper", 0xE092, "penguin"],
+    ["cube", 0xE093, "penguin"],
+    ["puck", 0xE094, "penguin"],
+    ["gwen", 0xE095, "penguin"],
+    ["friga", 0xE096, "penguin"],
+    ["curly", 0xE097, "pig"],
+    ["truffles", 0xE098, "pig"],
+    ["spork", 0xE099, "pig"],
+    ["hugh", 0xE09A, "pig"],
+    ["rasher", 0xE09B, "pig"],
+    ["sue e", 0xE09C, "pig"],
+    ["hambo", 0xE09D, "pig"],
+    ["lucy", 0xE09E, "pig"],
+    ["cobb", 0xE09F, "pig"],
+    ["boris", 0xE0A0, "pig"],
+    ["bunnie", 0xE0A1, "rabbit"],
+    ["doc", 0xE0A2, "rabbit"],
+    ["gaston", 0xE0A3, "rabbit"],
+    ["coco", 0xE0A4, "rabbit"],
+    ["gabi", 0xE0A5, "rabbit"],
+    ["dotty", 0xE0A6, "rabbit"],
+    ["genji", 0xE0A7, "rabbit"],
+    ["snake", 0xE0A8, "rabbit"],
+    ["claude", 0xE0A9, "rabbit"],
+    ["tank", 0xE0AA, "rhino"],
+    ["spike", 0xE0AB, "rhino"],
+    ["tiara", 0xE0AC, "rhino"],
+    ["vesta", 0xE0AD, "sheep"],
+    ["filbert", 0xE0AE, "squirrel"],
+    ["hazel", 0xE0AF, "squirrel"],
+    ["peanut", 0xE0B0, "squirrel"],
+    ["pecan", 0xE0B1, "squirrel"],
+    ["ricky", 0xE0B2, "squirrel"],
+    ["static", 0xE0B3, "squirrel"],
+    ["mint", 0xE0B4, "squirrel"],
+    ["nibbles", 0xE0B5, "squirrel"],
+    ["tybalt", 0xE0B6, "tiger"],
+    ["rolf", 0xE0B7, "tiger"],
+    ["bangle", 0xE0B8, "tiger"],
+    ["lobo", 0xE0B9, "wolf"],
+    ["freya", 0xE0BA, "wolf"],
+    ["chief", 0xE0BB, "wolf"],
+    ["weber", 0xE0BC, "duck"],
+    ["mallary", 0xE0BD, "duck"],
+    ["wolfgang", 0xE0BE, "wolf"],
+    ["hornsby", 0xE0BF, "rhino"],
+    ["oxford", 0xE0C0, "bull"],
+    ["t-bone", 0xE0C1, "bull"],
+    ["biff", 0xE0C2, "hippo"],
+    ["opal", 0xE0C3, "elephant"],
+    ["bones", 0xE0C4, "dog"],
+    ["bea", 0xE0C5, "dog"],
+    ["bitty", 0xE0C6, "hippo"],
+    ["rocco", 0xE0C7, "hippo"],
+    ["lulu", 0xE0C8, "hippo"],
+    ["blaire", 0xE0C9, "squirrel"],
+    ["sally", 0xE0CA, "squirrel"],
+    ["ellie", 0xE0CB, "elephant"],
+    ["eloise", 0xE0CC, "elephant"],
+    ["alli", 0xE0CD, "alligator"],
+    ["pippy", 0xE0CE, "rabbit"],
+    ["eunice", 0xE0CF, "sheep"],
+    ["baabara", 0xE0D0, "sheep"],
+    ["fang", 0xE0D1, "wolf"],
+    ["deena", 0xE0D2, "duck"],
+    ["pate", 0xE0D3, "duck"],
+    ["stella", 0xE0D4, "sheep"],
+    ["cashmere", 0xE0D5, "sheep"],
+    ["woolio", 0xE0D6, "sheep"],
+    ["cookie", 0xE0D7, "dog"],
+    ["maelle", 0xE0D8, "duck"],
+    ["o'hare", 0xE0D9, "rabbit"],
+    ["bliss", 0xE0DA, "squirrel"],
+    ["drift", 0xE0DB, "frog"],
+    ["bud", 0xE0DC, "lion"],
+    ["boomer", 0xE0DD, "penguin"],
+    ["elina", 0xE0DE, "elephant"],
+    ["flash", 0xE0DF, "bird"],
+    ["dobie", 0xE0E0, "wolf"],
+    ["flossie", 0xE0E1, "mouse"],
+    ["annalise", 0xE0E2, "horse"],
+    ["plucky", 0xE0E3, "chicken"],
+    ["faith", 0xE0E4, "koala"],
+    ["yodel", 0xE0E5, "gorilla"],
+    ["rowan", 0xE0E6, "tiger"],
+    ["june", 0xE0E7, "cub"],
+    ["cheri", 0xE0E8, "cub"],
+    ["pigleg", 0xE0E9, "pig"],
+    ["ankha", 0xE0EA, "cat"],
+    ["punchy", 0xE0EB, "cat"]
+  ];
 
   const QUOTA_MARGIN = 16 * MIB;
 
-  const EVENTS = ['villager_talked', 'day_started', 'item_picked_up', 'scene_entered', 'data_migrated', 'hour_changed', 'item_bought', 'item_sold', 'fish_caught', 'bug_caught', 'letter_read', 'villager_moved_in', 'visitor_arrived', 'command_finished', 'question_answered', 'timer_fired', 'villager_answered'];
+  const EVENTS = ['villager_talked', 'day_started', 'item_picked_up', 'scene_entered', 'data_migrated', 'hour_changed', 'item_bought', 'item_sold', 'fish_caught', 'bug_caught', 'letter_read', 'villager_moved_in', 'visitor_arrived', 'command_finished', 'question_answered', 'timer_fired', 'villager_answered', 'button_pressed', 'button_released', 'player_acted', 'keeper_talked', 'keeper_answered', 'furniture_used', 'picker_changed'];
 
-  const PERMISSIONS = ['send_letter', 'give_item', 'show_line', 'ask', 'take_item', 'take_bells', 'set_shop_goods', 'set_shop_open'];
+  const PERMISSIONS = ['send_letter', 'give_item', 'show_line', 'ask', 'take_item', 'take_bells', 'save', 'set_weather', 'play_sound', 'set_shop_goods', 'set_shop_open', 'set_hat', 'set_shirt', 'react', 'sell', 'seat_player', 'set_camera', 'keeper_say', 'show_picker', 'set_look', 'close_building'];
 
-  const WORLD_PERMISSIONS = ['set_shop_goods', 'set_shop_open'];
-  const EXTS = ['.json', '.lua', '.dds', '.png', '.txt', '.md'];
+  const WORLD_PERMISSIONS = ['set_weather', 'set_shop_goods', 'set_shop_open', 'sell', 'close_building'];
+  const EXTS = ['.json', '.lua', '.dds', '.png', '.txt', '.md', '.acm'];
 
-  const CONTENT_KEYS = ['textures', 'messages', 'shops', 'items', 'letters', 'calendar', 'talk'];
-  const BASE_CONTENT_KEYS = ['textures', 'messages', 'shops'];
-  const TARGET_CONTENT_KEYS = ['letters', 'calendar', 'talk'];
+  const CONTENT_KEYS = ['textures', 'textures_hd', 'messages', 'shops', 'items', 'letters', 'calendar', 'talk', 'buildings', 'villagers'];
+  const BASE_CONTENT_KEYS = ['textures', 'textures_hd', 'messages', 'shops'];
+
+  const TEXTURE_FOLDER_KEYS = ['textures', 'textures_hd'];
+  const TARGET_CONTENT_KEYS = ['letters', 'calendar', 'talk', 'buildings', 'villagers'];
 
   const TAGS = ['textures', 'clothing', 'furniture', 'scenery', 'villagers', 'dialogue', 'shops',
-    'seasonal', 'holidays', 'quality-of-life', 'humor', 'accessibility', 'scripts'];
+    'seasonal', 'holidays', 'quality-of-life', 'humor', 'accessibility', 'scripts', 'buildings'];
 
   const API_MIN = 1;
   const API_MAX = 1;
+
+  const API_MINOR = 2;
+
+  const NAME_SINCE = {};
 
   const UNBUILT_KEYS = ['game', 'save'];
 
@@ -204,17 +487,59 @@
     ["manifest-tags", [new RegExp("^\"tags\" must list"), new RegExp("^tags must list")]],
     ["manifest-scope", [new RegExp("^\"scope\" must be \"client\" or \"world\""), new RegExp("^The scope must be")]],
     ["manifest-assets-original", [new RegExp("\"assets_original\"")]],
-    ["shops-need-world", [new RegExp("changes what visitors see, so \"scope\" must be \"world\""), new RegExp("content\\.shops changes what visitors see"), new RegExp("^shops change what visitors see"), new RegExp("^permissions lists \\w+, which changes what visitors see")]],
+    ["defs-need-world", [new RegExp("^\"content\\.\\w+\" changes the town a visitor sees")]],
+    ["defs-mod-id", [new RegExp("^a mod with buildings or villagers needs an id of at most")]],
+    ["buildings-file", [new RegExp("^buildings: .*\"buildings\" must be an object of")]],
+    ["building-kind", [new RegExp("^buildings: .*is not a key name for a building kind")]],
+    ["building-not-object", [new RegExp("^buildings: .*a building kind must be an object")]],
+    ["building-item", [new RegExp("^buildings: .*\"(pole|keeper\\.cloth|item)\" must be an item number"), new RegExp("^buildings: .*\"[^\"]+\" names an item the game will not place"), new RegExp("^buildings: .*decor \\d+: \"item\" must be a flower, a tree or a furniture piece")]],
+    ["building-layouts", [new RegExp("^buildings: .*\"layouts\" must list"), new RegExp("^buildings: .*layout \\d+: (\"name\"|\"ground\"|\"anchor\"|\"decor\"|\"dx\"|a layout|a piece)"), new RegExp("^buildings: .*layout \\d+: decor \\d+: \"dx\" and \"dz\"")]],
+    ["building-name", [new RegExp("^buildings: .*\"(name|map\\.label)\" must be 1 to \\d+ characters on one line")]],
+    ["building-body", [new RegExp("^buildings: .*\"body\" must be \\{"), new RegExp("^buildings: .*\"body\\.shell\" must be"), new RegExp("^buildings: .*\"body\\.collision\" is required"), new RegExp("^buildings: .*\"body\\.collision\" goes only"), new RegExp("^buildings: .*\"body\\.palette\" and \"body\\.sign\" go only"), new RegExp("^buildings: .*\"body\\.sign_hd\" goes only")]],
+    ["building-door-facing", [new RegExp("^buildings: .*\"body\\.collision\\.door\\.facing\" must be south")]],
+    ["building-collision", [new RegExp("^buildings: .*\"body\\.collision\\.(cells|door)\"")]],
+    ["building-hours", [new RegExp("^buildings: .*\"hours\" must be \\{")]],
+    ["building-keeper", [new RegExp("^buildings: .*\"keeper\" must be \\{"), new RegExp("^buildings: .*\"keeper\\.npc\" must be"), new RegExp("^buildings: .*\"keeper\\.cloth\" goes only"), new RegExp("^buildings: .*\"keeper\\.floor\" must be")]],
+    ["building-interior", [new RegExp("^buildings: .*\"interior\" must be an object"), new RegExp("^buildings: .*\"interior\\.(furniture|bgm|light|wallpaper|carpet)\" "), new RegExp("^buildings: .*interior\\.furniture \\d+: (a piece|\"interior|\"top\")")]],
+    ["building-models", [new RegExp("^buildings: .*\"interior\\.models\" must list"), new RegExp("^buildings: .*interior\\.models \\d+: (a model|\"item\"|\"height\"|\"sit\")")]],
+    ["building-music", [new RegExp("^buildings: .*\"interior\\.music(\\.stereo|\\.disc)?\" must")]],
+    ["building-goods", [new RegExp("^buildings: .*\"interior\\.goods\" must list")]],
+    ["building-shop", [new RegExp("^buildings: .*\"shop\" must be a shop that is a building"), new RegExp("^buildings: .*\"shop\" \\w+ is named by another building")]],
+    ["building-map", [new RegExp("^buildings: .*\"map\" must be \\{"), new RegExp("^buildings: .*\"map\\.picture(_small)?_hd\" goes only")]],
+    ["building-lines", [new RegExp("^buildings: .*\"lines\" must be a messages key prefix"), new RegExp("^buildings: .*\"lines\" needs a messages file")]],
+    ["building-handbill", [new RegExp("^buildings: .*\"handbill\" must be \\{"), new RegExp("^buildings: .*\"handbill\\.(from|paper)\" must be")]],
+    ["buildings-too-many", [new RegExp("^buildings: .*building kinds across the enabled mods")]],
+    ["villagers-file", [new RegExp("^villagers: .*\"villagers\" must be an object of")]],
+    ["villager-key", [new RegExp("^villagers: .*is not a key name for a villager")]],
+    ["villager-not-object", [new RegExp("^villagers: .*a villager must be an object")]],
+    ["villager-item", [new RegExp("^villagers: .*\"(clothes|umbrella|house\\.(wall|floor|furniture( \\d+)?))\" must be an item number"), new RegExp("^villagers: .*\"(clothes|umbrella|house\\.(wall|floor))\" must be an? (shirt|umbrella|wallpaper|carpet) item, "), new RegExp("^villagers: .*\"[^\"]+\" names an item the game will not place")]],
+    ["villager-name", [new RegExp("^villagers: .*\"(name|catchphrase)\" must be 1 to \\d+ characters")]],
+    ["villager-species", [new RegExp("^villagers: .*\"species\" must be one of")]],
+    ["villager-personality", [new RegExp("^villagers: .*\"personality\" is not normal")]],
+    ["villager-voice", [new RegExp("^villagers: .*\"voice_of\" must be a villager")]],
+    ["villager-base", [new RegExp("^villagers: .*\"base\" must be a villager")]],
+    ["villager-look", [new RegExp("^villagers: .*\"look\" must be \\{"), new RegExp("^villagers: .*\"look\\.textures\" must hold")]],
+    ["villager-house", [new RegExp("^villagers: .*\"house\" must be \\{")]],
+    ["villager-moves-in", [new RegExp("^villagers: .*\"moves_in\" must be true or false")]],
+    ["villagers-too-many", [new RegExp("^villagers: .*villagers across the enabled mods")]],
+    ["def-file-type", [new RegExp("^(buildings|villagers): .*\" must name a \\.(png|acm) file")]],
+    ["def-file-missing", [new RegExp("^(buildings|villagers): .*\": \\S+ is not in the mod"), new RegExp("^(buildings|villagers): .*\" must be a path inside the mod")]],
+    ["def-png-size", [new RegExp("^(buildings|villagers): .*must be a (square )?PNG"), new RegExp("^(buildings|villagers): .*\": \\S+ is not a PNG")]],
+    ["def-png-colors", [new RegExp("^(buildings|villagers): .*uses \\d+ colors, more than \\d+"), new RegExp("^(buildings|villagers): .*must be grey: every pixel")]],
+    ["acm-too-big", [new RegExp("is over \\d+ MB, the most an \\.acm file may be"), new RegExp("\\.acm files are over \\d+ MB together")]],
+    ["permission-needs-world", [new RegExp("^\"permissions\" lists \"[a-z_]+\", which changes what visitors see"), new RegExp("^permissions lists \\w+, which changes what visitors see")]],
+    ["shops-need-world", [new RegExp("changes what visitors see, so \"scope\" must be \"world\""), new RegExp("content\\.shops changes what visitors see"), new RegExp("^shops change what visitors see")]],
     ["content-not-object", [new RegExp("^\"content\" must be an object"), new RegExp("^content must be an object")]],
     ["content-unknown", [new RegExp("^\"content\\.[^\"]*\" is not something a mod can add yet"), new RegExp("^content\\.\\S+ is not something a mod can add yet")]],
-    ["content-path", [new RegExp("^\"content\\.[^\"]*\" must be a path inside the mod"), new RegExp("^content\\.\\S+ must be a path inside the mod"), new RegExp("^(textures|messages|shops|items|letters|calendar|talk) path is not inside the mod"), new RegExp("^content: a value must be a path inside the mod")]],
+    ["content-path", [new RegExp("^\"content\\.[^\"]*\" must be a path inside the mod"), new RegExp("^content\\.\\S+ must be a path inside the mod"), new RegExp("^(textures|textures_hd|messages|shops|items|letters|calendar|talk) path is not inside the mod"), new RegExp("^content: a value must be a path inside the mod")]],
     ["content-missing", [new RegExp("^\"content\\.[^\"]*\" names .*, which is not"), new RegExp("^content\\.\\S+ names \".*\", which is not"), new RegExp("^cannot open ")]],
+    ["textures-hd-overlap", [new RegExp("^\"content\\.textures_hd\" folder .* is inside content\\.textures or holds it"), new RegExp("^content\\.textures_hd folder \".*\" is inside content\\.textures or holds it")]],
     ["scripts-not-object", [new RegExp("^\"scripts\" must be an object"), new RegExp("^scripts must be an object")]],
     ["scripts-unknown-key", [new RegExp("is not a scripts setting")]],
     ["scripts-main-missing", [new RegExp("^\"scripts\\.main\" names .*, which is not in the mod"), new RegExp("^scripts\\.main names \".*\", which is not in the ZIP"), new RegExp("^scripts\\.main could not be read")]],
     ["scripts-main", [new RegExp("^\"scripts\\.main\" must be a \\.lua file"), new RegExp("^scripts\\.main must name a \\.lua file"), new RegExp("^scripts\\.main is not a path inside the mod"), new RegExp("^scripts\\.main must end in lowercase \\.lua"), new RegExp("folder path is too long")]],
-    ["scripts-events", [new RegExp("^\"scripts\\.events\" must list"), new RegExp("^scripts\\.events (must list|lists)")]],
-    ["scripts-permissions", [new RegExp("^\"permissions\" must list"), new RegExp("^permissions (must list|lists)")]],
+    ["scripts-events", [new RegExp("^\"scripts\\.events\" must list"), new RegExp("^\"scripts\\.events\" lists \"[a-z_]+\", which needs \"api\""), new RegExp("^scripts\\.events (must list|lists)")]],
+    ["scripts-permissions", [new RegExp("^\"permissions\" must list"), new RegExp("^\"permissions\" lists \"[a-z_]+\", which needs \"api\""), new RegExp("^permissions (must list|lists)")]],
     ["scripts-permissions-no-scripts", [new RegExp("permissions\"? is for a mod with \"?scripts")]],
     ["manifest-exports", [new RegExp("^\"exports\" must be an object"), new RegExp("^exports must be an object"), new RegExp("\"exports\" must be an object of at most")]],
     ["manifest-exports-no-scripts", [new RegExp("exports\"? is for a mod with \"?scripts")]],
@@ -256,7 +581,7 @@
     ["talk-day", [new RegExp("\"day\" must be the id of a day"), new RegExp("'s day must be the id of a day"), new RegExp("names no day in this mod's calendar file")]],
     ["talk-who", [new RegExp("\"personality\" or a \"villager\", not both"), new RegExp("a personality or a villager, not both")]],
     ["talk-personality", [new RegExp("\"personality\" must be"), new RegExp("'s personality must be")]],
-    ["talk-villager", [new RegExp("\"villager\" must be a name"), new RegExp("'s villager must be a name")]],
+    ["talk-villager", [new RegExp("\"villager\" must be a name"), new RegExp("'s villager must be a name"), new RegExp("\"villager\" with a colon"), new RegExp("'s villager with a colon")]],
     ["talk-when", [new RegExp("\"(season|time|weather)\" must be"), new RegExp("'s (season|time|weather) must be")]],
     ["talk-chance", [new RegExp("\"chance\" must be a whole number"), new RegExp("'s chance must be a whole number")]],
     ["talk-lines", [new RegExp("\"lines\" must list 1 to 32"), new RegExp("'s lines must list 1 to"), new RegExp("^talk: a line must be")]],
@@ -274,7 +599,7 @@
     ["item-textures", [new RegExp("\"textures\" must be a folder inside the mod"), new RegExp("'s textures must be a folder inside the mod")]],
     ["item-textures-count", [new RegExp("\"textures\" folder .* holds \\d+ files"), new RegExp("'s textures folder .* holds \\d+ files"), new RegExp("textures folder holds more than \\d+ files")]],
     ["item-textures-name", [new RegExp("\"textures\" file .* is not a .png or .dds texture name"), new RegExp("'s textures file .* is not a .png or .dds texture name")]],
-    ["item-textures-overlap", [new RegExp("textures\"? folder .*is inside content\\.textures or holds it")]],
+    ["item-textures-overlap", [new RegExp("textures\"? folder .*is inside content\\.textures(_hd)? or holds it")]],
     ["item-malformed", [new RegExp("^items: a malformed item is left out")]],
     ["item-base-refused", [new RegExp("^items: this base cannot be a mod item")]],
     ["items-too-many-total", [new RegExp("^items: the game holds \\d+ mod items at most")]],
@@ -314,6 +639,14 @@
     ["picture-misnamed", [new RegExp("Pictures go in \\.png or \\.dds files"), new RegExp("is named as \\S* but holds"), new RegExp("is a picture in a format mods can't carry")]],
     ["png-extra-data", [new RegExp("chunk, which a picture in a mod may not carry"), new RegExp("of metadata\\. Export it again without metadata")]],
     ["texture-format", [new RegExp("is not a DDS file"), new RegExp("is a DDS format the game can't load"), new RegExp("is an uncompressed DDS of \\d+ bits"), new RegExp("is not a \\S+ we can read"), new RegExp("\" is cut short"), new RegExp("^is cut short")]],
+    ["model-glb-unreadable", [new RegExp("is not a \\.glb file"), new RegExp("is a \\.glb cut short"), new RegExp("is not glTF 2\\.0"), new RegExp("is glTF version \\d+"), new RegExp("outside the \\.glb"), new RegExp("has a JSON chunk that does not read")]],
+    ["model-glb-unsupported", [new RegExp("which the converter does not read"), new RegExp("uses a sparse accessor"), new RegExp("\\. Export triangles"), new RegExp("reading texture coordinates set"), new RegExp("with a texture transform"), new RegExp("mixes skinned and unskinned meshes"), new RegExp("more than 4 bones a vertex"), new RegExp("without joints and weights"), new RegExp("has no mesh in its scene"), new RegExp("has no triangles")]],
+    ["model-too-big", [new RegExp("world units from its origin: a model reaches at most"), new RegExp("uses more than \\d+ materials: a mesh has at most"), new RegExp("vertices once split by material"), new RegExp("triangles: a mesh has at most"), new RegExp("a \\.acm is at most \\d+"), new RegExp("a mod holds at most \\d+ \\(4 MiB\\) of \\.acm meshes"), new RegExp("that repeat its texture more than")]],
+    ["model-texture", [new RegExp("a model texture is a power of two from 8 to 128"), new RegExp("asking for texture format"), new RegExp("whose texture \"[^\"]*\" (is not a PNG|is a damaged PNG|is an interlaced PNG|is a PNG)"), new RegExp("textures must be PNG"), new RegExp("a texture that has no image"), new RegExp("more than (16|256): it is reduced to fit")]],
+    ["model-disc-texture", [new RegExp("not on the engine's allowlist"), new RegExp("on the actor's palette"), new RegExp("with a palette of \\d+ entries; disc:"), new RegExp("with a palette that is not \"actor\"")]],
+    ["model-rig", [new RegExp("has joints the villager rig does not have"), new RegExp("a second bone pulls more than")]],
+    ["model-both", [new RegExp("are both in the folder: pack makes the \\.acm")]],
+    ["model-acm-unreadable", [new RegExp("is not a \\.acm mesh the game reads")]],
     ["dev-start-game", [new RegExp("^Start the game first: developer mode"), new RegExp("^no developer-mode mod is running in this session")]],
     ["dev-check-fails", [new RegExp("fails playac-mod check")]],
     ["dev-restart-needed", [new RegExp("^(mod\\.json|The mod id|the mod id) changed: restart"), new RegExp(": restart the game to load it"), new RegExp("^The script cannot reload"), new RegExp("^Textures cannot reload"), new RegExp("^reload refused: "), new RegExp("^could not write the files \\(.*\\): restart the game$")]],
@@ -357,24 +690,43 @@
     ["script-sandbox", [new RegExp("__gc is not allowed"), new RegExp("__len metamethod are not supported"), new RegExp("is not allowed in mod scripts"), new RegExp("is not available: use rng\\(\\)")]],
     ["script-state-failed", [new RegExp("Lua state failed"), new RegExp("^script closed$"), new RegExp("raised an error that is not a string")]],
     ["script-syntax", [new RegExp("'[^']+' expected"), new RegExp("unexpected symbol near"), new RegExp("near <eof>"), new RegExp("unfinished (long )?(string|comment)"), new RegExp("malformed number near"), new RegExp("syntax error near"), new RegExp("invalid escape sequence"), new RegExp("expected \\(to close"), new RegExp("<name> expected"), new RegExp("function arguments expected"), new RegExp("hexadecimal digit expected"), new RegExp("break outside a loop"), new RegExp("no visible label"), new RegExp("label '[^']+' already defined"), new RegExp("jumps into the scope of local"), new RegExp("attempt to assign to const variable"), new RegExp("outside a vararg function"), new RegExp("ambiguous syntax"), new RegExp("unknown attribute"), new RegExp("multiple to-be-closed variables"), new RegExp("decimal escape too large"), new RegExp("UTF-8 value too large"), new RegExp("invalid long string delimiter")]],
-    ["command-permission", [new RegExp("is not in this mod's \"permissions\"")]],
-    ["command-event-cap", [new RegExp("commands in one event")]],
+    ["command-permission", [new RegExp("is not in this mod's \"permissions\""), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?(sell|close_building): it changes what visitors see"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?close_building: a mod shuts only its own buildings")]],
+    ["command-event-cap", [new RegExp("commands in one event"), new RegExp("sounds in one event")]],
     ["command-queue-full", [new RegExp("commands waiting"), new RegExp("command queue is full")]],
     ["command-day-cap", [new RegExp("a day for each mod")]],
-    ["command-item", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?(give_item|send_letter|take_item): item 0x"), new RegExp("can only (give|take) its own new items"), new RegExp("no item by that id in this mod's items file"), new RegExp("can only send its own letters\\.json letters"), new RegExp("no letter by that id in this mod's letters file"), new RegExp("the item is not this town's to give"), new RegExp("the letter is gone")]],
-    ["command-args", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?(send_letter|give_item|show_line|ask|take_item|take_bells|set_shop_goods|set_shop_open): (takes a table|text must|from must|paper must|choices must|each choice must|the text does not fit|template must|template takes no|item must be an item number|count must|amount must|shop must|goods must|each good must|price must|open must|no town is loaded yet)"), new RegExp("item: that item id is too long")]],
+    ["command-item", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?(give_item|send_letter|take_item|sell): item 0x"), new RegExp("can only (give|take) its own new items"), new RegExp("no item by that id in this mod's items file"), new RegExp("can only send its own letters\\.json letters"), new RegExp("no letter by that id in this mod's letters file"), new RegExp("the item is not this town's to give"), new RegExp("the letter is gone")]],
+    ["command-args", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?(send_letter|give_item|show_line|ask|take_item|take_bells|save|set_weather|play_sound|set_shop_goods|set_shop_open|set_hat|set_shirt|react): (takes a table|kind must|takes no arguments|takes one sound name|no sound by that name|text must|from must|paper must|choices must|each choice must|the text does not fit|template must|template takes no|item must be an item number|count must|amount must|shop must|goods must|each good must|price must|open must|picture must|name must|no town is loaded yet|this mod has no running script|no player is loaded yet)"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?(sell|seat_player|set_camera|keeper_say|show_picker|set_look|close_building): (sell takes|seat_player takes|show_picker takes|set_look takes|close_building takes|unknown key|item must|price must|x and z must|facing must|preset must|line must|title must|cancel must|ok must|groups must|each group|a group|each option|an option|selected must|image |face:|tone:|the picker is too big|there is no player|keep and undo|face must|tone must|give face|building must|give minutes|minutes must|until_hour must|sign must|no game is running)"), new RegExp("item: that item id is too long")]],
     ["command-city", [new RegExp("commands are switched off in The City"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?set_shop_(goods|open): shops are off in The City")]],
     ["command-client-setting", [new RegExp("this event read the client setting")]],
     ["command-shop", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?(set_shop_goods|set_shop_open): (there is no such shop|.+ has no (goods|open)$|a later mod changes |a shop changes what visitors see)")]],
+    ["command-picture", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?(set_hat|set_shirt): (there is no picture|the picture |every pixel of the picture)")]],
     ["dependency-absent", [new RegExp("^[a-z0-9.-]+ is not loaded$"), new RegExp("^[a-z0-9.-]+ is loaded, but it has no running script$")]],
     ["dependency-version", [new RegExp("is loaded, but its version is outside the range this mod names$")]],
     ["dependency-undeclared", [new RegExp("is not in this mod's \"depends\" or \"optional_depends\"$")]],
     ["command-visiting", [new RegExp("only the town owner's game can change the town")]],
     ["command-lent-home", [new RegExp("lent for a visit acts only in their town")]],
-    ["command-no-room", [new RegExp("post office are (both|all) full"), new RegExp("the pockets are full \\(a new item")]],
-    ["command-not-shown", [new RegExp("cannot be drawn in the window")]],
+    ["command-no-room", [new RegExp("post office are (both|all) full"), new RegExp("the pockets are full \\(a new item"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?sell: the player's pockets are full")]],
+    ["command-not-shown", [new RegExp("cannot be drawn in the window"), new RegExp("the line does not fit the message window")]],
     ["command-not-held", [new RegExp("the pockets do not hold \\d+ of that item"), new RegExp("the wallet holds fewer than \\d+ Bells"), new RegExp("the pockets no longer hold those items"), new RegExp("the wallet no longer holds that many Bells")]],
     ["command-declined", [new RegExp("the player said no, nothing was taken")]],
+    ["command-not-ready", [new RegExp("no save is loaded yet, or the page is replacing the save")]],
+    ["command-indoors", [new RegExp("the game saves only outdoors in the town")]],
+    ["command-busy", [new RegExp("the player is not in free control"), new RegExp("the game already settled this scene for a save"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?react: the player is not free"), new RegExp("the player is already sitting")]],
+    ["command-dream", [new RegExp("a dream town is never saved")]],
+    ["command-too-soon", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?save: a mod saved less than \\d+ seconds ago"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?save: this mod's last save is still waiting to be made")]],
+    ["command-save-failed", [new RegExp("the save file could not be written")]],
+    ["command-sound-cap", [new RegExp("sounds a minute for each mod")]],
+    ["command-no-sound", [new RegExp("the game's sound is in use by an NES game")]],
+    ["command-weather", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?set_weather: (the game never has that weather on this date|today's event sets the weather|the player's first day of work for Nook stays dry)")]],
+    ["command-cannot-react", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?react: the game did not take it")]],
+    ["command-minute-cap", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?react: at most \\d+ a minute")]],
+    ["command-not-mod-room", [new RegExp("the player is not inside a mod building"), new RegExp("the player left the room"), new RegExp("this room has no keeper")]],
+    ["command-no-talk", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?sell: a sale happens in a talk")]],
+    ["command-cannot-pay", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?sell: the player's wallet and Bell bags fall short")]],
+    ["command-price", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?sell: the price is below what Nook pays")]],
+    ["command-sale-failed", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?sell: the till could not finish the sale")]],
+    ["command-not-seated", [new RegExp("no seat stands at that unit"), new RegExp("the player did not end up in the seat")]],
+    ["command-in-use", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?(seat_player|keeper_say|show_picker|set_look|close_building): (a seat walk is already|the keeper is already saying|a picker is already open|another mod has a fitting open|too many doors are shut)")]],
     ["upload-name-word", [new RegExp("^The mod's name has a word the site does not allow")]],
     ["upload-author-word", [new RegExp("^An author name has a word the site does not allow")]],
     ["upload-not-text", [new RegExp("is not text\\. A \\.txt, \\.md or \\.lua file must be")]],
@@ -466,12 +818,33 @@
     return bestD <= (cpLen(best) >= 8 ? 3 : 2) ? best : '';
   }
 
+  const SOUND_ALIKE_MIN = 3;
+  function plainSpelling(s) {
+    return s.toLowerCase().replace(/igh/g, 'i').replace(/ph/g, 'f').replace(/ck/g, 'k')
+      .replace(/([a-z])\1+/g, '$1').replace(/e(?=_|$)/g, '');
+  }
+  function nearName(key, known) {
+    if (typeof key !== 'string' || !key) return '';
+    const c = closestKey(key, known);
+    if (c) return c;
+    const plain = Array.from(plainSpelling(key));
+    if (plain.length < SOUND_ALIKE_MIN) return '';
+    for (const k of known) {
+      if (editDistance(plain, Array.from(plainSpelling(String(k)))) <= 1) return k;
+    }
+    return '';
+  }
+
+  function didYouMean(key, known, shown) {
+    const c = nearName(key, known);
+    return c ? ' (did you mean ' + JSON.stringify(shown ? shown(c) : c) + '?)' : '';
+  }
+
   function unknownKeyErrs(obj, known, at, skip) {
     const errs = [];
     for (const k of Object.keys(obj)) {
       if (known.indexOf(k) >= 0 || (skip && skip.indexOf(k) >= 0)) continue;
-      const c = closestKey(k, known);
-      errs.push(at + 'unknown key ' + JSON.stringify(k) + (c ? ' (did you mean "' + c + '"?)' : ''));
+      errs.push(at + 'unknown key ' + JSON.stringify(k) + didYouMean(k, known));
     }
     return errs;
   }
@@ -744,12 +1117,41 @@
 
   const MANIFEST_RULES = { 1: manifestRules1 };
 
+  function atLevel(all, level) {
+    return all.filter(function (x) { return (NAME_SINCE[x] || 1) <= level; });
+  }
+  function laterLevel(what, list, level) {
+    for (const x of Array.isArray(list) ? list : []) {
+      if (typeof x === 'string' && NAME_SINCE[x] > level) return what + ' lists "' + x + '", which needs "api": ' + NAME_SINCE[x] + ' or later';
+    }
+    return '';
+  }
+
+  function nameListProblem(what, list, allowed, noun) {
+    const head = what + ' must list one or more ' + noun + 's, each once';
+    if (!Array.isArray(list) || !list.length) return head + ', from: ' + allowed.join(', ');
+    const bad = [];
+    let unclose = false;
+    list.forEach(function (x, k) {
+      if (allowed.indexOf(x) < 0) {
+        const hint = typeof x === 'string' ? didYouMean(x, allowed) : '';
+        if (!hint) unclose = true;
+        bad.push(JSON.stringify(x) + ' is not ' + (/^[aeiou]/.test(noun) ? 'an ' : 'a ') + noun + hint);
+      } else if (list.indexOf(x) !== k) bad.push(JSON.stringify(x) + ' is listed twice');
+    });
+    if (!bad.length) return '';
+    return head + ': ' + bad.join(', and ') + (unclose ? '. The ' + noun + 's are: ' + allowed.join(', ') : '');
+  }
+
   function permissionRules(m, errs) {
     if (!has(m, 'permissions')) return;
     const p = m.permissions;
-    if (!Array.isArray(p) || !p.length ||
-        p.some(function (x, k) { return PERMISSIONS.indexOf(x) < 0 || p.indexOf(x) !== k; })) {
-      errs.push('"permissions" must list one or more commands, each once, from: ' + PERMISSIONS.join(', '));
+    const allowed = atLevel(PERMISSIONS, m.api);
+    const later = laterLevel('"permissions"', p, m.api);
+    const listWhy = later ? '' : nameListProblem('"permissions"', p, allowed, 'command');
+    if (later) errs.push(later);
+    else if (listWhy) {
+      errs.push(listWhy);
     } else if (!has(m, 'scripts')) {
       errs.push('"permissions" is for a mod with "scripts": only a script can use a command');
     } else if (m.scope !== 'world') {
@@ -807,10 +1209,13 @@
       else {
         for (const k of Object.keys(content)) {
           const what = '"content.' + k + '"';
-          if (BASE_CONTENT_KEYS.indexOf(k) < 0) { errs.push(what + ' is not something a mod can add yet'); continue; }
+          if (BASE_CONTENT_KEYS.indexOf(k) < 0) {
+            errs.push(what + ' is not something a mod can add yet' + didYouMean(k, CONTENT_KEYS, function (c) { return 'content.' + c; }));
+            continue;
+          }
           let p = content[k];
           if (typeof p !== 'string' || !p.length) { errs.push(what + ' must be a path inside the mod'); continue; }
-          if (k === 'textures') {
+          if (TEXTURE_FOLDER_KEYS.indexOf(k) >= 0) {
             if (p.endsWith('/')) p = p.slice(0, -1);
             if (pathProblem(p)) errs.push(what + ' must be a path inside the mod');
             else if (!isDir(p)) errs.push(what + ' names ' + content[k] + ', which is not a folder with files in the mod');
@@ -821,6 +1226,12 @@
           if (k === 'shops' && m.scope !== 'world') {
             errs.push(what + ' changes what visitors see, so "scope" must be "world"');
           }
+        }
+
+        const tf = typeof content.textures === 'string' ? content.textures.replace(/\/+$/, '') + '/' : '';
+        const hf = typeof content.textures_hd === 'string' ? content.textures_hd.replace(/\/+$/, '') + '/' : '';
+        if (tf.length > 1 && hf.length > 1 && (tf.startsWith(hf) || hf.startsWith(tf))) {
+          errs.push('"content.textures_hd" folder ' + hf + ' is inside content.textures or holds it: keep the HD-only pictures in a folder of their own');
         }
       }
     }
@@ -834,10 +1245,11 @@
         if (typeof s.main !== 'string' || pathProblem(s.main) || !s.main.endsWith('.lua')) {
           errs.push('"scripts.main" must be a .lua file inside the mod (lowercase .lua)');
         } else if (!isFile(s.main)) errs.push('"scripts.main" names ' + s.main + ', which is not in the mod');
-        if (!Array.isArray(s.events) || !s.events.length ||
-            s.events.some(function (h, k) { return EVENTS.indexOf(h) < 0 || s.events.indexOf(h) !== k; })) {
-          errs.push('"scripts.events" must list one or more events, each once, from: ' + EVENTS.join(', '));
-        }
+        const events = atLevel(EVENTS, m.api);
+        const later = laterLevel('"scripts.events"', s.events, m.api);
+        const listWhy = later ? '' : nameListProblem('"scripts.events"', s.events, events, 'event');
+        if (later) errs.push(later);
+        else if (listWhy) errs.push(listWhy);
       }
     }
     return errs;
@@ -1284,10 +1696,12 @@
     const under = files.names.filter(function (n) { return n.startsWith(folder); });
     if (!under.length) return [bad];
     const errs = [];
-    if (typeof files.textures === 'string' && files.textures.length) {
-      const t = files.textures.replace(/\/+$/, '') + '/';
+    for (const key of TEXTURE_FOLDER_KEYS) {
+      if (typeof files[key] !== 'string' || !files[key].length) continue;
+      const t = files[key].replace(/\/+$/, '') + '/';
       if (folder.startsWith(t) || t.startsWith(folder)) {
-        errs.push(at + '"textures" folder ' + folder + ' is inside content.textures or holds it: there its pictures would change every copy of the base');
+        errs.push(at + '"textures" folder ' + folder + ' is inside content.' + key + ' or holds it: there its pictures would change every copy of the base');
+        break;
       }
     }
     if (under.length > MOD_ITEM_TEXTURE_FILES_MAX) {
@@ -1352,6 +1766,11 @@
       const what = '"content.' + k + '"';
       if (typeof p !== 'string' || !p.length || pathProblem(p)) errs.push(what + ' must be a path inside the mod');
       else if (names.indexOf(p) < 0) errs.push(what + ' names ' + p + ', which is not in the mod');
+
+      if (k === 'buildings' || k === 'villagers') {
+        if (m.scope !== 'world') errs.push(what + ' changes the town a visitor sees, so "scope" must be "world"');
+        if (typeof m.id === 'string' && m.id.length > DEF_MOD_ID_MAX) errs.push('a mod with buildings or villagers needs an id of at most ' + DEF_MOD_ID_MAX + ' characters');
+      }
     }
     return { base: base, errs: errs };
   }
@@ -1372,7 +1791,7 @@
     if (c.items) {
       const d = doc(c.items);
       if (d !== undefined) {
-        const r = validateItems(d, { names: names, textures: c.textures });
+        const r = validateItems(d, { names: names, textures: c.textures, textures_hd: c.textures_hd });
         add(c.items, r.errs);
         ctx = { modId: m.id, items: r.items };
         if (isObj(m.renames)) {
@@ -1390,10 +1809,29 @@
     let days = null;
     if (c.calendar) { const d = doc(c.calendar); if (d !== undefined) { add(c.calendar, validateCalendar(d, m.scope, letters)); days = calendarIds(d); } else days = undefined; }
     if (c.talk) { const d = doc(c.talk); if (d !== undefined) add(c.talk, validateTalk(d, days)); }
+
+    const dctx = { modId: m.id, names: names, bytes: typeof read.bytes === 'function' ? read.bytes : null, messages: c.messages,
+      inflate: typeof read.inflate === 'function' ? read.inflate : null };
+    if (c.buildings) { const d = doc(c.buildings); if (d !== undefined) add(c.buildings, validateBuildings(d, dctx)); }
+    if (c.villagers) { const d = doc(c.villagers); if (d !== undefined) add(c.villagers, validateVillagers(d, dctx)); }
+
+    if (dctx.bytes) {
+      let acm = 0;
+      for (const p of names) {
+        if (lowerExt(p) !== '.acm') continue;
+        const b = dctx.bytes(p);
+        if (!b) continue;
+        acm += b.length;
+        if (b.length > ACM_FILE_MAX) add(p, [p + ' is over ' + (ACM_FILE_MAX / MIB) + ' MB, the most an .acm file may be']);
+      }
+      if (acm > ACM_MOD_MAX) add('mod.json', ['the mod\'s .acm files are over ' + (ACM_MOD_MAX / MIB) + ' MB together']);
+    }
     if (c.messages) { const d = doc(c.messages); if (d !== undefined) add(c.messages, validateMessages(d)); }
 
-    if (typeof c.textures === 'string' && c.textures.length && !pathProblem(c.textures.replace(/\/+$/, ''))) {
-      out.push.apply(out, textureLabelErrs('', c.textures.replace(/\/+$/, '') + '/', names));
+    for (const key of TEXTURE_FOLDER_KEYS) {
+      if (typeof c[key] === 'string' && c[key].length && !pathProblem(c[key].replace(/\/+$/, ''))) {
+        out.push.apply(out, textureLabelErrs('', c[key].replace(/\/+$/, '') + '/', names));
+      }
     }
     return out;
   }
@@ -1718,6 +2156,592 @@
     return errs;
   }
 
+  const DEF_LOCAL_RE = /^[a-z0-9][a-z0-9-]*$/;
+  const BUILDINGS_FILE_KEYS = ['$schema', 'buildings'];
+  const BUILDING_KEYS = ['name', 'body', 'layouts', 'hours', 'keeper', 'interior', 'pole', 'map', 'lines', 'handbill', 'shop'];
+  const BUILDING_BODY_KEYS = ['shell', 'palette', 'sign', 'model', 'collision', 'sign_hd'];
+  const BUILDING_SHELLS = ['tailor'];
+  const BUILDING_COLLISION_KEYS = ['cells', 'door'];
+  const BUILDING_DOOR_KEYS = ['dx', 'dz', 'facing'];
+
+  const BUILDING_DOOR_FACING = 'south';
+  const BUILDING_DOOR_FACING_ERR = '"body.collision.door.facing" must be south: a building with its own model has its door on its south side';
+  const BUILDING_LAYOUT_KEYS = ['name', 'ground', 'anchor', 'decor'];
+  const BUILDING_GROUNDS = ['plain', 'paved', 'flat'];
+  const BUILDING_DECOR_KEYS = ['item', 'dx', 'dz'];
+  const BUILDING_HOURS_KEYS = ['open', 'close', 'closed_days'];
+  const BUILDING_KEEPER_KEYS = ['npc', 'cloth', 'x', 'z', 'floor'];
+  const BUILDING_KEEPER_FACES = ['joan'];
+  const BUILDING_INTERIOR_KEYS = ['room', 'floor', 'wall', 'furniture', 'bgm', 'light', 'wallpaper', 'carpet', 'models', 'music', 'goods'];
+  const BUILDING_FURNITURE_KEYS = ['item', 'x', 'z', 'dir', 'top'];
+  const BUILDING_MODEL_KEYS = ['item', 'model', 'height', 'sit'];
+  const BUILDING_MUSIC_KEYS = ['stereo', 'disc'];
+  const BUILDING_BGMS = ['shop', 'house', 'quiet'];
+  const BUILDING_LIGHTS = ['warm', 'day', 'dim'];
+  const BUILDING_MAP_KEYS = ['label', 'icon', 'picture', 'picture_small', 'picture_hd', 'picture_small_hd'];
+  const BUILDING_HANDBILL_KEYS = ['open', 'letter', 'from', 'paper'];
+  const BUILDING_HANDBILL_TEXT = ['open', 'letter'];
+
+  const BUILDING_SIGN_HD_SIDE = 512;
+  const BUILDING_PICTURE_HD_SIDE = 128;
+  const BUILDING_MAP_PICTURE_COLORS = 3;
+  const BUILDING_SEAT_HEIGHT_MAX = 60;
+  const BUILDING_PAPER_MAX = 63;
+
+  const ITEM_KINDS = {
+    furniture: { ranges: [[0x1000, 0x1fff], [0x3000, 0x33c7]], words: 'a furniture item, 0x1000 to 0x1FFF or 0x3000 to 0x33C7' },
+    wallpaper: { ranges: [[0x2700, 0x2742]], words: 'a wallpaper item, 0x2700 to 0x2742' },
+    carpet: { ranges: [[0x2600, 0x2642]], words: 'a carpet item, 0x2600 to 0x2642' },
+    shirt: { ranges: [[0x2400, 0x24fe]], words: 'a shirt item, 0x2400 to 0x24FE' },
+    umbrella: { ranges: [[0x2204, 0x222b]], words: 'an umbrella item, 0x2204 to 0x222B' },
+    disc: { ranges: [[0x2a00, 0x2a36]], words: 'a K.K. song, 0x2A00 to 0x2A36' },
+
+    decor: { ranges: [[0x0800, 0x0869], [0x1000, 0x1fff], [0x3000, 0x33c7]], words: 'a flower, a tree or a furniture piece: 0x0800 to 0x0869, 0x1000 to 0x1FFF or 0x3000 to 0x33C7' }
+  };
+  const VILLAGERS_FILE_KEYS = ['$schema', 'villagers'];
+  const VILLAGER_KEYS = ['name', 'catchphrase', 'species', 'personality', 'base', 'voice_of', 'look', 'house', 'clothes', 'umbrella', 'moves_in'];
+  const VILLAGER_LOOK_KEYS = ['textures', 'model'];
+  const VILLAGER_TEXTURE_KEYS = ['body', 'eyes', 'mouths'];
+  const VILLAGER_HOUSE_KEYS = ['wall', 'floor', 'furniture'];
+  const SPECIES = ['alligator', 'anteater', 'bear', 'bird', 'bull', 'cat', 'chicken', 'cow', 'cub', 'dog', 'duck', 'eagle', 'elephant',
+    'frog', 'goat', 'gorilla', 'hippo', 'horse', 'kangaroo', 'koala', 'lion', 'mouse', 'octopus', 'ostrich', 'penguin',
+    'pig', 'rabbit', 'rhino', 'sheep', 'squirrel', 'tiger', 'wolf'];
+  const WEEKDAY_ORDER = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+  const DAY_HOURS = 24;
+  const DIRECTIONS = 4;
+
+  function defLocalOk(k) { return typeof k === 'string' && k.length >= 1 && k.length <= DEF_LOCAL_MAX && DEF_LOCAL_RE.test(k); }
+
+  function defKeyOk(key) {
+    if (typeof key !== 'string' || key.length > DEF_KEY_MAX) return false;
+    const at = key.indexOf(':');
+    return at > 0 && at <= DEF_MOD_ID_MAX && ID_RE.test(key.slice(0, at)) && defLocalOk(key.slice(at + 1));
+  }
+
+  const RETAIL_NAMES = RETAIL_VILLAGERS.map(function (r) { return r[0]; });
+  const SHOWN_VALUE_CHARS = 40;
+  function shownValue(v) {
+    const t = JSON.stringify(v);
+    return t === undefined ? String(v) : t.length > SHOWN_VALUE_CHARS ? t.slice(0, SHOWN_VALUE_CHARS - 3) + '...' : t;
+  }
+  function nowIs(v, known, fold) {
+    const cap = function (c) { return fold ? c.charAt(0).toUpperCase() + c.slice(1) : c; };
+
+    const w = typeof v === 'string' ? (fold ? v.toLowerCase() : v) : '';
+    const hint = w ? didYouMean(w, known.filter(function (k) { return k.charAt(0) === w.charAt(0); }), cap) || didYouMean(w, known, cap) : '';
+    return ', not ' + shownValue(v) + hint;
+  }
+
+  function hoursDetail(h, open, close, days) {
+    if (!isObj(h)) return ', not ' + shownValue(h);
+    if (!wholeIn(open, 0, DAY_HOURS - 1)) return ': "hours.open" is ' + shownValue(open) + (typeof open === 'string' ? ', text: write the number without quotes' : '');
+    if (!wholeIn(close, 1, DAY_HOURS)) return ': "hours.close" is ' + shownValue(close) + (typeof close === 'string' ? ', text: write the number without quotes' : '');
+    if (close === open) return ': "hours.open" and "hours.close" are both ' + open;
+    if (!Array.isArray(days)) return ': "hours.closed_days" is ' + shownValue(days) + ', not a list';
+    if (days.length >= WEEKDAY_ORDER.length) return ': "hours.closed_days" lists all seven days';
+    for (let k = 0; k < days.length; k++) {
+      if (WEEKDAY_ORDER.indexOf(days[k]) < 0) return ': "hours.closed_days" ' + (k + 1) + ' is ' + shownValue(days[k]) + (typeof days[k] === 'string' ? didYouMean(days[k].toLowerCase(), WEEKDAY_ORDER) : '');
+      if (days.indexOf(days[k]) !== k) return ': "hours.closed_days" lists ' + shownValue(days[k]) + ' twice';
+    }
+    return '';
+  }
+
+  function linesDetail(lines) {
+    if (!Array.isArray(lines)) return ', not ' + shownValue(lines);
+    if (!lines.length) return ', not an empty list';
+    if (lines.length > POOL_LINES_MAX) return ', not ' + lines.length;
+    for (let k = 0; k < lines.length; k++) if (!talkLineOk(lines[k])) return ': line ' + (k + 1) + ' is ' + shownValue(lines[k]);
+    return '';
+  }
+  function retailVillager(name) {
+    if (typeof name !== 'string') return null;
+    const low = name.toLowerCase();
+    for (const r of RETAIL_VILLAGERS) if (r[0] === low) return { name: r[0], id: r[1], species: r[2] };
+    return null;
+  }
+  function oneLine(v, max) { return typeof v === 'string' && v.length >= 1 && [...v].length <= max && !/[\u0000-\u001f\u007f]/.test(v); }
+  function defItem(v) { return typeof v === 'string' && ITEM_RE.test(v); }
+  function itemErr(at, field) { return at + JSON.stringify(field) + ' must be an item number like "0x1234"'; }
+
+  const VILLAGER_ITEM_KIND = { clothes: 'shirt', umbrella: 'umbrella', 'house.wall': 'wallpaper', 'house.floor': 'carpet' };
+
+  function itemKindErr(at, field, v) {
+    if (!defItem(v)) return itemErr(at, field);
+    return kindItem(v, VILLAGER_ITEM_KIND[field]) < 0 ? kindErr(at, field, VILLAGER_ITEM_KIND[field]) : null;
+  }
+
+  function kindItem(v, kind) {
+    if (!defItem(v)) return -1;
+    const n = parseInt(v.slice(2), 16);
+    return ITEM_KINDS[kind].ranges.some(function (r) { return n >= r[0] && n <= r[1]; }) ? n : -1;
+  }
+  function kindErr(at, field, kind) { return at + JSON.stringify(field) + ' must be ' + ITEM_KINDS[kind].words; }
+
+  function anyFacing(n) { return n & ~3; }
+
+  const PNG_SIG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  const PNG_IHDR_END = PNG_SIG.length + 16;
+  function pngSize(b) {
+    if (!b || b.length < PNG_IHDR_END) return null;
+    for (let i = 0; i < PNG_SIG.length; i++) if (b[i] !== PNG_SIG[i]) return null;
+    if (b[12] !== 0x49 || b[13] !== 0x48 || b[14] !== 0x44 || b[15] !== 0x52) return null;
+    const u32 = (o) => ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+    return { w: u32(16), h: u32(20) };
+  }
+
+  const PNG_DECODE_SIDE = BUILDING_FLOOR_SIDE;
+  function pngDecode(b, inflate) {
+    const s = pngSize(b);
+    if (!s || !inflate || s.w < 1 || s.h < 1 || s.w > PNG_DECODE_SIDE || s.h > PNG_DECODE_SIDE) return null;
+    const u32 = (o) => ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+    const depth = b[24], ctype = b[25], interlace = b[28];
+    const chans = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[ctype];
+    if (!chans || [1, 2, 4, 8, 16].indexOf(depth) < 0 || interlace > 1) return null;
+    let at = PNG_SIG.length, plte = null, trns = null;
+    const idat = [];
+    while (at + 8 <= b.length) {
+      const len = u32(at), type = String.fromCharCode(b[at + 4], b[at + 5], b[at + 6], b[at + 7]);
+      if (at + 12 + len > b.length) return null;
+      const data = b.subarray(at + 8, at + 8 + len);
+      if (type === 'PLTE') plte = data; else if (type === 'tRNS') trns = data; else if (type === 'IDAT') idat.push(data); else if (type === 'IEND') break;
+      at += 12 + len;
+    }
+    if (!idat.length || (ctype === 3 && !plte)) return null;
+    let raw;
+    try {
+      const all = new Uint8Array(idat.reduce((n, d) => n + d.length, 0));
+      let o = 0;
+      for (const d of idat) { all.set(d, o); o += d.length; }
+      raw = inflate(all);
+    } catch (_) { return null; }
+    const bpp = Math.max(1, (chans * depth) >> 3);
+    const out = new Uint8Array(s.w * s.h * 4);
+    const max = (1 << Math.min(depth, 8)) - 1;
+    const sample = (row, x, c) => {
+      if (depth === 16) return row[(x * chans + c) * 2];
+      if (depth === 8) return row[x * chans + c];
+      const bit = (x * chans + c) * depth;
+      return (row[bit >> 3] >> (8 - depth - (bit & 7))) & max;
+    };
+    const passes = interlace ? [[0, 0, 8, 8], [4, 0, 8, 8], [0, 4, 4, 8], [2, 0, 4, 4], [0, 2, 2, 4], [1, 0, 2, 2], [0, 1, 1, 2]] : [[0, 0, 1, 1]];
+    let pos = 0;
+    for (const [x0, y0, dx, dy] of passes) {
+      const pw = Math.ceil((s.w - x0) / dx), ph = Math.ceil((s.h - y0) / dy);
+      if (pw < 1 || ph < 1) continue;
+      const stride = Math.ceil((pw * chans * depth) / 8);
+      let prev = new Uint8Array(stride);
+      for (let y = 0; y < ph; y++) {
+        if (pos + 1 + stride > raw.length) return null;
+        const f = raw[pos], row = raw.slice(pos + 1, pos + 1 + stride);
+        pos += 1 + stride;
+        for (let i = 0; i < stride; i++) {
+          const a = i >= bpp ? row[i - bpp] : 0, up = prev[i], c = i >= bpp ? prev[i - bpp] : 0;
+          let p = 0;
+          if (f === 1) p = a; else if (f === 2) p = up; else if (f === 3) p = (a + up) >> 1;
+          else if (f === 4) { const q = a + up - c, pa = Math.abs(q - a), pb = Math.abs(q - up), pc = Math.abs(q - c); p = pa <= pb && pa <= pc ? a : pb <= pc ? up : c; } else if (f !== 0) return null;
+          row[i] = (row[i] + p) & 0xff;
+        }
+        prev = row;
+        for (let x = 0; x < pw; x++) {
+          const o = ((y0 + y * dy) * s.w + x0 + x * dx) * 4;
+          let r, g, bl, al = 255;
+          if (ctype === 3) {
+            const k = sample(row, x, 0);
+            if (k * 3 + 2 >= plte.length) return null;
+            r = plte[k * 3]; g = plte[k * 3 + 1]; bl = plte[k * 3 + 2];
+            if (trns && k < trns.length) al = trns[k];
+          } else {
+            const sc = (v) => (depth < 8 ? Math.round((v * 255) / max) : v);
+            if (ctype === 0 || ctype === 4) { r = g = bl = sc(sample(row, x, 0)); if (ctype === 4) al = sc(sample(row, x, 1)); }
+            else { r = sc(sample(row, x, 0)); g = sc(sample(row, x, 1)); bl = sc(sample(row, x, 2)); if (ctype === 6) al = sc(sample(row, x, 3)); }
+            if (trns && ctype === 0 && depth <= 8 && trns.length >= 2 && sample(row, x, 0) === ((trns[0] << 8) | trns[1])) al = 0;
+            if (trns && ctype === 2 && trns.length >= 6 && depth === 8 && r === trns[1] && g === trns[3] && bl === trns[5]) al = 0;
+          }
+          out[o] = r; out[o + 1] = g; out[o + 2] = bl; out[o + 3] = al;
+        }
+      }
+    }
+    return { w: s.w, h: s.h, rgba: out };
+  }
+
+  function pngColors(img) {
+    const seen = new Set();
+    let grey = true;
+    for (let i = 0; i < img.rgba.length; i += 4) {
+      const a = img.rgba[i + 3];
+      if (a === 0) { seen.add(-1); continue; }
+      const r = img.rgba[i], g = img.rgba[i + 1], bl = img.rgba[i + 2];
+      if (r !== g || g !== bl) grey = false;
+      seen.add(((r << 24) | (g << 16) | (bl << 8) | a) >>> 0);
+    }
+    return { count: seen.size, grey: grey };
+  }
+
+  function defFileErrs(at, field, p, kind, ctx, w, h, opts) {
+    const f = JSON.stringify(field);
+    if (typeof p !== 'string' || !p.length || pathProblem(p)) return [at + f + ' must be a path inside the mod'];
+    if (lowerExt(p) !== '.' + kind) return [at + f + ' must name a .' + kind + ' file'];
+    if (ctx.names.indexOf(p) < 0) return [at + f + ': ' + p + ' is not in the mod'];
+    const b = ctx.bytes ? ctx.bytes(p) : null;
+    if (!b) return [];
+    if (kind === 'acm') return [];
+    const s = pngSize(b);
+    if (!s) return [at + f + ': ' + p + ' is not a PNG'];
+    if (s.w !== w || s.h !== h) return [at + f + ': ' + p + ' must be a PNG ' + w + ' by ' + h + ' pixels, not ' + s.w + ' by ' + s.h];
+    if (!opts || !ctx.inflate) return [];
+    const img = pngDecode(b, ctx.inflate);
+    if (!img) return [at + f + ': ' + p + ' is not a PNG the game can read'];
+    const c = pngColors(img);
+    if (opts.colors && c.count > opts.colors) return [at + f + ': ' + p + ' uses ' + c.count + ' colors, more than ' + opts.colors];
+    if (opts.grey && !c.grey) return [at + f + ': ' + p + ' must be grey: every pixel black, white or a grey between'];
+    return [];
+  }
+
+  function cellOk(c) { return Array.isArray(c) && c.length === 2 && wholeIn(c[0], -BUILDING_REACH, BUILDING_REACH) && wholeIn(c[1], -BUILDING_REACH, BUILDING_REACH); }
+
+  function collisionErrs(at, col) {
+    if (!isObj(col)) return [at + '"body.collision" is required with "body.model"'];
+    const errs = unknownKeyErrs(col, BUILDING_COLLISION_KEYS, at + 'body.collision: ');
+    const cells = col.cells;
+    const seen = new Set();
+    const cellsOk = Array.isArray(cells) && cells.length >= 1 && cells.length <= BUILDING_CELLS_MAX && cells.every(function (c) {
+      if (!cellOk(c)) return false;
+      const k = c[0] + ',' + c[1];
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    }) && seen.has('0,0');
+    if (!cellsOk) {
+
+      errs.push(at + '"body.collision.cells" must list 1 to ' + BUILDING_CELLS_MAX + ' tiles [dx, dz], each -' + BUILDING_REACH + ' to ' + BUILDING_REACH + ', each once, [0, 0] among them');
+      return errs;
+    }
+    const d = col.door;
+    if (!isObj(d) || !wholeIn(d.dx, -BUILDING_REACH, BUILDING_REACH) || !wholeIn(d.dz, -BUILDING_REACH, BUILDING_REACH) || typeof d.facing !== 'string') {
+      errs.push(at + '"body.collision.door" must be { "dx", "dz", "facing" }, dx and dz -' + BUILDING_REACH + ' to ' + BUILDING_REACH + ', facing south');
+      return errs;
+    }
+    if (d.facing !== BUILDING_DOOR_FACING) {
+      errs.push(at + BUILDING_DOOR_FACING_ERR);
+      return errs;
+    }
+    errs.push.apply(errs, unknownKeyErrs(d, BUILDING_DOOR_KEYS, at + 'body.collision.door: '));
+
+    if (seen.has(d.dx + ',' + d.dz) || !seen.has(d.dx + ',' + (d.dz - 1))) {
+      errs.push(at + '"body.collision.door" must be next to the cells and not one of them, with a cell on the side it faces away from');
+    }
+    return errs;
+  }
+
+  function validateBuildings(doc, ctx) {
+    const errs = isObj(doc) ? unknownKeyErrs(doc, BUILDINGS_FILE_KEYS, 'buildings: ') : [];
+    if (!isObj(doc) || !isObj(doc.buildings) || Object.keys(doc.buildings).length < 1 || Object.keys(doc.buildings).length > BUILDINGS_MAX) {
+      return errs.concat(['buildings: "buildings" must be an object of 1 to ' + BUILDINGS_MAX + ' building kinds']);
+    }
+    const shops = [];
+    for (const kind of Object.keys(doc.buildings)) {
+      if (!defLocalOk(kind)) {
+        errs.push('buildings: ' + JSON.stringify(kind) + ' is not a key name for a building kind: lowercase letters, digits and dashes, 1 to ' + DEF_LOCAL_MAX + ', starting with a letter or digit');
+        continue;
+      }
+      const b = doc.buildings[kind];
+      const at = 'buildings: ' + kind + ': ';
+      if (!isObj(b)) { errs.push(at + 'a building kind must be an object'); continue; }
+      errs.push.apply(errs, unknownKeyErrs(b, BUILDING_KEYS, at));
+      if (!oneLine(b.name, BUILDING_NAME_CHARS)) errs.push(at + '"name" must be 1 to ' + BUILDING_NAME_CHARS + ' characters on one line');
+
+      const body = b.body;
+      if (!isObj(body) || has(body, 'shell') === has(body, 'model')) {
+        errs.push(at + '"body" must be { "shell" } or { "model", "collision" }');
+      } else {
+        errs.push.apply(errs, unknownKeyErrs(body, BUILDING_BODY_KEYS, at + 'body: '));
+        if (has(body, 'shell')) {
+          if (BUILDING_SHELLS.indexOf(body.shell) < 0) errs.push(at + '"body.shell" must be ' + BUILDING_SHELLS.join(' or ') + nowIs(body.shell, BUILDING_SHELLS));
+          if (has(body, 'collision')) errs.push(at + '"body.collision" goes only with "body.model"');
+          if (has(body, 'palette')) errs.push.apply(errs, defFileErrs(at, 'body.palette', body.palette, 'png', ctx, BUILDING_PALETTE_COLORS, 2));
+          if (has(body, 'sign')) errs.push.apply(errs, defFileErrs(at, 'body.sign', body.sign, 'png', ctx, BUILDING_SIGN_SIDE, BUILDING_SIGN_SIDE, { colors: BUILDING_PICTURE_COLORS }));
+          if (has(body, 'sign_hd')) {
+            if (!has(body, 'sign')) errs.push(at + '"body.sign_hd" goes only with "body.shell" and "body.sign"');
+            else errs.push.apply(errs, defFileErrs(at, 'body.sign_hd', body.sign_hd, 'png', ctx, BUILDING_SIGN_HD_SIDE, BUILDING_SIGN_HD_SIDE));
+          }
+        } else {
+          if (has(body, 'palette') || has(body, 'sign')) errs.push(at + '"body.palette" and "body.sign" go only with "body.shell"');
+          else if (has(body, 'sign_hd')) errs.push(at + '"body.sign_hd" goes only with "body.shell" and "body.sign"');
+          errs.push.apply(errs, defFileErrs(at, 'body.model', body.model, 'acm', ctx));
+          errs.push.apply(errs, collisionErrs(at, body.collision));
+        }
+      }
+
+      const ls = b.layouts;
+      if (!Array.isArray(ls) || ls.length < 1 || ls.length > BUILDING_LAYOUTS_MAX) {
+        errs.push(at + '"layouts" must list 1 to ' + BUILDING_LAYOUTS_MAX + ' layouts');
+      } else {
+        const names = [];
+        ls.forEach(function (l, k) {
+          const la = at + 'layout ' + (k + 1) + ': ';
+          if (!isObj(l)) { errs.push(la + 'a layout must be an object'); return; }
+          errs.push.apply(errs, unknownKeyErrs(l, BUILDING_LAYOUT_KEYS, la));
+          if (!defLocalOk(l.name)) errs.push(la + '"name" must be lowercase letters, digits and dashes, 1 to ' + DEF_LOCAL_MAX);
+          else if (names.indexOf(l.name) >= 0) errs.push(la + '"name" is used by another layout');
+          else names.push(l.name);
+          if (BUILDING_GROUNDS.indexOf(l.ground) < 0) errs.push(la + '"ground" must be plain, paved or flat');
+
+          const a = l.anchor;
+          const anchorOk = Array.isArray(a) && a.length === 2 && wholeIn(a[0], 0, BUILDING_ROOM_TILES - 1) && wholeIn(a[1], 0, BUILDING_ROOM_TILES - 1);
+          if (!anchorOk) errs.push(la + '"anchor" must be a tile [x, z] of the acre, each 0 to ' + (BUILDING_ROOM_TILES - 1));
+          if (has(l, 'decor')) {
+            if (!Array.isArray(l.decor) || l.decor.length < 1 || l.decor.length > BUILDING_DECOR_MAX) {
+              errs.push(la + '"decor" must list 1 to ' + BUILDING_DECOR_MAX + ' pieces');
+            } else {
+              l.decor.forEach(function (p, j) {
+                const da = la + 'decor ' + (j + 1) + ': ';
+                if (!isObj(p)) { errs.push(da + 'a piece must be an object'); return; }
+                errs.push.apply(errs, unknownKeyErrs(p, BUILDING_DECOR_KEYS, da));
+                if (!defItem(p.item)) errs.push(itemErr(da, 'item'));
+                else if (kindItem(p.item, 'decor') < 0) errs.push(kindErr(da, 'item', 'decor'));
+
+                const last = BUILDING_ROOM_TILES - 1;
+                const inAcre = function (d, k) { return wholeIn(d, -last, last) && (!anchorOk || wholeIn(a[k] + d, 0, last)); };
+                if (!inAcre(p.dx, 0) || !inAcre(p.dz, 1)) {
+                  errs.push(da + '"dx" and "dz" must be -' + last + ' to ' + last + ', the piece inside the acre (the anchor plus each 0 to ' + last + ')');
+                }
+              });
+            }
+          }
+        });
+      }
+
+      if (has(b, 'hours')) {
+        const h = b.hours;
+        const open = isObj(h) && has(h, 'open') ? h.open : 0;
+        const close = isObj(h) && has(h, 'close') ? h.close : DAY_HOURS;
+        const days = isObj(h) && has(h, 'closed_days') ? h.closed_days : [];
+        if (!isObj(h) || !wholeIn(open, 0, DAY_HOURS - 1) || !wholeIn(close, 1, DAY_HOURS) || close === open || !Array.isArray(days) || days.length >= WEEKDAY_ORDER.length ||
+            days.some(function (d, k) { return WEEKDAY_ORDER.indexOf(d) < 0 || days.indexOf(d) !== k; })) {
+          errs.push(at + '"hours" must be { "open": 0 to ' + (DAY_HOURS - 1) + ', "close": 1 to ' + DAY_HOURS + ' and not open (at or before open is past midnight), "closed_days": weekdays, each once, not all seven }' + hoursDetail(h, open, close, days));
+        } else errs.push.apply(errs, unknownKeyErrs(h, BUILDING_HOURS_KEYS, at + 'hours: '));
+      }
+
+      if (has(b, 'keeper')) {
+        const k = b.keeper;
+        if (!isObj(k) || typeof k.npc !== 'string' || !wholeIn(k.x, 0, BUILDING_ROOM_UNITS) || !wholeIn(k.z, 0, BUILDING_ROOM_UNITS)) {
+          errs.push(at + '"keeper" must be { "npc", "x", "z" }, x and z 0 to ' + BUILDING_ROOM_UNITS);
+        } else {
+          errs.push.apply(errs, unknownKeyErrs(k, BUILDING_KEEPER_KEYS, at + 'keeper: '));
+          const face = BUILDING_KEEPER_FACES.indexOf(k.npc.toLowerCase()) >= 0;
+          if (!face && !retailVillager(k.npc)) errs.push(at + '"keeper.npc" must be joan or a villager the game has' + nowIs(k.npc, BUILDING_KEEPER_FACES.concat(RETAIL_NAMES), true));
+          if (has(k, 'cloth')) {
+            if (face) errs.push(at + '"keeper.cloth" goes only with a villager keeper');
+            else if (!defItem(k.cloth)) errs.push(itemErr(at, 'keeper.cloth'));
+          }
+
+          if (has(k, 'floor')) {
+            const f = k.floor;
+            if (!Array.isArray(f) || f.length !== 4 || !f.every(function (v) { return wholeIn(v, 0, BUILDING_ROOM_UNITS); }) || f[0] > f[2] || f[1] > f[3]) {
+              errs.push(at + '"keeper.floor" must be [x0, z0, x1, z1], each 0 to ' + BUILDING_ROOM_UNITS + ', x0 at most x1 and z0 at most z1');
+            }
+          }
+        }
+      }
+
+      const r = b.interior;
+      if (!isObj(r)) errs.push(at + '"interior" must be an object');
+      else {
+        errs.push.apply(errs, unknownKeyErrs(r, BUILDING_INTERIOR_KEYS, at + 'interior: '));
+        if (has(r, 'room')) errs.push.apply(errs, defFileErrs(at, 'interior.room', r.room, 'acm', ctx));
+        if (has(r, 'floor')) errs.push.apply(errs, defFileErrs(at, 'interior.floor', r.floor, 'png', ctx, BUILDING_FLOOR_SIDE, BUILDING_FLOOR_SIDE, { colors: BUILDING_PICTURE_COLORS }));
+        if (has(r, 'wall')) errs.push.apply(errs, defFileErrs(at, 'interior.wall', r.wall, 'png', ctx, BUILDING_WALL_WIDTH, BUILDING_WALL_HEIGHT, { colors: BUILDING_PICTURE_COLORS }));
+
+        if (has(r, 'wallpaper')) {
+          if (kindItem(r.wallpaper, 'wallpaper') < 0) errs.push(kindErr(at, 'interior.wallpaper', 'wallpaper'));
+          else if (has(r, 'wall')) errs.push(at + '"interior.wallpaper" and "interior.wall" cannot go together');
+        }
+        if (has(r, 'carpet')) {
+          if (kindItem(r.carpet, 'carpet') < 0) errs.push(kindErr(at, 'interior.carpet', 'carpet'));
+          else if (has(r, 'floor')) errs.push(at + '"interior.carpet" and "interior.floor" cannot go together');
+        }
+        const pieces = [];
+        if (has(r, 'furniture')) {
+          const fs = r.furniture;
+          if (!Array.isArray(fs) || fs.length < 1 || fs.length > BUILDING_FURNITURE_MAX) {
+            errs.push(at + '"interior.furniture" must list 1 to ' + BUILDING_FURNITURE_MAX + ' pieces');
+          } else {
+            fs.forEach(function (p, j) {
+              const fa = at + 'interior.furniture ' + (j + 1) + ': ';
+              if (!isObj(p)) { errs.push(fa + 'a piece must be an object'); return; }
+              errs.push.apply(errs, unknownKeyErrs(p, BUILDING_FURNITURE_KEYS, fa));
+              if (!defItem(p.item)) errs.push(itemErr(fa, 'item'));
+              else pieces.push(anyFacing(parseInt(p.item.slice(2), 16)));
+              if (!wholeIn(p.x, 0, BUILDING_ROOM_TILES - 1) || !wholeIn(p.z, 0, BUILDING_ROOM_TILES - 1) || (has(p, 'dir') && !wholeIn(p.dir, 0, DIRECTIONS - 1))) {
+                errs.push(fa + '"interior.furniture" pieces need "x" and "z" 0 to ' + (BUILDING_ROOM_TILES - 1) + ' and "dir" 0 to ' + (DIRECTIONS - 1));
+              }
+              if (has(p, 'top') && typeof p.top !== 'boolean') errs.push(fa + '"top" must be true or false');
+            });
+          }
+        }
+
+        if (has(r, 'models')) {
+          const ms = r.models;
+          if (!Array.isArray(ms) || ms.length < 1 || ms.length > BUILDING_MODELS_MAX) {
+            errs.push(at + '"interior.models" must list 1 to ' + BUILDING_MODELS_MAX + ' models');
+          } else {
+            const seen = [];
+            ms.forEach(function (m, j) {
+              const ma = at + 'interior.models ' + (j + 1) + ': ';
+              if (!isObj(m)) { errs.push(ma + 'a model must be an object'); return; }
+              errs.push.apply(errs, unknownKeyErrs(m, BUILDING_MODEL_KEYS, ma));
+              const n = kindItem(m.item, 'furniture');
+              if (n < 0) errs.push(kindErr(ma, 'item', 'furniture'));
+              else if (seen.indexOf(anyFacing(n)) >= 0) errs.push(ma + '"item" ' + m.item + ' has a model already');
+              else seen.push(anyFacing(n));
+              errs.push.apply(errs, defFileErrs(ma, 'model', m.model, 'acm', ctx));
+              if (has(m, 'height') && !wholeIn(m.height, 0, BUILDING_SEAT_HEIGHT_MAX)) errs.push(ma + '"height" must be a whole number from 0 to ' + BUILDING_SEAT_HEIGHT_MAX);
+              if (has(m, 'sit') && typeof m.sit !== 'boolean') errs.push(ma + '"sit" must be true or false');
+            });
+          }
+        }
+
+        if (has(r, 'music')) {
+          const mu = r.music;
+          if (!isObj(mu) || !has(mu, 'stereo') || !has(mu, 'disc')) errs.push(at + '"interior.music" must be { "stereo", "disc" }');
+          else {
+            errs.push.apply(errs, unknownKeyErrs(mu, BUILDING_MUSIC_KEYS, at + 'interior.music: '));
+            const st = kindItem(mu.stereo, 'furniture');
+            if (st < 0) errs.push(kindErr(at, 'interior.music.stereo', 'furniture'));
+            else if (pieces.indexOf(anyFacing(st)) < 0) errs.push(at + '"interior.music.stereo" must be one of the pieces in "interior.furniture"');
+            if (kindItem(mu.disc, 'disc') < 0) errs.push(kindErr(at, 'interior.music.disc', 'disc'));
+          }
+        }
+
+        if (has(r, 'goods')) {
+          const gs = r.goods;
+          const tiles = [];
+          const ok = Array.isArray(gs) && gs.length >= 1 && gs.length <= BUILDING_GOODS_MAX && gs.every(function (g) {
+            if (!Array.isArray(g) || g.length !== 2 || !wholeIn(g[0], 0, BUILDING_ROOM_TILES - 1) || !wholeIn(g[1], 0, BUILDING_ROOM_TILES - 1)) return false;
+            const k = g[0] + ',' + g[1];
+            if (tiles.indexOf(k) >= 0) return false;
+            tiles.push(k);
+            return true;
+          });
+          if (!ok) errs.push(at + '"interior.goods" must list 1 to ' + BUILDING_GOODS_MAX + ' tiles [x, z], each 0 to ' + (BUILDING_ROOM_TILES - 1) + ', no tile twice');
+        }
+        if (has(r, 'bgm') && BUILDING_BGMS.indexOf(r.bgm) < 0) errs.push(at + '"interior.bgm" must be shop, house or quiet' + nowIs(r.bgm, BUILDING_BGMS));
+        if (has(r, 'light') && BUILDING_LIGHTS.indexOf(r.light) < 0) errs.push(at + '"interior.light" must be warm, day or dim' + nowIs(r.light, BUILDING_LIGHTS));
+      }
+      if (has(b, 'pole') && !defItem(b.pole)) errs.push(itemErr(at, 'pole'));
+      if (has(b, 'map')) {
+        const m = b.map;
+        if (!isObj(m)) errs.push(at + '"map" must be { "label", "icon" }');
+        else {
+          errs.push.apply(errs, unknownKeyErrs(m, BUILDING_MAP_KEYS, at + 'map: '));
+          if (has(m, 'label') && !oneLine(m.label, BUILDING_LABEL_CHARS)) errs.push(at + '"map.label" must be 1 to ' + BUILDING_LABEL_CHARS + ' characters on one line');
+          if (has(m, 'icon')) errs.push.apply(errs, defFileErrs(at, 'map.icon', m.icon, 'png', ctx, BUILDING_ICON_SIDE, BUILDING_ICON_SIDE, { grey: true }));
+
+          for (const pic of ['picture', 'picture_small']) {
+            if (has(m, pic)) errs.push.apply(errs, defFileErrs(at, 'map.' + pic, m[pic], 'png', ctx, BUILDING_ICON_SIDE, BUILDING_ICON_SIDE, { colors: BUILDING_MAP_PICTURE_COLORS }));
+            if (!has(m, pic + '_hd')) continue;
+            if (!has(m, pic)) errs.push(at + '"map.' + pic + '_hd" goes only with "map.' + pic + '"');
+            else errs.push.apply(errs, defFileErrs(at, 'map.' + pic + '_hd', m[pic + '_hd'], 'png', ctx, BUILDING_PICTURE_HD_SIDE, BUILDING_PICTURE_HD_SIDE));
+          }
+        }
+      }
+      if (has(b, 'lines')) {
+        if (typeof b.lines !== 'string' || !MSG_KEY_RE.test(b.lines)) errs.push(at + '"lines" must be a messages key prefix: a to z, 0 to 9, _ . and -');
+        else if (!ctx.messages) errs.push(at + '"lines" needs a messages file (content.messages)');
+      }
+      if (has(b, 'handbill')) {
+        const hb = b.handbill;
+        const bad = !isObj(hb) || !Object.keys(hb).length || BUILDING_HANDBILL_TEXT.some(function (k) {
+          return has(hb, k) && (typeof hb[k] !== 'string' || !hb[k].length || [...hb[k]].length > BUILDING_HANDBILL_CHARS);
+        });
+        if (bad) errs.push(at + '"handbill" must be { "open", "letter" }, each 1 to ' + BUILDING_HANDBILL_CHARS + ' characters');
+        else {
+          errs.push.apply(errs, unknownKeyErrs(hb, BUILDING_HANDBILL_KEYS, at + 'handbill: '));
+
+          if (has(hb, 'from') && !oneLine(hb.from, BUILDING_FROM_CHARS)) errs.push(at + '"handbill.from" must be 1 to ' + BUILDING_FROM_CHARS + ' characters on one line');
+          if (has(hb, 'paper') && !wholeIn(hb.paper, 0, BUILDING_PAPER_MAX)) errs.push(at + '"handbill.paper" must be a whole number from 0 to ' + BUILDING_PAPER_MAX);
+        }
+      }
+
+      if (has(b, 'shop')) {
+        if (SHOP_BUILDING_IDS.indexOf(b.shop) < 0) errs.push(at + '"shop" must be a shop that is a building: ' + SHOP_BUILDING_IDS.join(' or '));
+        else if (shops.indexOf(b.shop) >= 0) errs.push(at + '"shop" ' + b.shop + ' is named by another building');
+        else shops.push(b.shop);
+      }
+    }
+    return errs;
+  }
+
+  function validateVillagers(doc, ctx) {
+    const errs = isObj(doc) ? unknownKeyErrs(doc, VILLAGERS_FILE_KEYS, 'villagers: ') : [];
+    if (!isObj(doc) || !isObj(doc.villagers) || Object.keys(doc.villagers).length < 1 || Object.keys(doc.villagers).length > VILLAGERS_MAX) {
+      return errs.concat(['villagers: "villagers" must be an object of 1 to ' + VILLAGERS_MAX + ' villagers']);
+    }
+    for (const key of Object.keys(doc.villagers)) {
+      if (!defLocalOk(key)) {
+        errs.push('villagers: ' + JSON.stringify(key) + ' is not a key name for a villager: lowercase letters, digits and dashes, 1 to ' + DEF_LOCAL_MAX + ', starting with a letter or digit');
+        continue;
+      }
+      const v = doc.villagers[key];
+      const at = 'villagers: ' + key + ': ';
+      if (!isObj(v)) { errs.push(at + 'a villager must be an object'); continue; }
+      errs.push.apply(errs, unknownKeyErrs(v, VILLAGER_KEYS, at));
+      if (!oneLine(v.name, VILLAGER_NAME_CHARS)) errs.push(at + '"name" must be 1 to ' + VILLAGER_NAME_CHARS + ' characters on one line');
+      if (!oneLine(v.catchphrase, VILLAGER_PHRASE_CHARS)) errs.push(at + '"catchphrase" must be 1 to ' + VILLAGER_PHRASE_CHARS + ' characters on one line');
+      const sp = SPECIES.indexOf(v.species) >= 0;
+      if (!sp) errs.push(at + '"species" must be one of ' + SPECIES.join(', ') + nowIs(v.species, SPECIES));
+      if (PERSONALITIES.indexOf(v.personality) < 0) errs.push(at + '"personality" is not normal, peppy, lazy, jock, cranky or snooty');
+      const base = retailVillager(v.base);
+      if (!base) errs.push(at + '"base" must be a villager the game has' + nowIs(v.base, RETAIL_NAMES, true));
+      else if (sp && base.species !== v.species) errs.push(at + '"base" must be a villager of the same species (' + v.base + ': ' + base.species + ', this villager: ' + v.species + ')');
+
+      if (has(v, 'voice_of') && !retailVillager(v.voice_of)) errs.push(at + '"voice_of" must be a villager the game has' + nowIs(v.voice_of, RETAIL_NAMES, true));
+      const look = v.look;
+      if (!isObj(look) || has(look, 'textures') === has(look, 'model')) {
+        errs.push(at + '"look" must be { "textures" } or { "model" }');
+      } else {
+        errs.push.apply(errs, unknownKeyErrs(look, VILLAGER_LOOK_KEYS, at + 'look: '));
+        if (has(look, 'model')) errs.push.apply(errs, defFileErrs(at, 'look.model', look.model, 'acm', ctx));
+        else {
+          const t = look.textures;
+          const listOk = function (l, max) { return Array.isArray(l) && l.length >= 1 && l.length <= max; };
+          if (!isObj(t) || !Object.keys(t).length || (has(t, 'eyes') && !listOk(t.eyes, VILLAGER_EYES_MAX)) || (has(t, 'mouths') && !listOk(t.mouths, VILLAGER_MOUTHS_MAX))) {
+            errs.push(at + '"look.textures" must hold a "body", 1 to ' + VILLAGER_EYES_MAX + ' "eyes" or 1 to ' + VILLAGER_MOUTHS_MAX + ' "mouths"');
+          } else {
+            errs.push.apply(errs, unknownKeyErrs(t, VILLAGER_TEXTURE_KEYS, at + 'look.textures: '));
+            if (has(t, 'body')) errs.push.apply(errs, defFileErrs(at, 'look.textures.body', t.body, 'png', ctx, VILLAGER_BODY_WIDTH, VILLAGER_BODY_HEIGHT));
+            for (const part of ['eyes', 'mouths']) {
+              if (!has(t, part)) continue;
+              t[part].forEach(function (p, j) {
+                errs.push.apply(errs, defFileErrs(at, 'look.textures.' + part + ' ' + (j + 1), p, 'png', ctx, VILLAGER_FACE_WIDTH, VILLAGER_FACE_HEIGHT));
+              });
+            }
+          }
+        }
+      }
+      if (has(v, 'house')) {
+        const h = v.house;
+        const fOk = !isObj(h) || !has(h, 'furniture') || (Array.isArray(h.furniture) && h.furniture.length >= 1 && h.furniture.length <= VILLAGER_HOUSE_FURNITURE_MAX);
+        if (!isObj(h) || !fOk) errs.push(at + '"house" must be { "wall", "floor", "furniture" }, furniture 1 to ' + VILLAGER_HOUSE_FURNITURE_MAX + ' pieces');
+        else {
+          errs.push.apply(errs, unknownKeyErrs(h, VILLAGER_HOUSE_KEYS, at + 'house: '));
+          for (const k of ['wall', 'floor']) {
+            const e = has(h, k) ? itemKindErr(at, 'house.' + k, h[k]) : null;
+            if (e) errs.push(e);
+          }
+          if (has(h, 'furniture')) h.furniture.forEach(function (p, j) { if (!defItem(p)) errs.push(itemErr(at, 'house.furniture ' + (j + 1))); });
+        }
+      }
+      for (const k of ['clothes', 'umbrella']) {
+        const e = has(v, k) ? itemKindErr(at, k, v[k]) : null;
+        if (e) errs.push(e);
+      }
+      if (has(v, 'moves_in') && typeof v.moves_in !== 'boolean') errs.push(at + '"moves_in" must be true or false');
+    }
+    return errs;
+  }
+
   function validateTalk(doc, days) {
     const errs = isObj(doc) ? unknownKeyErrs(doc, TALK_FILE_KEYS, 'talk: ') : [];
     if (!isObj(doc) || !Array.isArray(doc.pools) || doc.pools.length < 1 || doc.pools.length > POOLS_MAX) {
@@ -1745,15 +2769,20 @@
         errs.push(at + '"personality" must be one of ' + PERSONALITIES.join(', '));
       }
       if (has(p, 'villager')) {
-        const n = plainLen(p.villager, false, false);
-        if (n < 1 || n > VILLAGER_CHARS) errs.push(at + '"villager" must be a name of 1 to ' + VILLAGER_CHARS + ' plain characters');
+
+        if (typeof p.villager === 'string' && p.villager.indexOf(':') >= 0) {
+          if (!defKeyOk(p.villager)) errs.push(at + '"villager" with a colon must be a mod villager\'s key, <mod id>:<villager>');
+        } else {
+          const n = plainLen(p.villager, false, false);
+          if (n < 1 || n > VILLAGER_CHARS) errs.push(at + '"villager" must be a name of 1 to ' + VILLAGER_CHARS + ' plain characters');
+        }
       }
       TALK_WHEN.forEach(function (w) {
         if (has(p, w[0]) && w[1].indexOf(p[w[0]]) < 0) errs.push(at + '"' + w[0] + '" must be ' + w[2]);
       });
       if (has(p, 'chance') && !wholeIn(p.chance, 1, 100)) errs.push(at + '"chance" must be a whole number from 1 to 100');
       if (!Array.isArray(p.lines) || p.lines.length < 1 || p.lines.length > POOL_LINES_MAX || !p.lines.every(talkLineOk)) {
-        errs.push(at + '"lines" must list 1 to ' + POOL_LINES_MAX + ' ' + TALK_LINE_RULE);
+        errs.push(at + '"lines" must list 1 to ' + POOL_LINES_MAX + ' ' + TALK_LINE_RULE + linesDetail(p.lines));
       }
     });
     return errs;
@@ -1786,13 +2815,17 @@
     return sha256Hex(new TextEncoder().encode(lines.join('\n')));
   }
 
-  const VANILLA_OUTPUT_COMMANDS = ['send_letter', 'give_item', 'show_line', 'ask', 'take_item', 'take_bells'];
+  const VANILLA_OUTPUT_COMMANDS = ['send_letter', 'give_item', 'show_line', 'ask', 'take_item', 'take_bells', 'save', 'set_weather', 'play_sound', 'set_hat', 'set_shirt', 'react', 'seat_player', 'set_camera', 'keeper_say', 'show_picker', 'set_look'];
 
   function countsForVisits(m) {
     if (!isObj(m) || m.scope !== 'world') return false;
     const c = isObj(m.content) ? m.content : {};
 
     if (has(c, 'textures') || has(c, 'shops') || has(c, 'items')) return true;
+
+    if (has(c, 'textures_hd')) return true;
+
+    if (has(c, 'buildings') || has(c, 'villagers')) return true;
     if (!has(m, 'permissions')) return false;
     const p = m.permissions;
     if (!Array.isArray(p)) return true;
@@ -1932,6 +2965,8 @@
         if (n.entries[p].length > MAX_JSON) return { error: JSON.stringify(p) + ' is over ' + (MAX_JSON / KIB) + ' KB' };
         return parseFile(p, n.entries[p]);
       };
+      read.bytes = function (p) { return has(n.entries, p) ? n.entries[p] : null; };
+      read.inflate = root.fflate && root.fflate.unzlibSync ? function (d) { return root.fflate.unzlibSync(d); } : null;
       errs = contentProblems(manifest, n.names, read).map(function (x) { return x.message; });
     }
     if (errs.length) fail(errs);
@@ -4124,12 +5159,13 @@
   function devTiers(paths, manifest) {
     const c = (manifest && manifest.content) || {};
     const tex = typeof c.textures === 'string' ? c.textures.replace(/\/+$/, '') + '/' : null;
+    const texHd = typeof c.textures_hd === 'string' ? c.textures_hd.replace(/\/+$/, '') + '/' : null;
     let what = 0;
     for (const p of paths) {
       if (p === c.items) what |= DEV_ITEMS;
       else if (p === c.messages || p === c.shops || p === c.letters || p === c.calendar || p === c.talk) what |= DEV_DATA;
       else if (lowerExt(p) === '.lua') what |= DEV_LUA;
-      else if (tex && p.startsWith(tex)) what |= DEV_TEXTURES;
+      else if ((tex && p.startsWith(tex)) || (texHd && p.startsWith(texHd))) what |= DEV_TEXTURES;
     }
     return what;
   }
@@ -4227,12 +5263,15 @@
     VANILLA_OUTPUT_COMMANDS: VANILLA_OUTPUT_COMMANDS, planLoad: planLoad,
     list: list, install: install, remove: remove, setEnabled: setEnabled, move: move, setOrder: setOrder,
     skipNextBoot: skipNextBoot, bootLoad: bootLoad, EVENTS: EVENTS, PERMISSIONS: PERMISSIONS, WORLD_PERMISSIONS: WORLD_PERMISSIONS, LIMITS: LIMITS,
-    API_MIN: API_MIN, API_MAX: API_MAX, UNBUILT_KEYS: UNBUILT_KEYS, MANIFEST_KEYS: MANIFEST_KEYS, CONTENT_KEYS: CONTENT_KEYS,
+    API_MIN: API_MIN, API_MAX: API_MAX, API_MINOR: API_MINOR, NAME_SINCE: NAME_SINCE, UNBUILT_KEYS: UNBUILT_KEYS, MANIFEST_KEYS: MANIFEST_KEYS, CONTENT_KEYS: CONTENT_KEYS,
     FILE_KEYS: {
       shops: SHOPS_FILE_KEYS, shop: SHOP_KEYS, good: GOOD_KEYS, when: WHEN_KEYS, items: ITEMS_FILE_KEYS, letters: LETTERS_FILE_KEYS, letter: LETTER_KEYS,
-      calendar: CALENDAR_FILE_KEYS, day: CALENDAR_DAY_KEYS, talk: TALK_FILE_KEYS, pool: TALK_POOL_KEYS
+      calendar: CALENDAR_FILE_KEYS, day: CALENDAR_DAY_KEYS, talk: TALK_FILE_KEYS, pool: TALK_POOL_KEYS,
+      buildings: BUILDINGS_FILE_KEYS, building: BUILDING_KEYS, villagers: VILLAGERS_FILE_KEYS, villager: VILLAGER_KEYS
     },
-    closestKey: closestKey, apiStatus: apiStatus, TAGS: TAGS,
+
+    validateBuildings: validateBuildings, validateVillagers: validateVillagers, defKeyOk: defKeyOk, pngSize: pngSize,
+    closestKey: closestKey, nearName: nearName, didYouMean: didYouMean, apiStatus: apiStatus, TAGS: TAGS,
     lowMemoryDevice: lowMemoryDevice, enabledCap: enabledCap, takeClearedNotice: takeClearedNotice,
     checkStatus: checkStatus, refreshStatus: refreshStatus,
 

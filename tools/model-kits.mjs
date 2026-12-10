@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* model-kits.mjs - makes the model kits' Blender files and models (#4295):
+/* model-kits.mjs - makes the model kits' Blender files and models:
  *
  *   templates/building-model-kit/source/bakery.blend
  *   templates/building-model-kit/model/bakery.acm
@@ -66,7 +66,7 @@ function convert(kit, name, to) {
   return r;
 }
 
-/* The HD pictures (#4330): the building script writes model/hd/<material>.png;
+/* The HD pictures: the building script writes model/hd/<material>.png;
  * a kit ZIP is installed as it is, with no pack to name them, so each is filed
  * here under the texture name the game looks up, as pack would. */
 function nameHd(kit, to, r) {

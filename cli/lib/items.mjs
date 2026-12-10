@@ -47,6 +47,8 @@ export function itemTable(doc) {
       id: it.id,
       kind: it.kind,
       name: it.name || null,
+      /* what Nook pays for it (cmd.sell may not charge less) */
+      buyback,
       floor: it.floor !== undefined ? perTarget(it.floor, buyback) : { flower: buyback, nook: buyback },
       stockable: perTarget(it.stockable, false),
       refusal: perTarget(it.refusal, undefined),

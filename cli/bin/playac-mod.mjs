@@ -8,6 +8,7 @@ import { checkFolder, formatReport } from '../lib/check.mjs';
 import { DEFAULT_PORT, startDevFree } from '../lib/dev.mjs';
 import { mods } from '../lib/contract.mjs';
 import { commandHelp, commandText, optionSpec, overview } from '../lib/help.mjs';
+import { KINDS as NEW_KINDS, defaultId, writeNewMod } from '../lib/new.mjs';
 
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PKG_JSON = JSON.parse(fs.readFileSync(path.join(PKG, 'package.json'), 'utf8'));
@@ -62,7 +63,39 @@ const shown = (p) => {
 function notAModFolder(dir) {
   if (!fs.existsSync(dir)) return `${shown(dir)} does not exist.`;
   if (!fs.statSync(dir).isDirectory()) return `${shown(dir)} is not a folder.`;
-  return fs.existsSync(path.join(dir, 'mod.json')) ? '' : `${shown(dir)} has no mod.json.`;
+  const man = path.join(dir, 'mod.json');
+  if (!fs.existsSync(man)) return `${shown(dir)} has no mod.json.`;
+  /* a folder named mod.json used to read as "no mod.json at the top of the ZIP" */
+  if (!fs.statSync(man).isFile()) return `${shown(man)} is a folder, not a file. mod.json must be a file at the top of the mod folder.`;
+  return '';
+}
+
+/* `playac-mod new [kind] <folder>` */
+async function cmdNew(a) {
+  const [first, second, extra] = a._;
+  if (!first) throw usage(`new needs a folder to make. Example: playac-mod new my-lines (kinds: ${NEW_KINDS.join(', ')}).`);
+  if (extra !== undefined) throw usage(`new takes a kind and a folder, not ${a._.length} words.`);
+  let kind = 'lines';
+  let folder = first;
+  if (second !== undefined) {
+    if (!NEW_KINDS.includes(first)) throw usage(`there is no kind ${JSON.stringify(first)}: the kinds are ${NEW_KINDS.slice(0, -1).join(', ')} and ${NEW_KINDS[NEW_KINDS.length - 1]}.`);
+    kind = first;
+    folder = second;
+  }
+  const dir = path.resolve(folder);
+  const id = a.flags.id !== undefined ? a.flags.id : defaultId(kind, path.basename(dir));
+  let r;
+  try {
+    r = writeNewMod(dir, kind, id, shown(dir));
+  } catch (e) {
+    throw usage(e.message);
+  }
+  console.log(`made ${shown(dir)}: a ${kind} mod, ${id}`);
+  for (const f of r.files) console.log(`  ${f}`);
+  if (r.noTypes) console.log('This playac-mod has no Lua types to copy: get playac.lua from https://playaconline.com/schemas/playac.lua into .playac/.');
+  console.log('Next:');
+  for (const s of r.steps) console.log(`  ${s}`);
+  return 0;
 }
 const isZipFile = (p) => /\.zip$/i.test(p) && fs.existsSync(p) && fs.statSync(p).isFile();
 
@@ -96,6 +129,27 @@ async function cmdCheck(a) {
   return 0;
 }
 
+/* the ZIP to out, a missing folder made; a raw ENOENT said in words */
+function writeZip(out, bytes) {
+  const folder = path.dirname(out);
+  let near = folder;
+  while (!fs.existsSync(near) && path.dirname(near) !== near) near = path.dirname(near);
+  if (fs.existsSync(folder) && !fs.statSync(folder).isDirectory()) throw new Error(`cannot write ${shown(out)}: ${shown(folder)} is a file, not a folder.`);
+  if (!fs.statSync(near).isDirectory()) throw new Error(`cannot write ${shown(out)}: ${shown(near)} is a file, not a folder.`);
+  try {
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(out, bytes);
+  } catch (e) {
+    if (e && ['ENOENT', 'EACCES', 'EPERM', 'EROFS'].includes(e.code)) {
+      throw new Error(near === folder
+        ? `cannot write ${shown(out)}: playac-mod may not write in the folder ${shown(folder)} (${e.code}). Pick another --out.`
+        : `cannot write ${shown(out)}: the folder ${shown(folder)} does not exist, and playac-mod could not make it (${e.code}). Make the folder first, or pick another --out.`);
+    }
+    if (e && e.code === 'EISDIR') throw new Error(`cannot write ${shown(out)}: it is a folder. Name a .zip file.`);
+    throw e;
+  }
+}
+
 async function cmdPack(a) {
   const dir = dirOf(a);
   if (isZipFile(dir)) throw usage(`${path.basename(dir)} is already a ZIP.`);
@@ -112,13 +166,18 @@ async function cmdPack(a) {
   const p = r.result;
   /* beside the folder, never in it: the game refuses a mod with a .zip in it */
   const out = path.resolve(a.flags.out || path.join(path.dirname(dir), `${p.manifest.id}-${p.manifest.version}.zip`));
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, p.zip);
+  writeZip(out, p.zip);
   if (a.flags.json) {
     console.log(JSON.stringify({ file: out, id: p.manifest.id, version: p.manifest.version, scope: p.manifest.scope,
       sha256: p.sha256, content_sha: p.contentSha, modset_line: p.modsetLine, files: p.files, bytes: p.zip.length }, null, 2));
     return 0;
   }
+  /* each .glb went in as the .acm beside its path */
+  for (const c of r.converted || []) {
+    console.log(`model ${c.from} -> ${c.to}: ${c.stats.vertices} vertices, ${c.stats.triangles} triangles, ${c.stats.materials} materials${c.stats.rigged ? ', rigged' : ''}, ${(c.stats.bytes / 1024).toFixed(1)} KB`);
+  }
+  /* each HD picture named after a material went in under its texture's name */
+  for (const h of r.hdRenamed || []) console.log(`hd    ${h.from} -> ${h.to} (material "${h.material}" of ${h.model})`);
   console.log(`packed ${shown(out)}, ${p.files} files, ${(p.zip.length / 1024).toFixed(1)} KB`);
   console.log(`content hash ${p.contentSha}`);
   return 0;
@@ -174,11 +233,13 @@ export function buildId(pkgDir = PKG) {
 }
 
 export function versionLine(version = VERSION, build = buildId()) {
-  const levels = mods.API_MIN === mods.API_MAX ? `API level ${mods.API_MAX}` : `API levels ${mods.API_MIN} to ${mods.API_MAX}`;
+  /* the newest level with its minor version (API 1.1): what this tool knows */
+  const newest = `${mods.API_MAX}.${mods.API_MINOR || 0}`;
+  const levels = mods.API_MIN === mods.API_MAX ? `API level ${newest}` : `API levels ${mods.API_MIN} to ${newest}`;
   return `playac-mod ${version}, ${build ? `build ${build}` : 'from source'}, ${levels}`;
 }
 
-const COMMANDS = { check: cmdCheck, pack: cmdPack, dev: cmdDev };
+const COMMANDS = { new: cmdNew, check: cmdCheck, pack: cmdPack, dev: cmdDev };
 
 /* npm only warns about package.json engines, so the tool refuses an older Node itself. */
 const NODE_MIN = String((PKG_JSON.engines || {}).node || '').replace(/^>=\s*/, '');

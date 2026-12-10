@@ -89,7 +89,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { checkEntries } from './check.mjs';
+import { checkEntries, convertModels, hdModelPictures } from './check.mjs';
 import { readFolder, walk, leftOutReason } from './files.mjs';
 import { sha256Hex } from './pack.mjs';
 
@@ -125,6 +125,8 @@ export function kindOf(file, manifest) {
   for (const k of ['talk', 'letters', 'calendar', 'items']) if (file === c[k]) return k;
   if (file.endsWith('.lua')) return 'lua';
   if (typeof c.textures === 'string' && file.startsWith(c.textures.replace(/\/$/, '') + '/')) return 'textures';
+  /* the HD-only folder reloads as textures do (the game reads it with an HD pack on) */
+  if (typeof c.textures_hd === 'string' && file.startsWith(c.textures_hd.replace(/\/$/, '') + '/')) return 'textures';
   return '';
 }
 
@@ -215,7 +217,11 @@ export async function startDev(dir, opts = {}) {
 
   async function build() {
     const f = readFolder(dir);
-    const r = await checkEntries(f.entries, { lua: opts.lua });
+    /* the page gets what pack would ship: each .glb as its .acm, and each
+     * HD picture named after a material under its texture's name */
+    const models = convertModels(dir, f);
+    hdModelPictures(f, models);
+    const r = await checkEntries(f.entries, { lua: opts.lua, models });
     const snap = new Map(Object.entries(f.entries).map(([p, b]) => [p, sha256Hex(b)]));
     const m = r.manifest && typeof r.manifest === 'object' ? r.manifest : {};
     return {

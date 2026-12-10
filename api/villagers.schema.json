@@ -1,0 +1,201 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://playaconline.com/schemas/villagers.schema.json",
+  "title": "Play AC Online villagers file",
+  "description": "New villagers, each named by its key, <mod id>:<name>, who move in like any other. A villager stands in for a base villager of the same species: the save holds the base villager in its place, so a player without the mod, or a GameCube, meets the base villager with this one's memories. A look is pictures over the species' body or a model rigged to its skeleton. Talk pools (talk.json) find a mod villager by its name or its key. Needs scope world: a visitor meets the villager, so the mod counts for visits. The game holds 17 mod villagers across all mods, in load order. Generated from the mod API spec (https://playaconline.com/schemas/api.json). Do not edit by hand. Reference: https://playaconline.com/modding/reference/files/#villagers",
+  "type": "object",
+  "required": [
+    "villagers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "villagers": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 17,
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9-]{0,22}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "name",
+          "catchphrase",
+          "species",
+          "personality",
+          "base",
+          "look"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8,
+            "description": "Required: 1 to 8 characters the game's font has."
+          },
+          "catchphrase": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10,
+            "description": "Required: 1 to 10 characters the game's font has."
+          },
+          "species": {
+            "enum": [
+              "alligator",
+              "anteater",
+              "bear",
+              "bird",
+              "bull",
+              "cat",
+              "chicken",
+              "cow",
+              "cub",
+              "dog",
+              "duck",
+              "eagle",
+              "elephant",
+              "frog",
+              "goat",
+              "gorilla",
+              "hippo",
+              "horse",
+              "kangaroo",
+              "koala",
+              "lion",
+              "mouse",
+              "octopus",
+              "ostrich",
+              "penguin",
+              "pig",
+              "rabbit",
+              "rhino",
+              "sheep",
+              "squirrel",
+              "tiger",
+              "wolf"
+            ],
+            "description": "Required: the species, whose body and skeleton the villager uses."
+          },
+          "personality": {
+            "enum": [
+              "normal",
+              "peppy",
+              "lazy",
+              "jock",
+              "cranky",
+              "snooty"
+            ],
+            "description": "Required: the personality."
+          },
+          "base": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8,
+            "description": "Required: a villager of the same species from the villagers list (/schemas/villagers.json), any case. The save holds them in this villager's place, so a player without the mod (or a GameCube) meets them instead."
+          },
+          "voice_of": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8,
+            "description": "Optional: a villager from the villagers list (/schemas/villagers.json), any case, of any species, whose voice this one speaks with. Without it, the base villager's voice."
+          },
+          "look": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Required: either pictures over the species' own body ({ \"textures\" }) or a model rigged to its skeleton ({ \"model\" }), never both.",
+            "properties": {
+              "textures": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": false,
+                "description": "The pictures, any of them. What is left out stays the base villager's.",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                    "description": "A PNG 64 by 32 pixels: the body sheet as the model viewer exports it."
+                  },
+                  "eyes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                      "description": "A PNG 32 by 16 pixels."
+                    },
+                    "description": "1 to 8 eye pictures, in the game's blink order. Past the last, the first is used."
+                  },
+                  "mouths": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[^#]+\\.[Pp][Nn][Gg]$",
+                      "description": "A PNG 32 by 16 pixels."
+                    },
+                    "description": "1 to 6 mouth pictures, in the game's talk order. Past the last, the first is used."
+                  }
+                }
+              },
+              "model": {
+                "type": "string",
+                "pattern": "^[^#]+\\.[Aa][Cc][Mm]$",
+                "description": "A model rigged to the species' skeleton: the .acm the playac-mod tool makes from your .glb."
+              }
+            }
+          },
+          "house": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Optional: their house. What is left out is the base villager's.",
+            "properties": {
+              "wall": {
+                "type": "string",
+                "pattern": "^0x[0-9A-Fa-f]{4}$",
+                "description": "Wallpaper, \"0x\" and 4 hex digits, 0x2700 to 0x2742."
+              },
+              "floor": {
+                "type": "string",
+                "pattern": "^0x[0-9A-Fa-f]{4}$",
+                "description": "A carpet, \"0x\" and 4 hex digits, 0x2600 to 0x2642."
+              },
+              "furniture": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "items": {
+                  "type": "string",
+                  "pattern": "^0x[0-9A-Fa-f]{4}$",
+                  "description": "A furniture piece."
+                },
+                "description": "1 to 16 pieces."
+              }
+            }
+          },
+          "clothes": {
+            "type": "string",
+            "pattern": "^0x[0-9A-Fa-f]{4}$",
+            "description": "Optional: the shirt they wear, \"0x\" and 4 hex digits, 0x2400 to 0x24FE. Without it, the base villager's."
+          },
+          "umbrella": {
+            "type": "string",
+            "pattern": "^0x[0-9A-Fa-f]{4}$",
+            "description": "Optional: the umbrella they carry, 0x2204 to 0x222B. Without it, the base villager's."
+          },
+          "moves_in": {
+            "type": "boolean",
+            "description": "Optional: true (default) puts them among the villagers who may move in. false: only a script or the map editor brings them."
+          }
+        },
+        "description": "A villager, by its key name: the key is <mod id>:<name>."
+      },
+      "description": "Required: 1 to 17 villagers by name in the key (lowercase letters, digits and dashes, 1 to 23)."
+    }
+  }
+}

@@ -160,19 +160,23 @@ function isMember(code, at) {
 
 /* src: the script's text. ctx: { listed: [mod.json scripts.events],
  * permissions: [], events: [every event the game has], commands: [every
- * command] }. Returns [{ line, message, error? }], one per name, at its first
- * use. */
+ * command], hint?(name, known, shown?): mods.js didYouMean, buildingKeys?:
+ * [this mod's "<id>:<kind>"], nookPays?(item): { name, buyback } or null }. Returns [{ line, message, error?, unknown? }],
+ * one per name, at its first use; unknown is a name the tool does not know
+ * (an event or a command), which a newer tool might. */
 export function scanScript(src, ctx) {
   const { code, strings } = stripLua(src);
   const warnings = [];
   const said = new Set();
-  const once = (key, offset, message, error = false) => {
+  const once = (key, offset, message, error = false, extra = {}) => {
     if (said.has(key)) return;
     said.add(key);
-    warnings.push({ line: lineAt(src, offset), message, ...(error ? { error: true } : {}) });
+    warnings.push({ line: lineAt(src, offset), message, ...(error ? { error: true } : {}), ...extra });
   };
   const listed = ctx.listed || [];
   const perms = ctx.permissions || [];
+  /* mods.js didYouMean: the close-name hint in the game's words, or '' (never a copy) */
+  const hint = typeof ctx.hint === 'function' ? ctx.hint : () => '';
 
   /* on("event", ...): a global call, not x.on or x:on. A script that makes
    * its own on (local on = ..., function on(...)) is not calling the game's,
@@ -186,7 +190,9 @@ export function scanScript(src, ctx) {
     const ev = strings.get(at);
     const callAt = m.index + m[1].length;
     if (!ctx.events.includes(ev)) {
-      once(`on:${ev}`, callAt, `line ${lineAt(src, callAt)}: on(${JSON.stringify(ev)}) names no event the game has. The game stops your script when it loads and none of it runs. Its error is: on(): unknown event '${ev}'. The events are ${ctx.events.join(', ')}.`, true);
+      /* a typo gets the close event, not the whole list */
+      const c = hint(ev, ctx.events);
+      once(`on:${ev}`, callAt, `line ${lineAt(src, callAt)}: on(${JSON.stringify(ev)}) names no event the game has${c}. The game stops your script when it loads and none of it runs. Its error is: on(): unknown event '${ev}'.${c ? '' : ` The events are ${ctx.events.join(', ')}.`}`, true, { unknown: ev });
     } else if (!listed.includes(ev)) {
       once(`on:${ev}`, callAt, `line ${lineAt(src, callAt)}: on(${JSON.stringify(ev)}) is used, but "${ev}" is not in "scripts.events" in mod.json. The game stops your script when it loads and none of it runs. Its error is: on(): '${ev}' is not in this mod's "scripts.events" list in mod.json. Add "${ev}" to "scripts.events".`, true);
     }
@@ -212,9 +218,12 @@ export function scanScript(src, ctx) {
     once(`math:${m[2]}`, at, `line ${lineAt(src, at)}: math.${m[2]} is not available: use rng() (seeded, so a reload cannot reroll). The game stops your script where it calls math.${m[2]}.`, true);
   }
 
-  /* cmd.<name>( / cmd.<name>{ / cmd.<name>"..." */
+  /* cmd.<name>( / cmd.<name>{ / cmd.<name>"..." . A script that makes its
+   * own cmd (local cmd = ..., cmd = {...}) is not calling the game's, so
+   * nothing is said about its calls, as with its own on. */
+  const ownCmd = /(^|[^\w.:])(local\s+(function\s+)?cmd\b|function\s+cmd\s*[.(:]|cmd\s*=[^=])/.test(code);
   const CMD_RE = /(^|[^\w.:])cmd\s*\.\s*([A-Za-z_]\w*)/g;
-  for (let m; (m = CMD_RE.exec(code));) {
+  for (let m; !ownCmd && (m = CMD_RE.exec(code));) {
     if (isMember(code, m.index + m[1].length)) continue;
     const next = skipSpace(src, m.index + m[0].length);
     if (code[next] !== '(' && code[next] !== '{' && !strings.has(next)) continue;
@@ -223,10 +232,54 @@ export function scanScript(src, ctx) {
     const where = `line ${lineAt(src, at)}: cmd.${name}`;
     /* the game engine queue(): nil, why, the code, and the log line "<event>: cmd.<name> refused: <why>" */
     const refused = `Each call returns nil, the reason and the code command-permission. It logs: cmd.${name} refused: ${name} is not in this mod's "permissions" in mod.json`;
+    /* both are problems. An unknown command raises where it is called
+     * and stops the script for the session; a command missing from
+     * "permissions" never works. Still the scan's guess (check marks it
+     * `scan`), so pack goes on. */
     if (!ctx.commands.includes(name)) {
-      once(`cmd:${name}`, at, `${where} is not a command, so calling it raises an error and the script stops for the session. The commands are ${ctx.commands.join(', ')}.`);
+      const c = hint(name, ctx.commands, (x) => `cmd.${x}`);
+      once(`cmd:${name}`, at, `${where} is not a command${c}, so calling it raises an error and the script stops for the session.${c ? '' : ` The commands are ${ctx.commands.join(', ')}.`}`, true, { unknown: name });
     } else if (!perms.includes(name)) {
-      once(`cmd:${name}`, at, `${where}: "${name}" is not in "permissions" in mod.json, so the game refuses every call. ${refused}`);
+      once(`cmd:${name}`, at, `${where}: "${name}" is not in "permissions" in mod.json, so the game refuses every call. Add "${name}" to "permissions". ${refused}`, true);
+    }
+    /* cmd.sell takes ONE table, { item, price }; a price under what
+     * Nook pays for the item is refused (command-price). Only literals are read. */
+    if (name === 'sell' && ctx.commands.includes(name)) {
+      if (code[next] === '(') {
+        const arg = skipSpace(src, next + 1);
+        if (code[arg] !== '{' && code[arg] !== ')') {
+          once(`sell:args:${lineAt(src, at)}`, at, `${where} takes one table, { item = "0x2800", price = 600 }, not values in a row, so the game refuses the call. Write cmd.sell{ item = ..., price = ... }.`);
+        }
+      }
+      const open = code[next] === '{' ? next : code[next] === '(' ? skipSpace(src, next + 1) : -1;
+      if (open >= 0 && code[open] === '{' && typeof ctx.nookPays === 'function') {
+        const close = code.indexOf('}', open);
+        const body = close < 0 ? '' : code.slice(open, close);
+        const price = /\bprice\s*=\s*(\d+)\b/.exec(body);
+        const itemM = /\bitem\s*=/.exec(body);
+        let item = null;
+        if (itemM) {
+          const v = skipSpace(src, open + itemM.index + itemM[0].length);
+          if (strings.has(v)) item = strings.get(v);
+          else {
+            const n = /^0[xX][0-9a-fA-F]{4}\b/.exec(code.slice(v, v + 7));
+            if (n) item = n[0];
+          }
+        }
+        const pays = item && /^0[xX][0-9a-fA-F]{4}$/.test(item) ? ctx.nookPays(item) : null;
+        if (price && pays && Number(price[1]) < pays.buyback) {
+          once(`sell:price:${lineAt(src, at)}`, at, `${where}: price ${price[1]} is less than the ${pays.buyback} Bells Nook pays for ${pays.name || item}, so the game refuses the call with command-price. Charge at least ${pays.buyback}.`);
+        }
+      }
+    }
+    /* cmd.play_sound("name"): a name sounds.json does not have is refused
+     * with command-args (the call returns nil; the script runs on) */
+    if (name === 'play_sound' && Array.isArray(ctx.sounds)) {
+      const arg = code[next] === '(' ? skipSpace(src, next + 1) : next;
+      if (strings.has(arg) && !ctx.sounds.includes(strings.get(arg))) {
+        const s = strings.get(arg);
+        once(`sound:${s}`, at, `${where}(${JSON.stringify(s)}): sounds.json has no sound by that name, so the game refuses the call with command-args. The sounds are ${ctx.sounds.join(', ')}.`);
+      }
     }
   }
 
@@ -242,6 +295,35 @@ export function scanScript(src, ctx) {
     }
   }
 
+  /* the building kit's trap. A room event names its building by key,
+   * "<mod id>:<kind>" (buildings.json), so a script compares e.building with
+   * a string. A string compared with .building, directly or through a name it
+   * was put in, that is none of this mod's keys but has this mod's id or one
+   * of its kinds, is almost surely the old id after a rename: it never matches. */
+  const keys = Array.isArray(ctx.buildingKeys) ? ctx.buildingKeys : [];
+  if (keys.length) {
+    const KEY_RE = /^[a-z0-9][a-z0-9-]*\.[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*$/;
+    const ownId = keys[0].slice(0, keys[0].indexOf(':'));
+    const kinds = keys.map((k) => k.slice(k.indexOf(':') + 1));
+    const CMP = '[~=]=';
+    const BUILDING = '[\\w.:]*\\.\\s*building\\b';
+    for (const [at, val] of strings) {
+      if (!KEY_RE.test(val) || keys.includes(val)) continue;
+      const [id, kind] = val.split(':');
+      if (id !== ownId && !kinds.includes(kind)) continue;
+      const before = code.slice(Math.max(0, at - 120), at);
+      let compared = new RegExp(`\\.\\s*building\\s*${CMP}\\s*$`).test(before) || new RegExp(`^\\s*${CMP}\\s*${BUILDING}`).test(code.slice(at + 1));
+      const named = /(?:^|[^\w.:])([A-Za-z_]\w*)\s*=\s*$/.exec(before);
+      if (!compared && named) {
+        const n = named[1];
+        compared = new RegExp(`\\.\\s*building\\s*${CMP}\\s*${n}\\b`).test(code) || new RegExp(`(^|[^\\w.:])${n}\\s*${CMP}\\s*${BUILDING}`).test(code);
+      }
+      if (!compared) continue;
+      const right = keys.find((k) => k.endsWith(`:${kind}`)) || (keys.length === 1 ? keys[0] : '');
+      once(`building:${val}`, at, `line ${lineAt(src, at)}: ${JSON.stringify(val)} is compared with a building key, but this mod's buildings are ${keys.join(', ')}: a key is the mod id from mod.json, a colon and the kind's name in buildings.json, so this never matches and the handler does nothing. ${right ? `Use ${JSON.stringify(right)}.` : 'Use one of those.'}`);
+    }
+  }
+
   /* a client setting may decide only what its own player sees. In an
    * event that read one, the game refuses a command that changes the town
    * (the game engine queue_cmd, code command-client-setting). The scan cannot
@@ -249,9 +331,9 @@ export function scanScript(src, ctx) {
    * client setting AND calls such a command anywhere. */
   const client = ctx.clientSettings || [];
   if (client.length) {
-    const TOWN = ['send_letter', 'give_item', 'take_item', 'take_bells'];
+    const TOWN = ['send_letter', 'give_item', 'take_item', 'take_bells', 'set_weather'];
     let town = null;
-    const TOWN_RE = /(^|[^\w.:])cmd\s*\.\s*(send_letter|give_item|take_item|take_bells)\b/g;
+    const TOWN_RE = /(^|[^\w.:])cmd\s*\.\s*(send_letter|give_item|take_item|take_bells|set_weather)\b/g;
     for (let m; !town && (m = TOWN_RE.exec(code));) if (TOWN.includes(m[2]) && perms.includes(m[2])) town = m[2];
     const GET_RE = /(^|[^\w.:])settings\s*\.\s*get\s*\(/g;
     for (let m; town && (m = GET_RE.exec(code));) {
@@ -259,7 +341,7 @@ export function scanScript(src, ctx) {
       if (!strings.has(at) || !client.includes(strings.get(at))) continue;
       const name = strings.get(at);
       const callAt = m.index + m[1].length;
-      once(`client:${name}`, callAt, `line ${lineAt(src, callAt)}: settings.get(${JSON.stringify(name)}) reads a client setting, and this script also calls cmd.${town}. In an event that read a client setting the game refuses cmd.send_letter, cmd.give_item, cmd.take_item and cmd.take_bells with the code command-client-setting, because a client setting may decide only what its own player sees. Read it in another event than the one that sends, gives or takes, or take "scope": "client" off the setting.`);
+      once(`client:${name}`, callAt, `line ${lineAt(src, callAt)}: settings.get(${JSON.stringify(name)}) reads a client setting, and this script also calls cmd.${town}. In an event that read a client setting the game refuses cmd.send_letter, cmd.give_item, cmd.take_item, cmd.take_bells and cmd.set_weather with the code command-client-setting, because a client setting may decide only what its own player sees. Read it in another event than the one that sends, gives or takes, or take "scope": "client" off the setting.`);
     }
   }
   return warnings.sort((a, b) => a.line - b.line);

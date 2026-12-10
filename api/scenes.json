@@ -31,7 +31,13 @@
   {"scene":47,"name":"island_house","title":"Your island cottage"},
   {"scene":48,"name":"island_villager_house","title":"The islander's house"},
   {"scene":52,"name":"city","title":"The City"},
-  {"scene":53,"name":"barber_shop","title":"The barber shop"},
-  {"scene":54,"name":"flower_shop","title":"The flower shop"},
-  {"scene":55,"name":"dream_suite","title":"The Dream Suite"}
+  {"scene":53,"name":"mod_room","title":"A mod building's room (slot 0)"},
+  {"scene":54,"name":"mod_room","title":"A mod building's room (slot 1)"},
+  {"scene":55,"name":"dream_suite","title":"The Dream Suite"},
+  {"scene":56,"name":"mod_room","title":"A mod building's room (slot 2)"},
+  {"scene":57,"name":"mod_room","title":"A mod building's room (slot 3)"},
+  {"scene":58,"name":"mod_room","title":"A mod building's room (slot 4)"},
+  {"scene":59,"name":"mod_room","title":"A mod building's room (slot 5)"},
+  {"scene":60,"name":"mod_room","title":"A mod building's room (slot 6)"},
+  {"scene":61,"name":"mod_room","title":"A mod building's room (slot 7)"}
 ]

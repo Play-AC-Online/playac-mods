@@ -235,11 +235,11 @@ Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Sh
 In the game page (install, check tool):
 
     "evil.js": only .json .lua .dds .png .txt .md files can be in a mod
-    "NOTICE": only .json .lua .dds .png .txt .md files can be in a mod
-    "docs/LICENSE": only .json .lua .dds .png .txt .md files can be in a mod
-    "inner.zip": only .json .lua .dds .png .txt .md files can be in a mod
-    "tools/run.exe": only .json .lua .dds .png .txt .md files can be in a mod
-    "x.txt.exe": only .json .lua .dds .png .txt .md files can be in a mod
+    "NOTICE": only .json .lua .dds .png .txt .md .acm files can be in a mod
+    "docs/LICENSE": only .json .lua .dds .png .txt .md .acm files can be in a mod
+    "evil.js": only .json .lua .dds .png .txt .md .acm files can be in a mod
+    "inner.zip": only .json .lua .dds .png .txt .md .acm files can be in a mod
+    "tools/run.exe": only .json .lua .dds .png .txt .md .acm files can be in a mod
 
 From the mod list (upload):
 
@@ -273,6 +273,28 @@ From the mod list (upload):
 What it means: mod.json can be at most 64 KB, any other .json file 256 KB and any .lua file 512 KB. The mod list also takes a .txt or .md file of at most 512 KB. The game does not read those files, so a bigger one still installs from a file.
 
 How to fix it: Split a big messages file into several mods, or move data out of mod.json. A mod has one script file, so shorten a big script or move part of it into a second mod. Shorten a big README, or link to the long version from it.
+
+### acm-too-big
+
+**An .acm model is too big**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    rooms/salon.acm is over 1 MB, the most an .acm file may be
+
+From the mod list (upload):
+
+    rooms/salon.acm is over 1 MB, the most an .acm file may be
+
+From the game (Mods tab row):
+
+    rooms/salon.acm is over 1 MB, the most an .acm file may be
+
+What it means: An .acm model file is at most 1 MB, and all of a mod's together at most 4 MB.
+
+How to fix it: Simplify the model in your 3D tool, then pack again.
 
 ### file-lone-cr
 
@@ -610,7 +632,7 @@ In the game page (install, check tool):
     shops: unknown key "shop" (did you mean "shops"?)
     talk: pool 1: unknown key "chanse" (did you mean "chance"?)
     shops: shop 1: stock 2: unknown key "cost"
-    calendar: day 1: date: unknown key "wek" (did you mean "week"?)
+    buildings: salon: unknown key "colour"
 
 From the mod list (upload):
 
@@ -778,11 +800,11 @@ Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Sh
 
 In the game page (install, check tool):
 
-    "tags" must list at most 5 different tags from: textures, clothing, furniture, scenery, villagers, dialogue, shops, seasonal, holidays, quality-of-life, humor, accessibility, scripts
+    "tags" must list at most 5 different tags from: textures, clothing, furniture, scenery, villagers, dialogue, shops, seasonal, holidays, quality-of-life, humor, accessibility, scripts, buildings
 
 From the mod list (upload):
 
-    tags must list at most 5 different tags from: textures, clothing, furniture, scenery, villagers, dialogue, shops, seasonal, holidays, quality-of-life, humor, accessibility, scripts.
+    tags must list at most 5 different tags from: textures, clothing, furniture, scenery, villagers, dialogue, shops, seasonal, holidays, quality-of-life, humor, accessibility, scripts, buildings.
 
 What it means: "tags" is an optional list of at most 5 different tags from the fixed list, in lower case. Players filter the mod list by them, and the game never reads them.
 
@@ -814,9 +836,9 @@ From the mod list (upload):
 
     The scope must be "client" or "world".
 
-What it means: "scope": "client" makes a Just you mod, which only you see. "scope": "world" makes a World mod, which changes your town for visitors too. Only a World mod may hold a shop, a bulletin board notice (a calendar file with "board"), the permission set_shop_goods or the permission set_shop_open.
+What it means: "scope": "client" makes a Just you mod, which only you see. "scope": "world" makes a World mod, which changes your town for visitors too. Only a World mod may hold a shop, a building (content.buildings), a villager (content.villagers), a bulletin board notice (a calendar file with "board"), the permission set_weather, the permission set_shop_goods, the permission set_shop_open, the permission sell or the permission close_building.
 
-How to fix it: Use "world" if the mod has a shop, a bulletin board notice (a calendar file with "board"), the permission set_shop_goods or the permission set_shop_open. Otherwise use "client".
+How to fix it: Use "world" if the mod has a shop, a building (content.buildings), a villager (content.villagers), a bulletin board notice (a calendar file with "board"), the permission set_weather, the permission set_shop_goods, the permission set_shop_open, the permission sell or the permission close_building. Otherwise use "client".
 
 ### manifest-assets-original
 
@@ -838,6 +860,51 @@ How to fix it: Make sure the promise is true, then add "assets_original": true.
 
 ## "content" in mod.json
 
+### defs-need-world
+
+**A building or villager needs "scope": "world"**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    "content.buildings" changes the town a visitor sees, so "scope" must be "world"
+    "content.villagers" changes the town a visitor sees, so "scope" must be "world"
+
+From the mod list (upload):
+
+    "content.buildings" changes the town a visitor sees, so "scope" must be "world"
+
+From the game (Mods tab row):
+
+    "content.buildings" changes the town a visitor sees, so "scope" must be "world"
+
+What it means: A visitor meets your buildings and villagers, so a mod with them is a World mod, and it counts when two towns compare mods for a visit.
+
+How to fix it: Set "scope": "world" in mod.json.
+
+### defs-mod-id
+
+**A mod with buildings or villagers has too long an id**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    a mod with buildings or villagers needs an id of at most 40 characters
+
+From the mod list (upload):
+
+    a mod with buildings or villagers needs an id of at most 40 characters
+
+From the game (Mods tab row):
+
+    a mod with buildings or villagers needs an id of at most 40 characters
+
+What it means: A building or villager is saved by its key, <mod id>:<name>, at most 64 characters, so the mod's id is at most 40.
+
+How to fix it: Choose a shorter id before you share the mod: an id cannot change once players have it.
+
 ### shops-need-world
 
 **A shop needs "scope": "world"**
@@ -847,18 +914,16 @@ Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Sh
 In the game page (install, check tool):
 
     "content.shops" changes what visitors see, so "scope" must be "world"
-    "permissions" lists "set_shop_goods", which changes what visitors see, so "scope" must be "world"
 
 From the mod list (upload):
 
     content.shops changes what visitors see, so mod.json needs "scope": "world".
-    permissions lists set_shop_open, which changes what visitors see, so mod.json needs "scope": "world".
 
 From the game (Mods tab row):
 
     shops change what visitors see, so the mod needs "scope": "world"
 
-What it means: A shop changes your town for visitors, so a mod with "shops", or a script with the permission set_shop_goods or set_shop_open, must be a World mod. Friends may need the same mods to visit.
+What it means: A shop changes your town for visitors, so a mod with "shops" must be a World mod. Friends may need the same mods to visit.
 
 How to fix it: Set "scope": "world" in mod.json.
 
@@ -928,18 +993,18 @@ Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Sh
 
 In the game page (install, check tool):
 
-    "content.buildings" is not something a mod can add yet
-    "content.Messages" is not something a mod can add yet
-    "content.Shops" is not something a mod can add yet
     "content.acres" is not something a mod can add yet
+    "content.Messages" is not something a mod can add yet (did you mean "content.messages"?)
+    "content.Shops" is not something a mod can add yet (did you mean "content.shops"?)
     "content.furniture" is not something a mod can add yet
     "content.quests" is not something a mod can add yet
+    "content.translations" is not something a mod can add yet
 
 From the mod list (upload):
 
-    content.buildings is not something a mod can add yet. Use textures, messages, shops, items, letters, calendar, talk.
+    content.acres is not something a mod can add yet. Use textures, textures_hd, messages, shops, items, letters, calendar, talk, buildings, villagers.
 
-What it means: "content" can hold "textures", "messages", "shops", "items", "letters", "calendar" and "talk", spelled exactly like that in lowercase. A mod cannot add buildings, acres or anything else. "translations" was dropped before release: every text shows as written.
+What it means: "content" can hold "textures", "textures_hd", "messages", "shops", "items", "letters", "calendar", "talk", "buildings" and "villagers", spelled exactly like that in lowercase. A mod cannot add acres or anything else. "translations" was dropped before release: every text shows as written.
 
 How to fix it: Take the key out, or fix its spelling and case. "Messages" is not "messages".
 
@@ -986,11 +1051,101 @@ From the mod list (upload):
     content.messages names "messages.json", which is not in the ZIP.
     content.textures names "textures/", which is not a folder with files in the ZIP.
 
-What it means: mod.json names a file that is not in the ZIP. For textures it names a folder, which must hold at least one file. Every other key names one file: "messages" names one .json file, never a folder.
+What it means: mod.json names a file that is not in the ZIP. For textures and textures_hd it names a folder, which must hold at least one file. Every other key names one file: "messages" names one .json file, never a folder.
 
 How to fix it: Check the path against the ZIP, with the exact letter case. "Messages.json" is not "messages.json". Check that the file was zipped.
 
+### textures-hd-overlap
+
+**The HD-only folder is part of the textures folder**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload.
+
+In the game page (install, check tool):
+
+    "content.textures_hd" folder textures/hd/ is inside content.textures or holds it: keep the HD-only pictures in a folder of their own
+    "content.textures_hd" folder art/ is inside content.textures or holds it: keep the HD-only pictures in a folder of their own
+
+From the mod list (upload):
+
+    content.textures_hd folder "textures/hd/" is inside content.textures or holds it. Keep the HD-only pictures in a folder of their own.
+
+What it means: The game reads the textures folder, and every folder inside it, for every player. HD-only pictures inside it would show without an HD pack too. So content.textures_hd is a folder of its own, beside the textures folder.
+
+How to fix it: Move the HD pictures to a folder beside the textures folder, like textures-hd/ or model/hd/, and point "textures_hd" at it.
+
 ## scripts in mod.json
+
+### permission-needs-world
+
+**A command that changes what visitors see needs "scope": "world"**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload.
+
+In the game page (install, check tool):
+
+    "permissions" lists "set_shop_goods", which changes what visitors see, so "scope" must be "world"
+    "permissions" lists "set_weather", which changes what visitors see, so "scope" must be "world"
+
+From the mod list (upload):
+
+    permissions lists set_shop_open, which changes what visitors see, so mod.json needs "scope": "world".
+
+What it means: Some commands change your town for every visitor, so only a World mod may list them in "permissions": set_weather, set_shop_goods, set_shop_open, sell and close_building. A visitor sees the same shop, room and weather as the host.
+
+How to fix it: Set "scope": "world" in mod.json, or take the command out of "permissions".
+
+Bad (mod.json):
+
+```
+{
+  "schema": 1,
+  "api": 1,
+  "id": "yourname.my-mod",
+  "name": "My Mod",
+  "version": "1.0.0",
+  "authors": [
+    "yourname"
+  ],
+  "scope": "client",
+  "assets_original": true,
+  "scripts": {
+    "main": "main.lua",
+    "events": [
+      "day_started"
+    ]
+  },
+  "permissions": [
+    "set_weather"
+  ]
+}
+```
+
+Fixed (mod.json):
+
+```
+{
+  "schema": 1,
+  "api": 1,
+  "id": "yourname.my-mod",
+  "name": "My Mod",
+  "version": "1.0.0",
+  "authors": [
+    "yourname"
+  ],
+  "scope": "world",
+  "assets_original": true,
+  "scripts": {
+    "main": "main.lua",
+    "events": [
+      "day_started"
+    ]
+  },
+  "permissions": [
+    "set_weather"
+  ]
+}
+```
 
 ### scripts-not-object
 
@@ -1084,17 +1239,20 @@ Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Sh
 
 In the game page (install, check tool):
 
-    "scripts.events" must list one or more events, each once, from: villager_talked, day_started, item_picked_up, scene_entered, data_migrated, hour_changed, item_bought, item_sold, fish_caught, bug_caught, letter_read, villager_moved_in, visitor_arrived, command_finished, question_answered, timer_fired, villager_answered
+    "scripts.events" must list one or more events, each once, from: villager_talked, day_started, item_picked_up, scene_entered, data_migrated, hour_changed, item_bought, item_sold, fish_caught, bug_caught, letter_read, villager_moved_in, visitor_arrived, command_finished, question_answered, timer_fired, villager_answered, button_pressed, button_released, player_acted, keeper_talked, keeper_answered, furniture_used, picker_changed
+    "scripts.events" must list one or more events, each once: "Villager_Talked" is not an event (did you mean "villager_talked"?)
+    "scripts.events" must list one or more events, each once: "timer_fired" is listed twice
+    "scripts.events" must list one or more events, each once: "villager_talked" is listed twice
 
 From the mod list (upload):
 
-    scripts.events must list at least one of villager_talked, day_started, item_picked_up, scene_entered, data_migrated, hour_changed, item_bought, item_sold, fish_caught, bug_caught, letter_read, villager_moved_in, visitor_arrived, command_finished, question_answered, timer_fired, villager_answered.
-    scripts.events lists "every_frame", which is not an event. Use villager_talked, day_started, item_picked_up, scene_entered, data_migrated, hour_changed, item_bought, item_sold, fish_caught, bug_caught, letter_read, villager_moved_in, visitor_arrived, command_finished, question_answered, timer_fired, villager_answered.
+    scripts.events must list at least one of villager_talked, day_started, item_picked_up, scene_entered, data_migrated, hour_changed, item_bought, item_sold, fish_caught, bug_caught, letter_read, villager_moved_in, visitor_arrived, command_finished, question_answered, timer_fired, villager_answered, button_pressed, button_released, player_acted, keeper_talked, keeper_answered, furniture_used, picker_changed.
+    scripts.events lists "every_frame", which is not an event. Use villager_talked, day_started, item_picked_up, scene_entered, data_migrated, hour_changed, item_bought, item_sold, fish_caught, bug_caught, letter_read, villager_moved_in, visitor_arrived, command_finished, question_answered, timer_fired, villager_answered, button_pressed, button_released, player_acted, keeper_talked, keeper_answered, furniture_used, picker_changed.
     scripts.events lists "day_started" twice.
 
 What it means: "events" lists every event your script listens to with on(), each once, in lowercase. A library mod that only offers functions to other mods still lists one event, and need not register a handler for it.
 
-How to fix it: List each event your script uses, once. The events are on the Events reference.
+How to fix it: List each event your script uses, once. The events are on the Events reference. An event your playac-mod does not know may be newer than the tool: update it.
 
 Bad (mod.json):
 
@@ -1116,17 +1274,20 @@ Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Sh
 
 In the game page (install, check tool):
 
-    "permissions" must list one or more commands, each once, from: send_letter, give_item, show_line, ask, take_item, take_bells, set_shop_goods, set_shop_open
+    "permissions" must list one or more commands, each once, from: send_letter, give_item, show_line, ask, take_item, take_bells, save, set_weather, play_sound, set_shop_goods, set_shop_open, set_hat, set_shirt, react, sell, seat_player, set_camera, keeper_say, show_picker, set_look, close_building
+    "permissions" must list one or more commands, each once: "ask" is listed twice
+    "permissions" must list one or more commands, each once: "take_all" is not a command (did you mean "take_bells"?)
+    "permissions" must list one or more commands, each once: "take_bells" is listed twice
 
 From the mod list (upload):
 
-    permissions must list at least one of send_letter, give_item, show_line, ask, take_item, take_bells, set_shop_goods, set_shop_open.
-    permissions lists "teleport", which is not a command. Use send_letter, give_item, show_line, ask, take_item, take_bells, set_shop_goods, set_shop_open.
+    permissions must list at least one of send_letter, give_item, show_line, ask, take_item, take_bells, save, set_weather, play_sound, set_shop_goods, set_shop_open, set_hat, set_shirt, react, sell, seat_player, set_camera, keeper_say, show_picker, set_look, close_building.
+    permissions lists "teleport", which is not a command. Use send_letter, give_item, show_line, ask, take_item, take_bells, save, set_weather, play_sound, set_shop_goods, set_shop_open, set_hat, set_shirt, react, sell, seat_player, set_camera, keeper_say, show_picker, set_look, close_building.
     permissions lists "ask" twice.
 
-What it means: "permissions" lists the commands your script may use, each once, from send_letter, give_item, show_line, ask, take_item, take_bells, set_shop_goods and set_shop_open. Players see the list on the Mods tab.
+What it means: "permissions" lists the commands your script may use, each once, from send_letter, give_item, show_line, ask, take_item, take_bells, save, set_weather, play_sound, set_shop_goods, set_shop_open, set_hat, set_shirt, react, sell, seat_player, set_camera, keeper_say, show_picker, set_look and close_building. Players see the list on the Mods tab.
 
-How to fix it: List only the commands your script calls, for example "permissions": ["send_letter"].
+How to fix it: List only the commands your script calls, for example "permissions": ["send_letter"]. A command your playac-mod does not know may be newer than the tool: update it.
 
 Bad (mod.json):
 
@@ -2724,25 +2885,28 @@ How to fix it: Use one of the six.
 
 ### talk-villager
 
-**A pool's "villager" is not a name**
+**A pool's "villager" is not a name or a mod villager's key**
 
 Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
 
 In the game page (install, check tool):
 
     talk: pool 1 "villager" must be a name of 1 to 8 plain characters
+    talk: pool 1 "villager" with a colon must be a mod villager's key, <mod id>:<villager>
 
 From the mod list (upload):
 
     talk.json: pool 1's villager must be a name of 1 to 8 plain characters.
+    talk.json: pool 1's villager with a colon must be a mod villager's key, <mod id>:<villager>.
 
 From the game (Mods tab row):
 
     talk: "villager" must be a name of 1 to 8 plain characters: pool 1
+    talk: "villager" with a colon must be a mod villager's key, <mod id>:<villager>: pool 1
 
-What it means: A villager is named as the game spells it, in 1 to 8 plain characters, like "Bob". Upper and lower case do not matter.
+What it means: A villager is named as the game spells it, in 1 to 8 plain characters, like "Bob". Upper and lower case do not matter. A mod villager is named by its key instead, the mod's id, a colon and its name in villagers.json, like "bean.pepper-town:pepper".
 
-How to fix it: Write the villager's name.
+How to fix it: Write the villager's name, or a mod villager's whole key.
 
 ### talk-when
 
@@ -2805,6 +2969,11 @@ Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Sh
 In the game page (install, check tool):
 
     talk: pool 1 "lines" must list 1 to 32 lines of 1 to 160 characters with at most 3 line breaks, or lists of 1 to 8 such pages
+    talk: pool 1 "lines" must list 1 to 32 lines of 1 to 160 characters with at most 3 line breaks, or lists of 1 to 8 such pages, not 33
+    talk: pool 1 "lines" must list 1 to 32 lines of 1 to 160 characters with at most 3 line breaks, or lists of 1 to 8 such pages, not undefined
+    talk: pool 1 "lines" must list 1 to 32 lines of 1 to 160 characters with at most 3 line breaks, or lists of 1 to 8 such pages: line 1 is "a\nb\nc\nd\ne"
+    talk: pool 1 "lines" must list 1 to 32 lines of 1 to 160 characters with at most 3 line breaks, or lists of 1 to 8 such pages: line 1 is "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...
+    talk: pool 1 "lines" must list 1 to 32 lines of 1 to 160 characters with at most 3 line breaks, or lists of 1 to 8 such pages: line 1 is ["Hi!",""]
 
 From the mod list (upload):
 
@@ -2818,6 +2987,818 @@ From the game (Mods tab row):
 What it means: A pool has 1 to 32 lines. A line is one page of 1 to 160 characters with at most 3 line breaks, or a list of 1 to 8 such pages, each starting on a clean window.
 
 How to fix it: Shorten the lines or the list.
+
+## buildings.json
+
+### buildings-file
+
+**The buildings file is not an object of building kinds**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: "buildings" must be an object of 1 to 8 building kinds
+
+From the mod list (upload):
+
+    buildings: "buildings" must be an object of 1 to 8 building kinds
+
+From the game (Mods tab row):
+
+    buildings: "buildings" must be an object of 1 to 8 building kinds
+
+What it means: A buildings file is one object, "buildings", whose keys are your building kinds' names and whose values are the kinds: 1 to 8 of them.
+
+How to fix it: Write { "buildings": { "salon": { ... } } }.
+
+### building-kind
+
+**A building kind's name is not a key name**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: "Salon" is not a key name for a building kind: lowercase letters, digits and dashes, 1 to 23, starting with a letter or digit
+    buildings: "aaaaaaaaaaaaaaaaaaaaaaaa" is not a key name for a building kind: lowercase letters, digits and dashes, 1 to 23, starting with a letter or digit
+
+From the mod list (upload):
+
+    buildings: "Salon" is not a key name for a building kind: lowercase letters, digits and dashes, 1 to 23, starting with a letter or digit
+
+From the game (Mods tab row):
+
+    buildings: lowercase letters, digits and dashes, 1 to 23, starting with a letter or digit: "Salon" is not a key name for a building kind
+
+What it means: A kind's name becomes its key, <mod id>:<name>, which a town's save holds. It is lowercase letters, digits and dashes, 1 to 23 of them, starting with a letter or digit.
+
+How to fix it: Rename the kind, like "salon" or "tea-room". A renamed kind is a new one: a town that placed the old one keeps it, unused.
+
+### building-not-object
+
+**A building kind is not an object**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: a building kind must be an object
+
+From the mod list (upload):
+
+    buildings: salon: a building kind must be an object
+
+From the game (Mods tab row):
+
+    buildings: a building kind must be an object: salon
+
+What it means: Each building kind is an object of its fields: name, body, layouts, interior and the optional rest.
+
+How to fix it: Write the kind as { "name": ..., "body": ..., ... }.
+
+### building-item
+
+**A building's item is not an item number**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "pole" must be an item number like "0x1234"
+    buildings: salon: layout 1: decor 1: "item" must be an item number like "0x1234"
+    buildings: salon: layout 1: decor 2: "item" must be a flower, a tree or a furniture piece: 0x0800 to 0x0869, 0x1000 to 0x1FFF or 0x3000 to 0x33C7
+    buildings: salon: layout 2: decor 1: "item" must be a flower, a tree or a furniture piece: 0x0800 to 0x0869, 0x1000 to 0x1FFF or 0x3000 to 0x33C7
+
+From the mod list (upload):
+
+    buildings: salon: "pole" must be an item number like "0x1234"
+    buildings: salon: layout 1: decor 1: "item" must be an item number like "0x1234"
+    buildings: salon: layout 1: decor 2: "item" must be a flower, a tree or a furniture piece: 0x0800 to 0x0869, 0x1000 to 0x1FFF or 0x3000 to 0x33C7
+
+From the game (Mods tab row):
+
+    buildings: "pole" must be an item number like "0x1234": salon
+    buildings: layout 1: decor 1: "item" must be an item number like "0x1234": salon
+    buildings: layout 1: decor 2: "item" must be a flower, a tree or a furniture piece: 0x0800 to 0x0869, 0x1000 to 0x1FFF or 0x3000 to 0x33C7: salon
+
+What it means: An item is "0x" and 4 hex digits, as a string, like "0x15A8". The game also refuses an item that is not of the kind the field needs: furniture for a pole or room piece, a flower, a tree or furniture for decoration, a shirt for a keeper's cloth.
+
+How to fix it: Write the item's number from the items list (/modding/reference/items/).
+
+### building-layouts
+
+**A building's layouts are not right**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "layouts" must list 1 to 8 layouts
+    buildings: salon: layout 1: "ground" must be plain, paved or flat
+    buildings: salon: layout 1: "anchor" must be a tile [x, z] of the acre, each 0 to 15
+    buildings: salon: layout 2: "decor" must list 1 to 24 pieces
+    buildings: salon: layout 2: "name" is used by another layout
+    buildings: salon: layout 2: decor 1: "dx" and "dz" must be -15 to 15, the piece inside the acre (the anchor plus each 0 to 15)
+
+From the mod list (upload):
+
+    buildings: salon: "layouts" must list 1 to 8 layouts
+    buildings: salon: layout 1: "ground" must be plain, paved or flat
+
+From the game (Mods tab row):
+
+    buildings: "layouts" must list 1 to 8 layouts: salon
+    buildings: layout 1: "ground" must be plain, paved or flat: salon
+
+What it means: A building has 1 to 8 layouts, ways it stands in an acre. Each has a name (lowercase letters, digits and dashes), a ground (plain, paved or flat), the anchor tile it stands at, and may list up to 24 pieces of decoration to plant anywhere in the acre (dx and dz from the anchor, the piece landing on tiles 0 to 15). To offer the building other spots, add more layouts. A town's save holds a layout by its place in the list.
+
+How to fix it: Fix the layout the message names. Add new layouts at the end and never move one, or a town that placed the building gets another layout.
+
+### building-name
+
+**A building's name or map label is too long**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "name" must be 1 to 24 characters on one line
+    buildings: salon: "map.label" must be 1 to 16 characters on one line
+
+From the mod list (upload):
+
+    buildings: salon: "name" must be 1 to 24 characters on one line
+
+From the game (Mods tab row):
+
+    buildings: "name" must be 1 to 24 characters on one line: salon
+
+What it means: A building's name is 1 to 24 characters, and its map label 1 to 16, each on one line.
+
+How to fix it: Shorten it.
+
+### building-body
+
+**A building's body is not a shell or a model**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "body" must be { "shell" } or { "model", "collision" }
+    buildings: salon: "body.shell" must be tailor
+    buildings: salon: "body.sign_hd" goes only with "body.shell" and "body.sign"
+    buildings: salon: "body.collision" is required with "body.model"
+    buildings: salon: "body.palette" and "body.sign" go only with "body.shell"
+    buildings: salon: "body.shell" must be tailor, not "dream-suite"
+
+From the mod list (upload):
+
+    buildings: salon: "body" must be { "shell" } or { "model", "collision" }
+    buildings: salon: "body.shell" must be tailor
+    buildings: salon: "body.sign_hd" goes only with "body.shell" and "body.sign"
+
+From the game (Mods tab row):
+
+    buildings: "body" must be { "shell" } or { "model", "collision" }: salon
+    buildings: "body.shell" must be tailor: salon
+    buildings: "body.sign_hd" goes only with "body.shell" and "body.sign": salon
+
+What it means: A body is either a shell the game ships, with your palette and sign ({ "shell": "tailor" }), or your own model with its footprint ({ "model": "x.acm", "collision": { ... } }), never both. A shell's sign_hd, the sign in an HD pack, goes with its sign.
+
+How to fix it: Keep one of the two shapes.
+
+### building-door-facing
+
+**A model's door does not face south**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "body.collision.door.facing" must be south: a building with its own model has its door on its south side
+
+From the mod list (upload):
+
+    buildings: salon: "body.collision.door.facing" must be south: a building with its own model has its door on its south side
+
+From the game (Mods tab row):
+
+    buildings: "body.collision.door.facing" must be south: a building with its own model has its door on its south side: salon
+
+What it means: The game opens a building's own model only through a door on its south side: the player knocks, walks in and comes out on the doorstep's north edge. A door facing west, north or east would draw where nobody can go in, so it is refused.
+
+How to fix it: Set "facing" to "south", put the doorstep on the tile south of one of the cells, and turn the model so its door is on its south side (+z in glTF).
+
+### building-collision
+
+**A custom body's footprint is not right**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "body.collision.cells" must list 1 to 15 tiles [dx, dz], each -4 to 4, each once, [0, 0] among them
+    buildings: salon: "body.collision.door" must be next to the cells and not one of them, with a cell on the side it faces away from
+
+From the mod list (upload):
+
+    buildings: salon: "body.collision.cells" must list 1 to 15 tiles [dx, dz], each -4 to 4, each once, [0, 0] among them
+    buildings: salon: "body.collision.door" must be next to the cells and not one of them, with a cell on the side it faces away from
+
+From the game (Mods tab row):
+
+    buildings: "body.collision.cells" must list 1 to 15 tiles [dx, dz], each -4 to 4, each once, [0, 0] among them: salon
+    buildings: "body.collision.door" must be next to the cells and not one of them, with a cell on the side it faces away from: salon
+
+What it means: A model's collision lists every tile the building covers, from its anchor [0, 0], each within 4 tiles of it, and its door: a tile next to the building that the player walks up to, facing out from the building.
+
+How to fix it: List the anchor among the cells, put the door outside them, and face it away from the building.
+
+### building-hours
+
+**A building's hours are not right**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "hours" must be { "open": 0 to 23, "close": 1 to 24 and not open (at or before open is past midnight), "closed_days": weekdays, each once, not all seven }
+    buildings: salon: "hours" must be { "open": 0 to 23, "close": 1 to 24 and not open (at or before open is past midnight), "closed_days": weekdays, each once, not all seven }: "hours.closed_days" lists all seven days
+    buildings: salon: "hours" must be { "open": 0 to 23, "close": 1 to 24 and not open (at or before open is past midnight), "closed_days": weekdays, each once, not all seven }: "hours.open" and "hours.close" are both 9
+
+From the mod list (upload):
+
+    buildings: salon: "hours" must be { "open": 0 to 23, "close": 1 to 24 and not open (at or before open is past midnight), "closed_days": weekdays, each once, not all seven }
+
+From the game (Mods tab row):
+
+    buildings: "hours" must be { "open": 0 to 23, "close": 1 to 24 and not open (at or before open is past midnight), "closed_days": weekdays, each once, not all seven }: salon
+
+What it means: Hours are whole hours: open 0 to 23 and close 1 to 24, never the same hour. A close at or before open is past midnight (open 7, close 2 is 7:00 to 2:00). closed_days is a list of weekday names (sunday to saturday), each once, never all seven.
+
+How to fix it: Fix the hours, or leave "hours" out for a building that is always open.
+
+### building-keeper
+
+**A building's keeper is not right**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "keeper.npc" must be joan or a villager the game has
+    buildings: salon: "keeper" must be { "npc", "x", "z" }, x and z 0 to 640
+    buildings: salon: "keeper.floor" must be [x0, z0, x1, z1], each 0 to 640, x0 at most x1 and z0 at most z1
+    buildings: salon: "keeper.cloth" goes only with a villager keeper
+    buildings: salon: "keeper.npc" must be joan or a villager the game has, not "Tybaltt" (did you mean "Tybalt"?)
+
+From the mod list (upload):
+
+    buildings: salon: "keeper.npc" must be joan or a villager the game has
+    buildings: salon: "keeper" must be { "npc", "x", "z" }, x and z 0 to 640
+    buildings: salon: "keeper.floor" must be [x0, z0, x1, z1], each 0 to 640, x0 at most x1 and z0 at most z1
+
+From the game (Mods tab row):
+
+    buildings: "keeper.npc" must be joan or a villager the game has: salon
+    buildings: "keeper" must be { "npc", "x", "z" }, x and z 0 to 640: salon
+    buildings: "keeper.floor" must be [x0, z0, x1, z1], each 0 to 640, x0 at most x1 and z0 at most z1: salon
+
+What it means: A keeper is Joan, or a villager the game has by name (the villagers list, /schemas/villagers.json), standing at x and z in the room, 0 to 640 (40 a tile). Only a villager wears a "cloth". A "floor" box [x0, z0, x1, z1] is where the keeper walks when a script asks it to follow or come.
+
+How to fix it: Name a keeper from the list and put them in the room.
+
+### building-interior
+
+**A building's room is not right**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "interior.bgm" must be shop, house or quiet
+    buildings: salon: "interior.furniture" must list 1 to 32 pieces
+    buildings: salon: "interior.wallpaper" must be a wallpaper item, 0x2700 to 0x2742
+    buildings: salon: "interior.carpet" and "interior.floor" cannot go together
+    buildings: salon: interior.furniture 2: "top" must be true or false
+    buildings: salon: "interior" must be an object
+
+From the mod list (upload):
+
+    buildings: salon: "interior.bgm" must be shop, house or quiet
+    buildings: salon: "interior.furniture" must list 1 to 32 pieces
+    buildings: salon: "interior.wallpaper" must be a wallpaper item, 0x2700 to 0x2742
+    buildings: salon: "interior.carpet" and "interior.floor" cannot go together
+    buildings: salon: interior.furniture 2: "top" must be true or false
+
+From the game (Mods tab row):
+
+    buildings: "interior.bgm" must be shop, house or quiet: salon
+    buildings: "interior.furniture" must list 1 to 32 pieces: salon
+    buildings: "interior.wallpaper" must be a wallpaper item, 0x2700 to 0x2742: salon
+    buildings: "interior.carpet" and "interior.floor" cannot go together: salon
+    buildings: interior.furniture 2: "top" must be true or false: salon
+
+What it means: The interior is the room: an optional model, floor and wall pictures or a wallpaper (0x2700 to 0x2742) and carpet (0x2600 to 0x2642) off the disc instead, up to 32 furniture pieces at tiles 0 to 15 (top true stands one on the piece below it), music (shop, house or quiet) and light (warm, day or dim).
+
+How to fix it: Fix the field the message names. A room has a wall picture or a wallpaper, a floor picture or a carpet, not both.
+
+### building-models
+
+**A building's furniture models are not right**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "interior.models" must list 1 to 8 models
+    buildings: salon: interior.models 1: "item" must be a furniture item, 0x1000 to 0x1FFF or 0x3000 to 0x33C7
+    buildings: salon: interior.models 2: "item" 0x1000 has a model already
+    buildings: salon: interior.models 1: "height" must be a whole number from 0 to 60
+    buildings: salon: interior.models 1: "sit" must be true or false
+    buildings: salon: interior.models 2: "item" 0x1002 has a model already
+
+From the mod list (upload):
+
+    buildings: salon: "interior.models" must list 1 to 8 models
+    buildings: salon: interior.models 1: "item" must be a furniture item, 0x1000 to 0x1FFF or 0x3000 to 0x33C7
+    buildings: salon: interior.models 2: "item" 0x1000 has a model already
+    buildings: salon: interior.models 1: "height" must be a whole number from 0 to 60
+
+From the game (Mods tab row):
+
+    buildings: "interior.models" must list 1 to 8 models: salon
+    buildings: interior.models 1: "item" must be a furniture item, 0x1000 to 0x1FFF or 0x3000 to 0x33C7: salon
+    buildings: interior.models 2: "item" 0x1000 has a model already: salon
+    buildings: interior.models 1: "height" must be a whole number from 0 to 60: salon
+
+What it means: A room draws up to 8 pieces of furniture with your own models: each names a furniture item (any facing, each item once), its .acm model, a seat height of 0 to 60 units and whether the player may sit in it.
+
+How to fix it: Fix the model the message names, or give each furniture item one model.
+
+### building-music
+
+**A building's room music is not right**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "interior.music" must be { "stereo", "disc" }
+    buildings: salon: "interior.music.stereo" must be one of the pieces in "interior.furniture"
+    buildings: salon: "interior.music.disc" must be a K.K. song, 0x2A00 to 0x2A36
+
+From the mod list (upload):
+
+    buildings: salon: "interior.music" must be { "stereo", "disc" }
+    buildings: salon: "interior.music.stereo" must be one of the pieces in "interior.furniture"
+    buildings: salon: "interior.music.disc" must be a K.K. song, 0x2A00 to 0x2A36
+
+From the game (Mods tab row):
+
+    buildings: "interior.music" must be { "stereo", "disc" }: salon
+    buildings: "interior.music.stereo" must be one of the pieces in "interior.furniture": salon
+    buildings: "interior.music.disc" must be a K.K. song, 0x2A00 to 0x2A36: salon
+
+What it means: A room's music is a K.K. song (a disc, 0x2A00 to 0x2A36) playing on a stereo, a piece of furniture the room already sets out in "interior.furniture" (any facing).
+
+How to fix it: Name both, and add the stereo to the room's furniture.
+
+### building-goods
+
+**A building's goods tiles are not right**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "interior.goods" must list 1 to 8 tiles [x, z], each 0 to 15, no tile twice
+
+From the mod list (upload):
+
+    buildings: salon: "interior.goods" must list 1 to 8 tiles [x, z], each 0 to 15, no tile twice
+
+From the game (Mods tab row):
+
+    buildings: "interior.goods" must list 1 to 8 tiles [x, z], each 0 to 15, no tile twice: salon
+
+What it means: The goods tiles are where the shop's goods stand, on the room's second layer: 1 to 8 tiles [x, z] of the room, each 0 to 15, each once.
+
+How to fix it: Fix the list: each tile once, inside the room.
+
+### building-shop
+
+**A building's shop is not a building shop, or is taken**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "shop" must be a shop that is a building: flower or barber
+    buildings: salon: "shop" barber is named by another building
+    buildings: tearoom: "shop" barber is named by another building
+
+From the mod list (upload):
+
+    buildings: salon: "shop" must be a shop that is a building: flower or barber
+    buildings: salon: "shop" barber is named by another building
+
+From the game (Mods tab row):
+
+    buildings: "shop" must be a shop that is a building: flower or barber: salon
+    buildings: "shop" barber is named by another building: salon
+
+What it means: A building can be one shop of the shop table that is a building, flower or barber: that shop's blocks in shops.json then open, shut, name and stock it. One building is each shop, across every mod you have switched on: a later one naming the same shop is left out.
+
+How to fix it: Name flower or barber, each in one building only, or leave "shop" out.
+
+### building-map
+
+**A building's map entry is not right**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "map" must be { "label", "icon" }
+    buildings: salon: "map.picture_hd" goes only with "map.picture"
+
+From the mod list (upload):
+
+    buildings: salon: "map" must be { "label", "icon" }
+    buildings: salon: "map.picture_hd" goes only with "map.picture"
+
+From the game (Mods tab row):
+
+    buildings: "map" must be { "label", "icon" }: salon
+    buildings: "map.picture_hd" goes only with "map.picture": salon
+
+What it means: The town map entry is an object with an optional label, icon and pictures. An HD picture (picture_hd, picture_small_hd) goes with the picture it stands in for.
+
+How to fix it: Write { "label": "Salon", "icon": "art/map-icon.png" }, and give each HD picture its picture.
+
+### building-lines
+
+**A building's lines are not a messages prefix**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "lines" needs a messages file (content.messages)
+
+From the mod list (upload):
+
+    buildings: salon: "lines" needs a messages file (content.messages)
+
+From the game (Mods tab row):
+
+    buildings: "lines" needs a messages file (content.messages): salon
+
+What it means: The keeper's lines are keys of this mod's messages file that start with "lines" and a dot. The mod needs a messages file for them.
+
+How to fix it: Add content.messages, or leave "lines" out and give the keeper lines from the mod's script.
+
+### building-handbill
+
+**A building's opening notice is not right**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "handbill" must be { "open", "letter" }, each 1 to 192 characters
+    buildings: salon: "handbill.from" must be 1 to 15 characters on one line
+    buildings: salon: "handbill.paper" must be a whole number from 0 to 63
+
+From the mod list (upload):
+
+    buildings: salon: "handbill" must be { "open", "letter" }, each 1 to 192 characters
+    buildings: salon: "handbill.from" must be 1 to 15 characters on one line
+    buildings: salon: "handbill.paper" must be a whole number from 0 to 63
+
+From the game (Mods tab row):
+
+    buildings: "handbill" must be { "open", "letter" }, each 1 to 192 characters: salon
+    buildings: "handbill.from" must be 1 to 15 characters on one line: salon
+    buildings: "handbill.paper" must be a whole number from 0 to 63: salon
+
+What it means: The first day a town has the building, "open" goes on the board and "letter" to each player, each 1 to 192 characters. The letter is signed "from" (1 to 15 characters on one line) on stationery "paper" (0 to 63).
+
+How to fix it: Shorten them, or leave one out.
+
+### buildings-too-many
+
+**More building kinds than the game holds**
+
+Seen in: Mods tab, on the mod's row after a restart.
+
+From the game (Mods tab row):
+
+    buildings: more than 8 building kinds across the enabled mods, this one left out: bean.tea:salon
+
+What it means: The game holds 8 building kinds across all your switched-on mods, given out in the order of the Mods tab. This kind came after the last one, so it is left out. A town that placed it keeps it, unused.
+
+How to fix it: Switch off a mod with buildings you do not use, or move this mod higher in the list, then restart.
+
+## villagers.json
+
+### villagers-file
+
+**The villagers file is not an object of villagers**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    villagers: "villagers" must be an object of 1 to 17 villagers
+
+From the mod list (upload):
+
+    villagers: "villagers" must be an object of 1 to 17 villagers
+
+From the game (Mods tab row):
+
+    villagers: "villagers" must be an object of 1 to 17 villagers
+
+What it means: A villagers file is one object, "villagers", whose keys are your villagers' key names and whose values are the villagers: 1 to 17 of them.
+
+How to fix it: Write { "villagers": { "pepper": { ... } } }.
+
+### villager-key
+
+**A villager's key name is not right**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    villagers: "Pepper" is not a key name for a villager: lowercase letters, digits and dashes, 1 to 23, starting with a letter or digit
+    villagers: "pep_per" is not a key name for a villager: lowercase letters, digits and dashes, 1 to 23, starting with a letter or digit
+
+From the mod list (upload):
+
+    villagers: "Pepper" is not a key name for a villager: lowercase letters, digits and dashes, 1 to 23, starting with a letter or digit
+
+From the game (Mods tab row):
+
+    villagers: lowercase letters, digits and dashes, 1 to 23, starting with a letter or digit: "Pepper" is not a key name for a villager
+
+What it means: A villager's key name becomes its key, <mod id>:<name>, which a town's save holds. It is not the name players see ("name" is).
+
+How to fix it: Rename the key, like "pepper".
+
+### villager-not-object
+
+**A villager is not an object**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    villagers: pepper: a villager must be an object
+
+From the mod list (upload):
+
+    villagers: pepper: a villager must be an object
+
+From the game (Mods tab row):
+
+    villagers: a villager must be an object: pepper
+
+What it means: Each villager is an object of its fields.
+
+How to fix it: Write the villager as { "name": ..., "species": ..., ... }.
+
+### villager-item
+
+**A villager's item is not an item number of its kind**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    villagers: pepper: "clothes" must be an item number like "0x1234"
+    villagers: pepper: "house.floor" must be a carpet item, 0x2600 to 0x2642
+    villagers: pepper: "clothes" must be a shirt item, 0x2400 to 0x24FE
+    villagers: pepper: "house.furniture 2" must be an item number like "0x1234"
+    villagers: pepper: "house.wall" must be a wallpaper item, 0x2700 to 0x2742
+    villagers: pepper: "umbrella" must be an umbrella item, 0x2204 to 0x222B
+
+From the mod list (upload):
+
+    villagers: pepper: "clothes" must be an item number like "0x1234"
+    villagers: pepper: "house.floor" must be a carpet item, 0x2600 to 0x2642
+
+From the game (Mods tab row):
+
+    villagers: "clothes" must be an item number like "0x1234": pepper
+    villagers: "house.floor" must be a carpet item, 0x2600 to 0x2642: pepper
+
+What it means: An item is "0x" and 4 hex digits, as a string, of the field's kind: clothes a shirt (0x2400 to 0x24FE), an umbrella (0x2204 to 0x222B), house.wall a wallpaper (0x2700 to 0x2742), house.floor a carpet (0x2600 to 0x2642). The game also refuses furniture that is not furniture.
+
+How to fix it: Write the item's number from the items list (/modding/reference/items/).
+
+### villager-name
+
+**A villager's name or catchphrase is too long**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    villagers: pepper: "name" must be 1 to 8 characters on one line
+    villagers: pepper: "catchphrase" must be 1 to 10 characters on one line
+
+From the mod list (upload):
+
+    villagers: pepper: "name" must be 1 to 8 characters on one line
+
+From the game (Mods tab row):
+
+    villagers: "name" must be 1 to 8 characters on one line: pepper
+
+What it means: A name is 1 to 8 characters and a catchphrase 1 to 10, as the game's own villagers have.
+
+How to fix it: Shorten it.
+
+### villager-species
+
+**A villager's species is not one the game has**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    villagers: pepper: "species" must be one of alligator, anteater, bear, bird, bull, cat, chicken, cow, cub, dog, duck, eagle, elephant, frog, goat, gorilla, hippo, horse, kangaroo, koala, lion, mouse, octopus, ostrich, penguin, pig, rabbit, rhino, sheep, squirrel, tiger, wolf
+
+From the mod list (upload):
+
+    villagers: pepper: "species" must be one of alligator, anteater, bear, bird, bull, cat, chicken, cow, cub, dog, duck, eagle, elephant, frog, goat, gorilla, hippo, horse, kangaroo, koala, lion, mouse, octopus, ostrich, penguin, pig, rabbit, rhino, sheep, squirrel, tiger, wolf
+
+From the game (Mods tab row):
+
+    villagers: "species" must be one of alligator, anteater, bear, bird, bull, cat, chicken, cow, cub, dog, duck, eagle, elephant, frog, goat, gorilla, hippo, horse, kangaroo, koala, lion, mouse, octopus, ostrich, penguin, pig, rabbit, rhino, sheep, squirrel, tiger, wolf: pepper
+
+What it means: A villager uses its species' body and skeleton, so the species is one of the game's 32, in lowercase.
+
+How to fix it: Use one from the list.
+
+### villager-personality
+
+**A villager's personality is not one the game has**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    villagers: pepper: "personality" is not normal, peppy, lazy, jock, cranky or snooty
+
+From the mod list (upload):
+
+    villagers: pepper: "personality" is not normal, peppy, lazy, jock, cranky or snooty
+
+From the game (Mods tab row):
+
+    villagers: "personality" is not normal, peppy, lazy, jock, cranky or snooty: pepper
+
+What it means: The game has six personalities, in lowercase.
+
+How to fix it: Use one of the six.
+
+### villager-voice
+
+**A villager's voice_of is not a villager the game has**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    villagers: pepper: "voice_of" must be a villager the game has
+    villagers: pepper: "voice_of" must be a villager the game has, not "Squeaky"
+    villagers: pepper: "voice_of" must be a villager the game has, not 3
+
+From the mod list (upload):
+
+    villagers: pepper: "voice_of" must be a villager the game has
+
+From the game (Mods tab row):
+
+    villagers: "voice_of" must be a villager the game has: pepper
+
+What it means: voice_of names the game's own villager whose voice this one speaks with, from the villagers list (/schemas/villagers.json), any case, of any species. Without it, the base villager's voice.
+
+How to fix it: Use a name from the villagers list, or leave voice_of out.
+
+### villager-base
+
+**A villager's base is not a villager of its species**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    villagers: pepper: "base" must be a villager the game has
+    villagers: pepper: "base" must be a villager of the same species (bob: cat, this villager: dog)
+    villagers: pepper: "base" must be a villager of the same species (Biskit: dog, this villager: cat)
+    villagers: pepper: "base" must be a villager the game has, not "Pepper" (did you mean "Piper"?)
+
+From the mod list (upload):
+
+    villagers: pepper: "base" must be a villager the game has
+    villagers: pepper: "base" must be a villager of the same species (bob: cat, this villager: dog)
+
+From the game (Mods tab row):
+
+    villagers: "base" must be a villager the game has: pepper
+    villagers: "base" must be a villager of the same species (bob: cat, this villager: dog): pepper
+
+What it means: The base is the game's own villager the save holds in this one's place, so a player without the mod (or a GameCube) meets them instead. It is a name from the villagers list (/schemas/villagers.json), any case, of the same species.
+
+How to fix it: Pick a villager of the same species from the list.
+
+### villager-look
+
+**A villager's look is not pictures or a model**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    villagers: pepper: "look" must be { "textures" } or { "model" }
+    villagers: pepper: "look.textures" must hold a "body", 1 to 8 "eyes" or 1 to 6 "mouths"
+
+From the mod list (upload):
+
+    villagers: pepper: "look" must be { "textures" } or { "model" }
+
+From the game (Mods tab row):
+
+    villagers: "look" must be { "textures" } or { "model" }: pepper
+
+What it means: A look is either pictures over the species' body ({ "textures": { "body", "eyes", "mouths" } }, 8 eyes and 6 mouths at most) or a model rigged to its skeleton ({ "model": "x.acm" }), never both.
+
+How to fix it: Keep one of the two shapes.
+
+### villager-house
+
+**A villager's house is not right**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    villagers: pepper: "house" must be { "wall", "floor", "furniture" }, furniture 1 to 16 pieces
+
+From the mod list (upload):
+
+    villagers: pepper: "house" must be { "wall", "floor", "furniture" }, furniture 1 to 16 pieces
+
+From the game (Mods tab row):
+
+    villagers: "house" must be { "wall", "floor", "furniture" }, furniture 1 to 16 pieces: pepper
+
+What it means: A house is an optional wallpaper, carpet and list of furniture. What is left out is the base villager's.
+
+How to fix it: Fix the house.
+
+### villager-moves-in
+
+**"moves_in" is not true or false**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    villagers: pepper: "moves_in" must be true or false
+
+From the mod list (upload):
+
+    villagers: pepper: "moves_in" must be true or false
+
+From the game (Mods tab row):
+
+    villagers: "moves_in" must be true or false: pepper
+
+What it means: moves_in says whether the villager may move in by itself.
+
+How to fix it: Write true or false.
+
+### villagers-too-many
+
+**More mod villagers than the game holds**
+
+Seen in: Mods tab, on the mod's row after a restart.
+
+From the game (Mods tab row):
+
+    villagers: more than 17 villagers across the enabled mods, this one left out: bean.pepper-town:pepper
+
+What it means: The game holds 17 mod villagers across all your switched-on mods, in the order of the Mods tab. This one came after the last, so it is left out. A town that has them keeps the base villager in their place.
+
+How to fix it: Switch off a mod with villagers you do not use, or move this mod higher in the list, then restart.
 
 ## Settings, dependencies, data version
 
@@ -3135,6 +4116,112 @@ How to fix it: Switch some mods off and restart. If it keeps happening, report i
 
 ## Textures and images
 
+### def-file-type
+
+**A building or villager file is the wrong kind**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "body.sign" must name a .png file
+    buildings: salon: "body.model" must name a .acm file
+    villagers: pepper: "look.model" must name a .acm file
+
+From the mod list (upload):
+
+    buildings: salon: "body.sign" must name a .png file
+
+From the game (Mods tab row):
+
+    buildings: "body.sign" must name a .png file: salon
+
+What it means: A picture is a .png file and a model an .acm file (the playac-mod tool makes .acm files from .glb).
+
+How to fix it: Name the right file.
+
+### def-file-missing
+
+**A building or villager names a file that is not there**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "body.sign": art/sign.png is not in the mod
+    buildings: salon: "body.sign": art/signs.png is not in the mod
+    buildings: salon: "interior.room": models/none.acm is not in the mod
+    buildings: salon: interior.models 1: "model": models/dryer.acm is not in the mod
+    villagers: pepper: "look.textures.mouths 1": look/mouth9.png is not in the mod
+
+From the mod list (upload):
+
+    buildings: salon: "body.sign": art/sign.png is not in the mod
+
+From the game (Mods tab row):
+
+    buildings: "body.sign": art/sign.png is not in the mod: salon
+
+What it means: Every picture and model a building or villager names must be in the mod, at that path, in that letter case.
+
+How to fix it: Add the file or fix the path.
+
+### def-png-size
+
+**A building or villager picture is the wrong size**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "body.sign": art/sign.png must be a PNG 64 by 64 pixels, not 32 by 32
+    buildings: salon: "body.palette": art/palette.png must be a PNG 16 by 2 pixels, not 16 by 1
+    buildings: salon: "body.sign": art/sign.png is not a PNG
+    buildings: salon: "body.sign_hd": art/sign_hd.png must be a PNG 512 by 512 pixels, not 128 by 128
+    buildings: salon: "interior.floor": art/floor.png must be a PNG 128 by 128 pixels, not 64 by 64
+    buildings: salon: "interior.wall": art/wall.png must be a PNG 64 by 128 pixels, not 64 by 64
+
+From the mod list (upload):
+
+    buildings: salon: "body.sign": art/sign.png must be a PNG 64 by 64 pixels, not 32 by 32
+
+From the game (Mods tab row):
+
+    buildings: "body.sign": art/sign.png must be a PNG 64 by 64 pixels, not 32 by 32: salon
+
+What it means: Each picture has the size the game draws it at: a sign 64 pixels square (512 for sign_hd), a palette 16 by 2, a map icon or map picture 16 square (128 for an HD map picture), a floor 128 square, a wall 64 by 128, a villager's body 64 by 32, an eye or mouth 32 by 16.
+
+How to fix it: Resize the picture.
+
+### def-png-colors
+
+**A building picture has too many colors, or a map icon is not grey**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    buildings: salon: "body.sign": art/sign.png uses 17 colors, more than 16
+    buildings: salon: "map.icon": art/icon.png must be grey: every pixel black, white or a grey between
+    buildings: salon: "map.picture": art/map.png uses 4 colors, more than 3
+    buildings: salon: "interior.floor": art/floor.png uses 17 colors, more than 16
+
+From the mod list (upload):
+
+    buildings: salon: "body.sign": art/sign.png uses 17 colors, more than 16
+    buildings: salon: "map.icon": art/icon.png must be grey: every pixel black, white or a grey between
+    buildings: salon: "map.picture": art/map.png uses 4 colors, more than 3
+
+From the game (Mods tab row):
+
+    buildings: "body.sign": art/sign.png uses 17 colors, more than 16: salon
+    buildings: "map.icon": art/icon.png must be grey: every pixel black, white or a grey between: salon
+    buildings: "map.picture": art/map.png uses 4 colors, more than 3: salon
+
+What it means: The game draws a sign, a wall and a floor with a palette of 16 colors, taken from the picture as it is, so each uses at most 16 (every fully see-through pixel counts as one, the transparent one). A map picture is three colors: clear, the outline and the fill. A map icon is drawn in shades of grey, so every pixel is black, white or a grey between.
+
+How to fix it: Reduce the picture to 16 colors in your image editor (an indexed or "posterize" export), or make the icon grey.
+
 ### texture-copied
 
 **An unchanged copy of a game texture**
@@ -3267,11 +4354,11 @@ Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Sh
 In the game page (install, check tool):
 
     textures/Bookshelf_tex1_32x32_626709d910129694_$_8.png: the label before tex1_ ("Bookshelf") must be 1 to 40 lowercase letters, digits and dashes, then one underscore
+    hd/Front_tex1_32x32_626709d910129694_$_8.png: the label before tex1_ ("Front") must be 1 to 40 lowercase letters, digits and dashes, then one underscore
     items: item 1 "textures" folder: items/lamp/Lid_tex1_64x64_0123456789abcdef_fedcba9876543210_8.png: the label before tex1_ ("Lid") must be 1 to 40 lowercase letters, digits and dashes, then one underscore
     textures/_tex1_32x32_626709d910129694_$_8.png: the label before tex1_ ("") must be 1 to 40 lowercase letters, digits and dashes, then one underscore
     textures/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_tex1_32x32_626709d910129694_$_8.png: the label before tex1_ ("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") must be 1 to 40 lowercase letters, digits and dashes, then one underscore
     textures/book_shelf_tex1_32x32_626709d910129694_$_8.png: the label before tex1_ ("book_shelf") must be 1 to 40 lowercase letters, digits and dashes, then one underscore
-    textures/top__tex1_32x32_626709d910129694_$_8.png: the label before tex1_ ("top_") must be 1 to 40 lowercase letters, digits and dashes, then one underscore
 
 From the mod list (upload):
 
@@ -3369,6 +4456,137 @@ What it means: The game reads only .dds and .png files in the textures folder th
 
 How to fix it: Name the file after the texture it replaces. The model viewer copies the name for you. Save it as .dds (BC7, BC1, BC3 or uncompressed RGBA) or .png, then reload.
 
+## Models (.glb and .acm)
+
+### model-glb-unreadable
+
+**A .glb the converter cannot read**
+
+Seen in: the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    "models/house.glb" is not a .glb file (no glTF header). Export it as glTF Binary (.glb).
+    "models/house.glb" keeps its data outside the .glb. Export as glTF Binary with everything embedded.
+
+What it means: playac-mod reads a model as glTF 2.0 binary (.glb), with its buffers and textures inside the one file. This file is something else, is cut short, or points at files beside it.
+
+How to fix it: In Blender: File, Export, glTF 2.0, Format "glTF Binary (.glb)". Leave "Include" on for textures, and switch off Draco mesh compression.
+
+### model-glb-unsupported
+
+**Something in a .glb the converter does not draw**
+
+Seen in: the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    "models/house.glb" needs KHR_draco_mesh_compression, which the converter does not read. Export without mesh compression.
+    "models/house.glb" draws mesh "roof" as lines. Export triangles.
+
+What it means: The game draws triangles with one texture each, from the first UV map. Compressed meshes, lines, shape keys, texture transforms and a second UV map are not part of a .acm.
+
+How to fix it: Export without mesh compression, apply modifiers and shape keys, use the first UV map, and keep each model either wholly on an armature (a villager) or on none (a building or prop).
+
+### model-too-big
+
+**A model over a size cap**
+
+Seen in: the check tool (playac-mod check); Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    "models/house.glb" reaches 400 world units from its origin: a model reaches at most 327 (8 tiles). Check its scale: a tile is 40 units.
+    "models/house.glb" uses more than 8 materials: a mesh has at most 8. Merge materials or bake them into one texture.
+
+What it means: A .acm holds at most 6000 vertices, 12000 triangles and 8 materials, reaches at most 327 world units (8 tiles) from its origin, and is at most 1 MiB; a mod holds at most 4 MiB of them. A tile is 40 units, so a building three tiles wide is 120 units across in Blender.
+
+How to fix it: Check the scale first: a model made at 1 unit to a tile comes out far too small, one made in centimetres far too big. Then decimate, merge materials into one texture, or split the model.
+
+### model-texture
+
+**A model texture the game cannot hold**
+
+Seen in: the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    "models/house.glb" has material "walls" whose texture "walls.png" is 256x256: a model texture is a power of two from 8 to 128 a side. Scale it.
+    "models/house.glb" has image "walls" as image/jpeg: textures must be PNG.
+
+What it means: A model texture is a PNG 8, 16, 32, 64 or 128 pixels a side. The converter turns it into the GameCube's own formats: 16 colours, 256 colours, or 15-bit colour, whichever holds it exactly.
+
+How to fix it: Scale the texture to a power of two no bigger than 128 and save it as PNG. Fewer colours keep it small: 16 colours is a quarter of the memory of full colour.
+
+### model-disc-texture
+
+**A disc texture or palette not on the list**
+
+Seen in: the check tool (playac-mod check); Share a mod, when you upload; Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    "models/house.glb" has material "disc:obj_s_nook_1_tex_txt" sampling disc:obj_s_nook_1_tex_txt, which is not on the engine's allowlist of disc textures (obj_s_tailor_1_tex_txt, obj_s_tailor_2_tex_txt).
+
+From the mod list (upload):
+
+    "models/house.acm" is not a .acm mesh the game reads: it samples disc:obj_s_nook_1_tex_txt in material 0, which is not on the engine's allowlist.
+
+What it means: A model may draw with the game's own textures, read from the player's disc, so a mod never ships them. Only the textures on the game's list can be named, each with the palettes it can take.
+
+How to fix it: Use a name from the list the message gives, or paint a texture of your own. A palette is "actor" (the building's colours), a palette name from the list, or 16 colours written "#rrggbb".
+
+### model-rig
+
+**A villager model's bones or weights**
+
+Seen in: the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    "models/pepper.glb" has joints the villager rig does not have: spine, skull. Name each bone as the reference rig does (root base Lleg) or joint0 to joint25.
+    "models/pepper.glb" has 12 vertex weights where a second bone pulls more than 0.25 (the most 0.50). A villager part follows one bone: weight each vertex to one bone.
+
+What it means: A villager model is bound to the villager skeleton every species shares, 26 bones. Each vertex follows one bone, as the game's own villagers are rigid parts, so a bone must have a name the skeleton has and a vertex at most a light second weight.
+
+How to fix it: Rig on the reference armature and keep its bone names. In Blender, Weight Paint with Auto Normalize, then Weights, Limit Total to 1, or clean weights under 0.25.
+
+### model-both
+
+**A .glb and a .acm of the same name**
+
+Seen in: the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    "models/house.glb" and "models/house.acm" are both in the folder: pack makes the .acm from the .glb. Delete the .acm, or the .glb if you made the .acm another way.
+
+What it means: playac-mod pack writes models/house.acm from models/house.glb, so a .acm already there would be replaced or would clash.
+
+How to fix it: Delete one of the two.
+
+### model-acm-unreadable
+
+**A .acm the game does not read**
+
+Seen in: the check tool (playac-mod check); Mods tab, when you install a ZIP; Share a mod, when you upload; Mods tab, on the mod's row after a restart; the Mod log in Settings, Mods.
+
+In the game page (install, check tool):
+
+    "models/house.acm" is not a .acm mesh the game reads: it does not start with ACM1: it is not a .acm mesh, or not version 1.
+
+From the mod list (upload):
+
+    "models/house.acm" is not a .acm mesh the game reads: it has a 256x256 texture in material 0: a side is 8, 16, 32, 64 or 128.
+
+From the game (Mods tab row):
+
+    "models/house.acm" is not a .acm mesh the game reads: it has a triangle in batch 0 with an index past its vertices or repeated.
+
+What it means: A .acm is the game's own mesh format, written by playac-mod pack. This one is damaged, cut short or from another tool, and the game leaves the model out. The registry reads it the way the game does and refuses the upload.
+
+How to fix it: Put the .glb in the mod folder instead and let playac-mod pack write the .acm.
+
 ## Developer mode and the Mod log
 
 ### dev-start-game
@@ -3420,7 +4638,7 @@ On the site:
     The script cannot reload: it was not in mod.json at boot. Restart the game.
     Textures cannot reload: the mod had no textures folder at boot. Restart the game.
 
-What it means: Lines, the shop, talk, letters, the calendar, the items file, the script and textures reload while you play. A change to mod.json waits for a restart, because the game reads mod.json once, when it starts.
+What it means: Lines, the shop, talk, letters, the calendar, the items file, the script, textures and HD-only textures reload while you play. A change to mod.json, the buildings file or the villagers file waits for a restart, because the game reads mod.json once, when it starts.
 
 How to fix it: Choose Restart now in the Developer section. Save your town first.
 
@@ -4052,10 +5270,12 @@ Seen in: what cmd.<name> returns when a command is refused, the command_finished
 From the game (Mods tab row):
 
     give_item is not in this mod's "permissions" in mod.json
+    sell: it changes what visitors see, so the mod needs "scope": "world"
+    close_building: a mod shuts only its own buildings
 
-What it means: A script may only use the commands that "permissions" in mod.json lists. Players see that list on the Mods tab.
+What it means: A script may only use the commands that "permissions" in mod.json lists. Players see that list on the Mods tab. The interior commands sell and close_building also need "scope": "world", and close_building shuts only a building of the mod itself, one whose key starts with its id.
 
-How to fix it: Add the command to "permissions", or stop calling it. Trying again does not help, because the list is read when the game starts.
+How to fix it: Add the command to "permissions", or stop calling it. Trying again does not help, because the list is read when the game starts. For close_building, pass your own building's key.
 
 Bad (mod.json):
 
@@ -4079,8 +5299,9 @@ Seen in: what cmd.<name> returns when a command is refused, the command_finished
 From the game (Mods tab row):
 
     send_letter: at most 4 commands in one event
+    play_sound: at most 2 sounds in one event
 
-What it means: A mod may queue at most 4 commands while one event runs.
+What it means: A mod may queue at most 4 commands while one event runs, and at most 2 of them may be sounds (play_sound).
 
 How to fix it: Queue fewer commands per event. The count starts again at the next event, so the rest can go then.
 
@@ -4110,7 +5331,7 @@ From the game (Mods tab row):
     send_letter: at most 3 a day for each mod
     take_bells: at most 6 a day for each mod
 
-What it means: Each game day in each town, a mod may send 3 letters, give 5 items, show 20 lines and ask 10 questions. It may also ask for items 6 times and for Bells 6 times. A take counts when its question is shown, whatever the player answers. The caps are per town, not per player, and a reload does not reset them.
+What it means: Each game day in each town, a mod may send 3 letters, give 5 items, show 20 lines and ask 10 questions. It may also ask for items 6 times and for Bells 6 times, save 32 times and change the weather 4 times. A take counts when its question is shown, whatever the player answers. A save counts only when the game wrote the town, and a weather change only when the weather changed. The caps are per town, not per player, and a reload does not reset them.
 
 How to fix it: Try again on the next game day. Remember in the store what you already sent today, so the script does not ask again.
 
@@ -4143,6 +5364,7 @@ Seen in: what cmd.<name> returns when a command is refused, the command_finished
 
 From the game (Mods tab row):
 
+    set_weather: kind must be "clear", "rain" or "snow", with intensity nil, "light" or "heavy" ("none" for clear)
     send_letter: text must be 1 to 192 characters
     send_letter: the text does not fit a letter (6 lines)
     ask: choices must be a list of 2 to 4 answers
@@ -4154,8 +5376,15 @@ From the game (Mods tab row):
     send_letter: item must be an item number or "0x" and four hex digits
     set_shop_goods: goods must list 1 to the goods the shop takes
     set_shop_open: open must be true, false or nil
+    play_sound: no sound by that name (see sounds.json)
+    play_sound: takes one sound name: cmd.play_sound("item_get")
+    set_hat: picture must be the path of a PNG in this mod, like "hats/stripes.png", or nil
+    set_hat: no player is loaded yet
+    set_shirt: picture must be the path of a PNG in this mod, like "shirts/stripes.png", or nil
+    react: name must be hooray, dance, hug, thanks, ouch, trip, spin, hide or pose
+    react: this mod has no running script
 
-What it means: The command was called with a value it cannot use.
+What it means: The command was called with a value it cannot use. A sound is named by one name from sounds.json, never by a number.
 
 How to fix it: Check the call against the reference (/modding/reference/) and shorten the text. A letter is 1 to 192 characters in 6 lines, with "from" up to 8 characters and paper 0 to 63. A line is up to 400 bytes. A question is up to 120 characters, with 2 to 4 answers of up to 16 characters.
 
@@ -4171,7 +5400,7 @@ From the game (Mods tab row):
     send_letter: commands are switched off in The City
     set_shop_open: shops are off in The City
 
-What it means: In The City every command is refused, because other players there do not have your mod. A refused command does not count against the daily caps.
+What it means: In The City every command but set_hat, set_shirt and react is refused, because other players there do not have your mod. A refused command does not count against the daily caps. cmd.set_hat, cmd.set_shirt and cmd.react still work there: they change only how your own character looks or moves.
 
 How to fix it: Nothing to fix. Handle the nil return or the failed command_finished, and try again at home, for example from scene_entered.
 
@@ -4185,7 +5414,7 @@ From the game (Mods tab row):
 
     give_item: this event read the client setting "gift", and a client setting cannot decide what the town gets (make it a world setting)
 
-What it means: A setting whose "scope" is "client" is the player's own. It may decide only what that player sees or hears. In an event that read one with settings.get, cmd.send_letter, cmd.give_item, cmd.take_item and cmd.take_bells are refused, because they change what the town or the player has.
+What it means: A setting whose "scope" is "client" is the player's own. It may decide only what that player sees or hears. In an event that read one with settings.get, cmd.send_letter, cmd.give_item, cmd.take_item, cmd.take_bells and cmd.set_weather are refused, because they change what the town or the player has.
 
 How to fix it: If the setting decides what a letter says, what is given or taken, or when, take "scope": "client" off it: it is then a world setting, and a friend who visits runs the host's value. If it only decides what the player sees, read it in the event that shows the line, not in the one that sends, gives or takes. Trying again does not help.
 
@@ -4225,6 +5454,32 @@ Fixed (main.lua):
 cmd.set_shop_open("flower", true)
 ```
 
+### command-picture
+
+**A picture the player cannot wear**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    set_hat: there is no picture "hats/stripes.png" in this mod
+    set_hat: the picture must be 32 x 32 pixels
+    set_hat: the picture has more than 16 colours
+    set_hat: every pixel of the picture must be opaque
+    set_hat: the picture is not a PNG the game reads
+    set_hat: the picture is larger than 65536 bytes
+    set_shirt: there is no picture "shirts/stripes.png" in this mod
+
+What it means: cmd.set_hat and cmd.set_shirt read their picture from the mod's own files at the call. The hat and the shirt draw a 32 x 32 picture of at most 16 colours, as an Able Sisters design, so a picture of another size, with more colours or with a see-through pixel is refused. The command returns nil, this message and this code, and the hat or shirt stays as it was.
+
+How to fix it: Save the picture as a 32 x 32 PNG with no transparency and at most 16 colours, inside the mod but outside its textures folder, and pass its path from the top of the mod. Trying again does not help.
+
+Fixed (main.lua):
+
+```
+cmd.set_hat("hats/stripes.png")
+```
+
 ### command-visiting
 
 **Only the town's owner changes a town**
@@ -4236,7 +5491,7 @@ From the game (Mods tab row):
     only the town owner's game can change the town (you are visiting)
     give_item: only the town owner's game can change the town (you are visiting)
 
-What it means: On a visit, send_letter, give_item, take_item and take_bells are refused, because only the town owner's game changes a town or a save. They do not count against the daily caps, and show_line and ask still work.
+What it means: On a visit, send_letter, give_item, take_item, take_bells, save and set_weather are refused, because only the town owner's game changes a town, its weather or a save. They do not count against the daily caps, and show_line and ask still work.
 
 How to fix it: Nothing to fix. Handle the nil return or the failed command_finished, and send it once the player is home.
 
@@ -4325,6 +5580,331 @@ From the game (Mods tab row):
 What it means: Before take_item or take_bells takes anything, the game asks the player in its own words, with the true item, count or amount. The player answered no, or closed the window with no pick. Nothing was taken. The question still counts against the daily cap, so a mod cannot ask again and again.
 
 How to fix it: Nothing to fix. Carry on without the item or the Bells, and do not ask again in the same event.
+
+### command-not-ready
+
+**No save to write yet**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    no save is loaded yet, or the page is replacing the save
+
+What it means: cmd.save() writes the player's own save, so it waits for one. Before the player's save has loaded, or while the page is restoring, importing or resetting the save, it is refused. It arrives in command_finished and does not count against the daily cap.
+
+How to fix it: Nothing to fix. Try again from a later event, once the player is playing.
+
+### command-indoors
+
+**A save only outdoors in the town**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    the game saves only outdoors in the town, where the player could save at Gyroid
+
+What it means: cmd.save() writes the town where the player could save at Gyroid: outdoors in their own town. Inside a house the furniture still holds the items kept in its drawers and wardrobes, and the save would have that house with its storage empty, so a save in a house, a shop, the museum or the train is refused. It arrives in command_finished and does not count against the daily cap.
+
+How to fix it: Save from scene_entered when the player is back outdoors, or tell the player with cmd.show_line that the game saves outdoors.
+
+Fixed (main.lua):
+
+```
+on("command_finished", function(e)
+  if e.code == "command-indoors" then cmd.show_line("Step outside to save.") end
+end)
+```
+
+### command-busy
+
+**The player is busy**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    the player is not in free control (a menu, a talk, a cutscene, a door or a scene change)
+    the game already settled this scene for a save; try after the next change of scene
+    react: the player is not free (a menu, a talk, a message, a door, a cutscene or a scene change)
+
+What it means: cmd.save() and cmd.react() run only while the player is free. cmd.save() writes only while the player walks or stands in free control, as Gyroid needs: in a menu, a talk, a cutscene, a door, a tool swing or a scene change it is refused, and right after the game itself settled this scene for a save that did not finish, it is refused until the next change of scene, so no item is written twice. That refusal arrives in command_finished and does not count against the daily cap. cmd.react asks the game at the call: no menu, no talk or message window, no door, no cutscene and no scene change. An action the player just started counts too, so cmd.react in a player_acted handler gets this code, and so does a second call while the first reaction plays. The command returns nil, this message and this code, and nothing plays. It does not count against the minute's reactions.
+
+How to fix it: Try again from a later moment, for example a timer or the next press of the button. Calling it in a loop does not help: the player stays busy until the game lets them go.
+
+### command-dream
+
+**A dream is never saved**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    a dream town is never saved
+
+What it means: In a dream town from the Dream Suite the player's own save is not the town they stand in, so cmd.save() is refused. It arrives in command_finished and does not count against the daily cap.
+
+How to fix it: Nothing to fix. Save after the player wakes up.
+
+### command-too-soon
+
+**A mod saved a moment ago**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    save: a mod saved less than 10 seconds ago
+    save: this mod's last save is still waiting to be made
+
+What it means: Two saves by mods, of any mods together, are at least 10 seconds apart, and only one of a mod's saves waits at a time. A save asked for sooner is refused at the call. A save the game refused does not start the wait. A save that found nothing changed does.
+
+How to fix it: Do not save in a loop or on a timer of your own. One save per press of a button, or per event that changed something, is plenty.
+
+### command-save-failed
+
+**The save file could not be written**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    the save file could not be written; the town in play is unchanged
+
+What it means: The game tried to write the save and the write failed, for example when the browser's storage is full. The town being played is unchanged. It does not count against the daily cap, but it starts the wait between saves.
+
+How to fix it: Tell the player with cmd.show_line, and try again later. Do not retry at once.
+
+### command-sound-cap
+
+**Too many sounds in a minute**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    play_sound: at most 10 sounds a minute for each mod
+
+What it means: A mod may play at most 10 sounds in any minute of the player's real clock, counting the ones still waiting to play, so a mod cannot fill the game with noise.
+
+How to fix it: Play a sound for a moment that matters, not on every event. Try again a little later.
+
+Bad (main.lua):
+
+```
+on('hour_changed', function() for i = 1, 20 do cmd.play_sound('page') end end)
+```
+
+Fixed (main.lua):
+
+```
+on('hour_changed', function() cmd.play_sound('item_get') end)
+```
+
+### command-no-sound
+
+**An NES game holds the sound**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    the game's sound is in use by an NES game
+
+What it means: While the player plays an NES game the sound belongs to it, so a mod's sound is not played. It arrives in command_finished and does not count against the minute.
+
+How to fix it: Nothing to fix. Play it again from a later event if it still matters.
+
+### command-weather
+
+**The game would not have that weather today**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    set_weather: the game never has that weather on this date
+    set_weather: today's event sets the weather
+    set_weather: the player's first day of work for Nook stays dry
+
+What it means: cmd.set_weather allows only weather the game itself could roll that day. Rain falls from February 25 to November 15 and snow from November 1 to February 24, light or heavy, and neither on the days the game keeps clear (January 1 to 7, April 1 to 8, April 20, October 31 and December 31). Clear is always allowed. On an event day the event's weather holds, and the player's first day of work for Nook never rains. A refused change does not count against the daily cap.
+
+How to fix it: Check the date before you ask, with game.town().month and day, or ask for clear. Try again on another day: the rules follow the date.
+
+Fixed (main.lua):
+
+```
+local t = game.town()
+local kind = (t.month == 12 or t.month <= 2) and "snow" or "rain"
+local id, why, code = cmd.set_weather(kind)
+if not id then log("no weather:", code) end
+```
+
+### command-cannot-react
+
+**The game did not take the reaction**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    react: the game did not take it (a reaction plays only while standing, walking or running)
+
+What it means: A reaction plays only while the player stands, walks or runs, the same as one from the reactions bar. Sitting, lying in bed, swinging a tool, holding furniture or anything more important (a talk, a door, a bee) makes the game say no. It does not count against the minute's reactions.
+
+How to fix it: Check game.player().state first: react when it is "standing", "walking" or "running".
+
+Bad (main.lua):
+
+```
+cmd.react("hooray")
+```
+
+Fixed (main.lua):
+
+```
+local p = game.player()
+if p and (p.state == "standing" or p.state == "walking" or p.state == "running") then cmd.react("hooray") end
+```
+
+### command-minute-cap
+
+**Too many reactions this minute**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    react: at most 10 a minute for each mod
+
+What it means: A mod may play 10 reactions in one minute of the game clock, so it cannot keep a player reacting in a friend's town or The City. Reactions the game refused do not count.
+
+How to fix it: React to moments, not in a loop. Try again in the next minute.
+
+### command-not-mod-room
+
+**Not inside a mod building**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    seat_player: the player is not inside a mod building
+    the player left the room
+
+What it means: The interior commands sell, seat_player, set_camera and keeper_say work only while the player is inside a mod building. A seat walk or a keeper line that was still going when the player left ends with this code in command_finished.
+
+How to fix it: Call them from keeper_talked, keeper_answered or furniture_used, which only come inside a room, or from scene_entered when e.building is yours.
+
+Fixed (main.lua):
+
+```
+on("scene_entered", function(e)
+  if e.building == "yourname.my-mod:shop" then cmd.set_camera("counter") end
+end)
+```
+
+### command-no-talk
+
+**A sale outside a keeper talk**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    sell: a sale happens in a talk with the keeper (keeper_talked, keeper_answered or a furniture_used check)
+
+What it means: cmd.sell is the till of a keeper's talk: the player has said yes to the keeper. Outside a talk nobody agreed to anything, so it is refused. A service may also be settled while this mod's own fitting is open (cmd.set_look with fitting), the salon's till after the chair.
+
+How to fix it: Sell in the keeper_answered handler that answers your offer, then say the line the result calls for.
+
+Fixed (main.lua):
+
+```
+on("keeper_answered", function(e)
+  if e.choice ~= 1 then return "Maybe next time!" end
+  local ok, why, code = cmd.sell{ item = "0x2830", price = 120 }
+  if ok then return "Thanks!" end
+  if code == "command-cannot-pay" then return "You are a little short." end
+  return "Your pockets are full."
+end)
+```
+
+### command-cannot-pay
+
+**The player cannot pay**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    sell: the player's wallet and Bell bags fall short
+
+What it means: The wallet and the Bell bags in the pockets together hold less than the price. Nothing was taken and nothing was given.
+
+How to fix it: Say so in the keeper's line. game.can_pay(price) asks the same question before you offer.
+
+### command-price
+
+**Sold below what Nook pays**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    sell: the price is below what Nook pays for it
+
+What it means: A shop may not sell an item for less than Nook's store buys it back for, or a player could make Bells by buying from one and selling to the other.
+
+How to fix it: Raise the price. Nook pays a quarter of an item's price in his store.
+
+### command-sale-failed
+
+**The till could not finish the sale**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    sell: the till could not finish the sale, nothing was taken
+
+What it means: cmd.sell checked the price and the money, and the till still could not finish: no player was up, or a mod item could not go into the pockets (its mod is switched off, or this is not the player's own town). Nothing was taken and nothing was given.
+
+How to fix it: Say so in the keeper's line and let the player try again later.
+
+### command-not-seated
+
+**The player is not in the seat**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    no seat stands at that unit
+    the player did not end up in the seat
+
+What it means: cmd.seat_player found no seat at that unit of the room, or the player did not end up in it (a bee, a pitfall or anything else took them away first).
+
+How to fix it: Check the seat's unit (x 0 to 15 from the west wall, z 0 to 15 from the north wall) and its facing. Try again once the player is free.
+
+### command-in-use
+
+**One at a time**
+
+Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
+
+From the game (Mods tab row):
+
+    seat_player: a seat walk is already under way
+    keeper_say: the keeper is already saying a line
+    show_picker: a picker is already open
+    set_look: another mod has a fitting open
+    close_building: too many doors are shut at once
+
+What it means: One seat walk, one keeper line, one picker panel and one fitting at a time. Wait for the one before to finish: its command_finished or its picker_changed with done.
+
+How to fix it: Start the next one from the handler that hears the last one end.
 
 ## Timers
 
@@ -5146,7 +6726,7 @@ Registry codes: `modset_mismatch`
 
 What it means: A friend visit starts only when both towns run the same World mods that count for visits, in the same versions and order. The message names what differs.
 
-How to fix it: Make the World mods match in Settings, Mods, or switch them off and restart. A World mod counts when it has "textures", "shops" or "items" content, and a Just you mod never counts. See the multiplayer guide for the full rule (https://playaconline.com/modding/guides/multiplayer/).
+How to fix it: Make the World mods match in Settings, Mods, or switch them off and restart. A World mod counts when it has "textures", "textures_hd", "shops", "items", "buildings" or "villagers" content, and a Just you mod never counts. See the multiplayer guide for the full rule (https://playaconline.com/modding/guides/multiplayer/).
 
 ### visit-lend-failed
 

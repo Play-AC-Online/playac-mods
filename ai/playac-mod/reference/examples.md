@@ -1121,3 +1121,342 @@ end)
   ]
 }
 ```
+
+
+## example.button-tricks
+
+Repository: https://github.com/Play-AC-Online/playac-example-button-tricks (tag v1.0.0)
+
+### example.button-tricks/README.md
+
+```
+# Button Tricks
+
+A World mod (`"scope": "world"`) with one script, `main.lua`, on the D-pad,
+anywhere in town:
+
+- **Right**: a striped, spotted or checked hat and shirt of the mod's own
+  (`hats/`, `shirts/`), then your own clothes again.
+- **Left**: the weather. Light snow, a blizzard, then clear again. In the rain
+  season it is light rain and a storm.
+- **Up**: a dance, hooray, a pose or thanks. With R held, a spin.
+- **Down**: save the town, then say where you are.
+- **Every fifth thing you do** (a dig, a swing, a door), your character cheers.
+
+Setting the weather changes the town, so the mod is a World mod. It still does
+not count for a friend visit: only a World mod with textures, shops or items
+does, so two friends need not both have it. On a visit, friends see your
+reactions but the game's own hat and shirt: a mod's look draws only on your
+screen. The weather and the save are refused there, as the host's game decides
+them.
+
+## In the game
+
+![look](media/look.webp)
+
+D-pad right: the mod puts its own striped hat and shirt on the player with set_hat and set_shirt. The next press is spots, then checks, then your own clothes.
+
+![blizzard](media/blizzard.webp)
+
+D-pad left reads the weather with game.weather and sets the next with set_weather: here the light snow turns to a blizzard, and the mod says so.
+
+![dance](media/dance.webp)
+
+D-pad up plays a reaction from the reactions bar with react: a dance, then hooray, then a pose. With R held, game.input says so and it is a spin.
+
+![saved](media/saved.webp)
+
+D-pad down saves the town outdoors with cmd.save, then reads game.place to say which acre and square it was saved in.
+
+[![Play the film](media/film.webp)](media/film.mp4)
+
+The film (click the picture): Three looks on D-pad right, light snow on left, a dance, a cheer and a spin on up, a save on down, a blizzard, then five digs with a shovel and the cheer a game minute later.
+
+## The buttons
+
+`button_pressed` gives the button's name: `dpad_right`, `a`, `c_up` and the
+rest. The script keeps one function per D-pad direction in a table, `PRESS`,
+and calls the one pressed. `button_released` is the same for letting go: the
+look plays its sound (`cmd.play_sound("wear")`) then. A mod may play at most
+10 sounds a minute and show 20 lines a game day, so a long go at the buttons
+falls quiet until the next day.
+
+A button is a button however it is played: a key, a controller or the touch
+pad, with the player's own key settings. Nothing reaches a mod while the
+player types.
+
+## Right: the look
+
+`cmd.set_hat` and `cmd.set_shirt` take a picture from the mod's own files: a
+32 x 32 PNG with at most 16 colours and no see-through pixels, the same as an
+Able Sisters design. `nil` gives the player's own back. The pictures sit
+outside a `textures/` folder, since they are not texture replacements.
+
+The game saves nothing about a mod's look, so the pick is kept in
+`store.player` (this player, in their own town) and put back at every
+`scene_entered`, which also runs at the first scene of a session. On a visit or
+in The City `store.player` starts empty, and the look you came in stays on.
+
+## Left: the weather
+
+`game.weather()` says the weather now, `{ kind, intensity }`. The script steps
+from clear to light to heavy and back to clear with `cmd.set_weather`. The game
+allows only weather it could roll on the day, snow from November 1 to
+February 24 and rain from February 25 to November 15, and refuses the rest at
+once with the code `command-weather`, so the script tries snow, then rain. A
+mod may change the weather 4 times a game day, and the game's own weather comes
+back the next day.
+
+## Up: reactions
+
+`cmd.react` plays a reaction from the reactions bar on the player's character,
+the same one friends see. `game.input()` is every button held right now, so
+`game.input().r` tells the script R is down as up is pressed: then it is a
+spin. A reaction needs the player free, so the game refuses one in a talk or
+mid-swing.
+
+## Down: save anywhere
+
+`cmd.save` saves the town as the Autosave setting does, outdoors and in free
+control only, and at most once every 10 seconds for all mods together. It
+returns an id; `command_finished` comes back with that id once the game has
+written the save (`via` is `saved`, or `unchanged` when nothing changed). Then
+`game.place()` gives the acre and the square of the town map the player
+stands on, and the script says it with `cmd.show_line`.
+
+## Every fifth thing: player_acted
+
+`player_acted` fires when the player starts one of the game's actions: a dig,
+a filled hole, a swing of the axe or the net, a cast, a shaken tree, a seat, a
+door. `game.player()` says what the player is doing now and the tool in their
+hand, and the script writes both in the mod log. It counts the actions in
+`store.player` and, on every fifth, sets a timer: the player is busy with the action that just started, so
+`cmd.react("hooray")` waits for `timer_fired` a game minute later. Its own
+cheer comes back as `"reacted"`, which the script leaves out of the count.
+
+## Install
+
+In Play AC Online, open the Mods tab. Button Tricks is in the mod list as an
+official example: install it from there. Or download its ZIP from the
+[cookbook](https://playaconline.com/modding/cookbook/) and add the file in the
+Mods tab.
+
+## Make your own
+
+This repository is one mod, laid out the way the GitHub import wants it:
+`mod.json` at the top, and a tag named for the version in `mod.json`.
+
+1. Copy the repository to your own account.
+2. Change `"id"` in `mod.json` to your own, like `yourname.button-tricks`.
+   Ids that start with `example.` are kept for these examples, so the import
+   refuses them.
+3. Tag the commit with the version, like `v1.0.0`.
+4. Push the commit and the tag. Then, in the game, open **Settings**, then
+   **Mods**, and scroll to **Share a mod**. Sign in, answer the age question
+   and accept the mod rules the first time, and type the code from your
+   authenticator app. **Import from GitHub** shows under the upload form once
+   the code is accepted. Paste `github.com/<you>/<repository>@v1.0.0` there
+   and choose **Import**.
+
+To keep only some buttons, delete their functions and their line in `PRESS`,
+and their permissions and events in `mod.json`. `playac-mod check` tells you
+if anything still points at them.
+
+The modding guide is at [playaconline.com/modding](https://playaconline.com/modding/).
+
+`media/` holds the pictures and the film the cookbook shows, with their
+captions in `media/media.json`. `.playac/screenshots/` holds the listing's
+screenshots.
+
+What goes in the mod's ZIP is decided by the pack rule, the same for
+`playac-mod pack` and the GitHub import:
+
+- Left out: this repository's own files. Those are this `README.md`,
+  `CHANGELOG.md` (it is sent beside the ZIP as the listing's changelog),
+  `LICENSE`, the whole `media/` folder with its pictures, film and
+  `media.json`, and the screenshots (`.playac` starts with a dot). The game
+  ignores the same files in any ZIP.
+- Kept: every other `.json`, `.lua`, `.dds`, `.png`, `.txt` and `.md` file.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+```
+
+### example.button-tricks/main.lua
+
+```lua
+-- Button Tricks: every addition of mod API 1.1, on the D-pad, anywhere in town.
+--
+--   right   the next hat and shirt (cmd.set_hat, cmd.set_shirt), with a sound
+--           as you let go (button_released, cmd.play_sound)
+--   left    the next weather (game.weather, cmd.set_weather)
+--   up      the next reaction, or a spin with R held (cmd.react, game.input)
+--   down    save the town, then say where (cmd.save, command_finished, game.place)
+--   every 5th thing you do, a cheer (player_acted, game.player, cmd.react)
+--
+-- The game logs every refused command in the mod log, so this script does not.
+
+------------------------------------------------------------------ right
+
+local LOOKS = { "stripes", "dots", "checks" }
+
+local function wear(i) -- nil: the player's own hat and clothes
+  local look = LOOKS[i]
+  cmd.set_hat(look and "hats/" .. look .. ".png")
+  cmd.set_shirt(look and "shirts/" .. look .. ".png")
+end
+
+-- The game keeps nothing of a mod's look, so it is put back at every scene.
+-- store.player is empty on a visit or in The City: nil there keeps what is on.
+on("scene_entered", function()
+  local i = store.player.get("look")
+  if i then wear(i) end
+end)
+
+local function next_look()
+  local i = (store.player.get("look") or 0) + 1
+  if i > #LOOKS then i = nil end
+  store.player.set("look", i)
+  wear(i)
+end
+
+------------------------------------------------------------------- left
+
+-- Clear, light, heavy, clear. Snow, or rain on a date the game refuses snow
+-- (only weather it could roll that day is allowed, refused with command-weather).
+local NAMES = { snow = { light = "light snow", heavy = "a blizzard" }, rain = { light = "light rain", heavy = "a storm" } }
+
+local function next_weather()
+  local now = game.weather()
+  local step = now.kind == "clear" and "light" or now.intensity ~= "heavy" and "heavy" or nil
+  local id, why, code, kind
+  if not step then
+    id, why = cmd.set_weather("clear")
+  else
+    for _, k in ipairs({ "snow", "rain" }) do
+      kind = k
+      id, why, code = cmd.set_weather(k, step)
+      if code ~= "command-weather" then break end
+    end
+  end
+  if id then
+    cmd.show_line("The weather was " .. now.kind .. ". Here comes " .. (step and NAMES[kind][step] or "clear sky") .. "!")
+  else
+    cmd.show_line("The weather stays " .. now.kind .. ": " .. why)
+  end
+end
+
+--------------------------------------------------------------------- up
+
+local REACTIONS = { "dance", "hooray", "pose", "thanks" }
+local reaction = 0
+
+local function react()
+  local input = game.input() -- nil while the text editor is open
+  local name = "spin"
+  if not (input and input.r) then
+    reaction = reaction % #REACTIONS + 1
+    name = REACTIONS[reaction]
+  end
+  if cmd.react(name) then cmd.play_sound("choice") end
+end
+
+------------------------------------------------------------------- down
+
+local saving -- the save's id, to know its command_finished
+
+local function save_here()
+  local id, why = cmd.save()
+  if id then saving = id else cmd.show_line("No save here: " .. why) end
+end
+
+on("command_finished", function(e)
+  if e.id ~= saving then return end
+  if not e.ok then
+    cmd.show_line("The save was refused: " .. e.message)
+  else
+    local p, w = game.place(), game.weather() -- a save is only ever outdoors in town
+    cmd.show_line("Town saved in acre " .. p.acre .. ", square " .. p.unit_x .. "-" .. p.unit_z .. ", in " .. w.kind .. " weather.")
+    cmd.play_sound("item_get")
+  end
+end)
+
+---------------------------------------------------------------- buttons
+
+local PRESS = { dpad_right = next_look, dpad_left = next_weather, dpad_up = react, dpad_down = save_here }
+
+on("button_pressed", function(e)
+  if PRESS[e.button] then PRESS[e.button]() end
+end)
+
+-- One button shows button_released: the look's sound plays as you let go.
+on("button_released", function(e)
+  if e.button == "dpad_right" then cmd.play_sound("wear") end
+end)
+
+------------------------------------------------------------ every 5th thing
+
+-- player_acted is the start of one of the game's actions (a dig, a swing, a
+-- door). "reacted" is left out: the cheer would count itself.
+on("player_acted", function(e)
+  if e.action == "reacted" then return end
+  local done = (store.player.get("done") or 0) + 1
+  store.player.set("done", done)
+  local p = game.player() or {} -- nil before a town is loaded
+  log(e.action, "#" .. done, "now", p.state or "?", p.tool or "no tool")
+  -- The player is busy with that action now, so cheer a game minute later.
+  if done % 5 == 0 then timer.after(1, "cheer") end
+end)
+
+on("timer_fired", function(e)
+  if e.name ~= "cheer" then return end
+  local ok, _, code = cmd.react("hooray")
+  if ok then
+    cmd.play_sound("item_get")
+  elseif code == "command-busy" or code == "command-cannot-react" then
+    timer.after(1, "cheer") -- sitting, mid-swing or talking: again in a minute
+  end
+end)
+```
+
+### example.button-tricks/mod.json
+
+```json
+{
+  "schema": 1,
+  "api": 1,
+  "id": "example.button-tricks",
+  "name": "Button Tricks",
+  "version": "1.0.0",
+  "authors": [
+    "Play AC Online"
+  ],
+  "description": "Tricks on the D-pad, anywhere in town. Right puts on a striped, spotted or checked hat and shirt of the mod's own. Left turns the weather to snow, then a blizzard, then clear again (rain and a storm in the rain season). Up dances, cheers or poses, and spins with R held. Down saves the town and tells you where you are. And every fifth thing you do, your character cheers.",
+  "scope": "world",
+  "scripts": {
+    "main": "main.lua",
+    "events": [
+      "scene_entered",
+      "button_pressed",
+      "button_released",
+      "player_acted",
+      "timer_fired",
+      "command_finished"
+    ]
+  },
+  "permissions": [
+    "set_hat",
+    "set_shirt",
+    "set_weather",
+    "react",
+    "save",
+    "play_sound",
+    "show_line"
+  ],
+  "assets_original": true
+}
+```
+
+- `hats/`: 3 binary file(s), not shown
+- `shirts/`: 3 binary file(s), not shown

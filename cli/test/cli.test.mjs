@@ -28,7 +28,8 @@ import { devSteps, main, nodeTooOld, parseArgs, versionLine } from '../bin/playa
  * the build scripts) is skipped in a copy that has none. */
 const SOURCE_ONLY = { skip: !CHECKOUT && 'needs the game\'s source checkout' };
 const BIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../bin/playac-mod.mjs');
-const enc = (s) => (typeof s === 'string' ? new TextEncoder().encode(s) : s);
+/* a contract case's file is text or { "hex": bytes } */
+const enc = (s) => (typeof s === 'string' ? new TextEncoder().encode(s) : s && typeof s.hex === 'string' ? new Uint8Array(Buffer.from(s.hex, 'hex')) : s);
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'playac-mod-'));
 const quiet = async (fn) => {
   const { log, error } = console;
@@ -317,12 +318,37 @@ test('check does not call an item\'s own textures unused', async () => {
   assert.ok(unused('items/old-lantern/tex1_16x32_4f8aaa9bcfcdaf16_$_8.dds'), 'a folder no item names is still unused');
 });
 
+/* cmd.set_hat and cmd.set_shirt read a PNG by the script's own path,
+ * so with either permission a PNG they can wear (32 x 32) is not unused. One
+ * they cannot (another size, or not a PNG) still is, saying why; a stray
+ * .json still is; without the permission any PNG still is (the case
+ * above). */
+test('check does not call a hat or shirt picture unused', async () => {
+  for (const perm of ['set_hat', 'set_shirt']) {
+    const entries = {
+      'mod.json': enc(JSON.stringify({ ...base, api: 1, scripts: { main: 'main.lua', events: ['scene_entered'] }, permissions: [perm] })),
+      'main.lua': enc('on("scene_entered", function() cmd.' + perm + '("hats/stripes.png") end)'),
+      'hats/stripes.png': pngHeader(32, 32),
+      'hats/too_wide.png': pngHeader(33, 32),
+      'art/broken.png': enc('x'),
+      'old/backup.json': enc('{}'),
+    };
+    const r = await checkEntries(entries, { lua: false, items: null });
+    assert.equal(r.ok, true, JSON.stringify(r.problems));
+    const said = (f) => r.warnings.filter((w) => w.file === f && /nothing in mod\.json points at it/.test(w.message)).map((w) => w.message).join(' ');
+    assert.equal(said('hats/stripes.png'), '', `${perm}: a 32 x 32 picture is the script's`);
+    assert.match(said('hats/too_wide.png'), /take only a 32 x 32 PNG \(this is 33 x 32\)/, perm);
+    assert.match(said('art/broken.png'), /not a PNG they can read/, perm);
+    assert.match(said('old/backup.json'), /Name it in "content"/, `${perm}: a stray .json is still unused`);
+  }
+});
+
 /* the CLI's edges. */
 test('the CLI: usage mistakes exit 2, -h and -v, --json always JSON, --port checked', async () => {
   let r = await quiet(() => main(['-h']));
   assert.equal(r.code, 0);
-  for (const c of ['check', 'pack', 'dev', 'help', 'version']) assert.match(r.out, new RegExp(`^  ${c}\\b`, 'm'), `help lists ${c}`);
-  for (const c of ['new', 'types', 'publish', 'status', 'yank', 'unyank', 'logout']) {
+  for (const c of ['new', 'check', 'pack', 'dev', 'help', 'version']) assert.match(r.out, new RegExp(`^  ${c}\\b`, 'm'), `help lists ${c}`);
+  for (const c of ['types', 'publish', 'status', 'yank', 'unyank', 'logout']) {
     assert.doesNotMatch(r.out, new RegExp(`^  ${c}\\b`, 'm'), `help does not list ${c}`);
     assert.equal((await quiet(() => main([c]))).code, 2, `${c} is not a command`);
   }

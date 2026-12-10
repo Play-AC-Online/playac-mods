@@ -9,7 +9,7 @@ matches mod API level 1.
 
 | Folder | What it is |
 |---|---|
-| [`templates/`](templates/) | Starter kits: textures, villager lines, a shop, a script, a [building](templates/building-kit/) and a [villager](templates/villager-kit/). Copy one and edit it. |
+| [`templates/`](templates/) | Starter kits: textures, villager lines, a shop, a script, a [building](templates/building-kit/) and a [villager](templates/villager-kit/), and a building and a villager as 3D models in Blender ([building](templates/building-model-kit/), [villager](templates/villager-model-kit/)). Copy one and edit it. |
 | [`api/`](api/) | The API spec, JSON schemas and Lua types. |
 | [`errors/`](errors/) | Every error a mod can get, with the fix. |
 | [`ai/`](ai/) | Instructions for AI coding assistants. |
@@ -31,20 +31,21 @@ it, or fork it to start from it.
 | [Springtime Town](https://github.com/Play-AC-Online/playac-example-springtime-town) | Textures and villager lines, no code | [`playac-example-springtime-town`](https://github.com/Play-AC-Online/playac-example-springtime-town) | [example.springtime-town-1.0.0.zip](https://github.com/Play-AC-Online/playac-example-springtime-town/releases/download/v1.0.0/example.springtime-town-1.0.0.zip) |
 | [After Hours](https://github.com/Play-AC-Online/playac-example-after-hours) | Nook's at night, an item with its own pictures | [`playac-example-after-hours`](https://github.com/Play-AC-Online/playac-example-after-hours) | [example.after-hours-1.0.0.zip](https://github.com/Play-AC-Online/playac-example-after-hours/releases/download/v1.0.0/example.after-hours-1.0.0.zip) |
 | [Harvest Post](https://github.com/Play-AC-Online/playac-example-harvest-post) | Calendar days, letters, a script with commands and a timer | [`playac-example-harvest-post`](https://github.com/Play-AC-Online/playac-example-harvest-post) | [example.harvest-post-1.0.0.zip](https://github.com/Play-AC-Online/playac-example-harvest-post/releases/download/v1.0.0/example.harvest-post-1.0.0.zip) |
+| [Button Tricks](https://github.com/Play-AC-Online/playac-example-button-tricks) | Buttons, looks, weather, reactions and saves | [`playac-example-button-tricks`](https://github.com/Play-AC-Online/playac-example-button-tricks) | [example.button-tricks-1.0.0.zip](https://github.com/Play-AC-Online/playac-example-button-tricks/releases/download/v1.0.0/example.button-tricks-1.0.0.zip) |
 
 ## Downloads
 
 Every download is a file of a release of a public repository on GitHub. The
 site links them and serves none of them.
 
-- Starter kits, one ZIP each, ready to install: [playac-lines-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-9feab135021e/playac-lines-kit.zip), [playac-script-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-9feab135021e/playac-script-kit.zip), [playac-shop-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-9feab135021e/playac-shop-kit.zip), [playac-texture-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-9feab135021e/playac-texture-kit.zip). They are
+- Starter kits, one ZIP each, ready to install: [playac-building-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-7dc87bef90bf/playac-building-kit.zip), [playac-building-model-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-7dc87bef90bf/playac-building-model-kit.zip), [playac-lines-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-7dc87bef90bf/playac-lines-kit.zip), [playac-script-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-7dc87bef90bf/playac-script-kit.zip), [playac-shop-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-7dc87bef90bf/playac-shop-kit.zip), [playac-texture-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-7dc87bef90bf/playac-texture-kit.zip), [playac-villager-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-7dc87bef90bf/playac-villager-kit.zip), [playac-villager-model-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-7dc87bef90bf/playac-villager-model-kit.zip). They are
   the folders in [`templates/`](templates/), zipped.
-- The AI pack: [playac-mod-ai.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-9feab135021e/playac-mod-ai.zip), for
+- The AI pack: [playac-mod-ai.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-7dc87bef90bf/playac-mod-ai.zip), for
   [an AI assistant](setup/ai-assistant.md).
-- Both are in the release [downloads-9feab135021e](https://github.com/Play-AC-Online/playac-mods/releases/tag/downloads-9feab135021e).
-- The `playac-mod` tool: release 1.0.1 is
-  [playac-mod-1.0.1.tgz](https://github.com/Play-AC-Online/playac-mods/releases/download/cli-v1.0.1/playac-mod-1.0.1.tgz), in the release
-  [cli-v1.0.1](https://github.com/Play-AC-Online/playac-mods/releases/tag/cli-v1.0.1).
+- Both are in the release [downloads-7dc87bef90bf](https://github.com/Play-AC-Online/playac-mods/releases/tag/downloads-7dc87bef90bf).
+- The `playac-mod` tool: release 1.2.0 is
+  [playac-mod-1.2.0.tgz](https://github.com/Play-AC-Online/playac-mods/releases/download/cli-v1.2.0/playac-mod-1.2.0.tgz), in the release
+  [cli-v1.2.0](https://github.com/Play-AC-Online/playac-mods/releases/tag/cli-v1.2.0).
   The list of every published release is [releases.json](https://github.com/Play-AC-Online/playac-mods/releases/download/cli-releases/releases.json).
 - Each example mod's ZIP is a file of the release of its tag, in its own
   repository (the table above).
@@ -55,7 +56,7 @@ You need Node.js 18.17 or newer, and the game running in your browser. The
 game runs from your own disc file: https://playaconline.com/your-disc/
 
 ```bash
-npm install -g https://github.com/Play-AC-Online/playac-mods/releases/download/cli-v1.0.1/playac-mod-1.0.1.tgz
+npm install -g https://github.com/Play-AC-Online/playac-mods/releases/download/cli-v1.2.0/playac-mod-1.2.0.tgz
 git clone https://github.com/Play-AC-Online/playac-example-after-hours.git
 cd playac-example-after-hours
 playac-mod check
@@ -65,8 +66,8 @@ playac-mod pack
 To start your own, copy an example repository or a starter kit in
 [`templates/`](templates/).
 
-That line installs release 1.0.1 from its GitHub release here. Its SHA-256 is
-`daec750ce7c2321b5ba8dd3d200d92377d7028e32b0e4a0dec3124c27e46ad4b`, and [the setup guide](setup/node-and-cli.md#4-install-playac-mod)
+That line installs release 1.2.0 from its GitHub release here. Its SHA-256 is
+`6f3e68f2e80a84dcfb25bfc6860e846f73117b85e4501e0a36f1cda3d0cd2412`, and [the setup guide](setup/node-and-cli.md#4-install-playac-mod)
 shows how to check it. Install the tool only from that address. A package
 named `playac-mod` on the npm registry is not the game's.
 

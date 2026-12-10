@@ -204,9 +204,11 @@ test('the script scan: on() against scripts.events and the events, cmd.* against
   assert.match(w[1].message, /^line 3: on\("dawn"\) names no event the game has\. The game stops your script when it loads and none of it runs\. Its error is: on\(\): unknown event 'dawn'\. The events are villager_talked, day_started, /);
   /* an on() the engine refuses kills the script, so check lists it as a
    * problem; math.random raises where it is called, which stops it too */
-  assert.deepEqual(w.map((x) => !!x.error), [true, true, false, false, true, true]);
-  assert.equal(w[2].message, 'line 5: cmd.ask: "ask" is not in "permissions" in mod.json, so the game refuses every call. Each call returns nil, the reason and the code command-permission. It logs: cmd.ask refused: ask is not in this mod\'s "permissions" in mod.json');
-  assert.match(w[3].message, /^line 7: cmd\.teleport is not a command, so calling it raises an error and the script stops for the session\. The commands are send_letter, give_item, show_line, ask, take_item, take_bells, set_shop_goods, set_shop_open\.$/);
+  /* a command missing from permissions and an unknown command are problems too */
+  assert.deepEqual(w.map((x) => !!x.error), [true, true, true, true, true, true]);
+  assert.equal(w[2].message, 'line 5: cmd.ask: "ask" is not in "permissions" in mod.json, so the game refuses every call. Add "ask" to "permissions". Each call returns nil, the reason and the code command-permission. It logs: cmd.ask refused: ask is not in this mod\'s "permissions" in mod.json');
+  assert.equal(w[3].message, `line 7: cmd.teleport is not a command, so calling it raises an error and the script stops for the session. The commands are ${mods.PERMISSIONS.join(', ')}.`);
+  assert.equal(w[3].unknown, 'teleport');
   assert.equal(w[4].message, 'line 12: math.random is not available: use rng() (seeded, so a reload cannot reroll). The game stops your script where it calls math.random.');
   assert.match(w[5].message, /^line 13: math\.randomseed is not available: use rng\(\)/);
   /* timer.after with no timer_fired in scripts.events is refused by the game every time */
@@ -226,8 +228,20 @@ test('the script scan: on() against scripts.events and the events, cmd.* against
     assert.ok(r.length === 1 && r[0].error && /names no event the game has/.test(r[0].message), old);
   }
   assert.match(scanScript('cmd.set_flag{ key = "a", value = 1 }', ctx)[0].message, /^line 1: cmd\.set_flag is not a command/);
-  /* a command needs only its permission: there is one api level */
+  /* a command needs only its permission */
   assert.deepEqual(scanScript('cmd.show_line "hi"', ctx), []);
+});
+
+test('the script scan: cmd.play_sound with a name sounds.json does not have is warned about', () => {
+  const c = { ...ctx, permissions: ['play_sound'], sounds: ['item_get', 'page'] };
+  assert.deepEqual(scanScript('cmd.play_sound("item_get")\ncmd.play_sound "page"\ncmd.play_sound(name)', c), []);
+  const w = scanScript('cmd.play_sound("ding")\ncmd.play_sound "ding"\ncmd.play_sound( "dong" )', c);
+  assert.equal(w.length, 2, 'once a name');
+  assert.ok(!w[0].error, 'a warning: the call returns nil and the script runs on');
+  assert.equal(w[0].message, 'line 1: cmd.play_sound("ding"): sounds.json has no sound by that name, so the game refuses the call with command-args. The sounds are item_get, page.');
+  assert.match(w[1].message, /^line 3: cmd\.play_sound\("dong"\)/);
+  /* no list (an old vendor folder): not checked */
+  assert.deepEqual(scanScript('cmd.play_sound("ding")', { ...c, sounds: null }), []);
 });
 
 test('the script scan: a handler takes one table', () => {
@@ -240,6 +254,25 @@ test('the script scan: a handler takes one table', () => {
   }
 });
 
+/* a name the tool does not know may be newer than the tool: check says
+ * which API version it knows, once, as a warning, and only then. */
+test('an unknown command or event says the tool may be out of date', async () => {
+  const known = `mod API ${mods.API_MAX}.${mods.API_MINOR}`;
+  const perm = await check({ 'mod.json': js({ ...base, scripts: { main: 'main.lua', events: ['villager_talked'] }, permissions: ['teleport'] }), 'main.lua': enc('') });
+  assert.ok(warned(perm, 'mod.json', new RegExp(`^this playac-mod knows ${known.replace('.', '\\.')}\\. If a command or event above is newer than that, the tool is out of date`)), JSON.stringify(perm.warnings));
+  const call = await check({ 'mod.json': js({ ...base, scripts: { main: 'main.lua', events: ['villager_talked'] } }), 'main.lua': enc('cmd.teleport()') });
+  assert.equal(call.warnings.filter((w) => /is out of date/.test(w.message)).length, 1, JSON.stringify(call.warnings));
+  const fine = await check({ 'mod.json': js({ ...base, scripts: { main: 'main.lua', events: ['villager_talked'] } }), 'main.lua': enc('') });
+  assert.ok(!fine.warnings.some((w) => /is out of date/.test(w.message)), JSON.stringify(fine.warnings));
+  /* an empty or doubled list is refused in the same words, but no newer tool knows more */
+  for (const permissions of [[], ['ask', 'ask']]) {
+    const r = await check({ 'mod.json': js({ ...base, scripts: { main: 'main.lua', events: ['villager_talked'] }, permissions }), 'main.lua': enc('') });
+    assert.ok(!r.warnings.some((w) => /is out of date/.test(w.message)), JSON.stringify(r.warnings));
+  }
+  const ev = await check({ 'mod.json': js({ ...base, scripts: { main: 'main.lua', events: ['rained'] } }), 'main.lua': enc('') });
+  assert.ok(ev.warnings.some((w) => /is out of date/.test(w.message)), JSON.stringify(ev.warnings));
+});
+
 test('check runs the script scan on scripts.main: the mod installs, but a dead script fails check', async () => {
   const man = { ...base, scripts: { main: 'main.lua', events: ['villager_talked'] } };
   const r = await check({ 'mod.json': js(man), 'main.lua': enc('on("villager_talked", function(e) end)\non("day_started", function(e) end)\ncmd.ask{}\nlocal n = math.random(3)') });
@@ -247,7 +280,7 @@ test('check runs the script scan on scripts.main: the mod installs, but a dead s
   assert.equal(r.ok, false, 'the game stops this script at load');
   assert.ok(said(r, 'main.lua', /^line 2: on\("day_started"\) is used, but "day_started" is not in "scripts.events"/), JSON.stringify(r.problems));
   assert.ok(said(r, 'main.lua', /^line 4: math\.random is not available: use rng\(\)/), JSON.stringify(r.problems));
-  assert.ok(warned(r, 'main.lua', /^line 3: cmd\.ask: "ask" is not in "permissions"/));
+  assert.ok(said(r, 'main.lua', /^line 3: cmd\.ask: "ask" is not in "permissions"/), 'a problem, not a warning');
 });
 
 /* ── all stages in one run, JSON positions ── */
@@ -330,10 +363,10 @@ test('a messages folder and the unknown-key rule, as readMod has them', async ()
     ['mod.json', 'mod.json: unknown key "permisions" (did you mean "permissions"?)', 'unknown-key'],
     ['shops.json', 'shops: nook: unknown key "own_good" (did you mean "own_goods"?)', 'unknown-key'],
   ]);
-  /* one api level: a mod.json without "api", or with the next level, is refused */
+  /* a mod.json without "api", or with a level past the newest, is refused */
   const { api: _none, ...noApi } = base;
   assert.ok(said(await check({ 'mod.json': js(noApi) }), 'mod.json', /^"api" must be a whole number/));
-  assert.ok(said(await check({ 'mod.json': js({ ...base, api: 2 }) }), 'mod.json', /^needs a newer game/));
+  assert.ok(said(await check({ 'mod.json': js({ ...base, api: 3 }) }), 'mod.json', /^needs a newer game/));
 });
 
 /* check runs the game's own content rules (mods.js contentProblems,

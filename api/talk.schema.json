@@ -70,10 +70,22 @@
             "description": "Not with villager."
           },
           "villager": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 8,
-            "description": "A villager's name, any case. Not with personality."
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8,
+                "pattern": "^[^:]*$",
+                "description": "A villager's name, any case."
+              },
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z0-9][a-z0-9-]*\\.[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]{0,22}$",
+                "description": "A mod villager's key: its mod's id, a colon and its name in villagers.json (API 1.2)."
+              }
+            ],
+            "description": "A villager's name, any case, or a mod villager's key. Not with personality."
           },
           "season": {
             "enum": [

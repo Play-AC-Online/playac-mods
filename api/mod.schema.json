@@ -31,7 +31,7 @@
       ]
     },
     "api": {
-      "description": "The mod API level the mod is made for. The game checks a mod by the rules of its own level. It runs an older level through shims while that level is supported. Use the newest level.",
+      "description": "The mod API level the mod is made for. The game checks a mod by the rules of its own level. It runs an older level through shims while that level is supported. A level only changes for a breaking change; new names arrive as a minor version of the level (API 1.1), and a mod made for 1.0 still says 1. Use the newest level.",
       "type": "integer",
       "minimum": 1,
       "maximum": 1,
@@ -106,7 +106,8 @@
           "quality-of-life",
           "humor",
           "accessibility",
-          "scripts"
+          "scripts",
+          "buildings"
         ]
       },
       "examples": [
@@ -127,7 +128,7 @@
       ]
     },
     "content": {
-      "description": "What the mod adds, each a path inside the mod: textures, messages, shops, items, letters, calendar and talk. Anything else is refused. textures names a folder, and every other key names one file. Every text shows as written.",
+      "description": "What the mod adds, each a path inside the mod: textures, textures_hd, messages, shops, items, letters, calendar, talk, buildings and villagers. Anything else is refused. textures and textures_hd name a folder, and every other key names one file. Every text shows as written.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -135,6 +136,11 @@
           "type": "string",
           "minLength": 1,
           "description": "A folder with at least one texture file."
+        },
+        "textures_hd": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Since API 1.2. A folder with at least one texture file, named as in textures, that the game reads only while an HD pack is on. Not inside the textures folder, and not holding it."
         },
         "messages": {
           "type": "string",
@@ -165,6 +171,16 @@
           "type": "string",
           "minLength": 1,
           "description": "The talk pools file."
+        },
+        "buildings": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The buildings file. Needs scope world, and a mod id of at most 40 characters."
+        },
+        "villagers": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The villagers file. Needs scope world, and a mod id of at most 40 characters."
         }
       },
       "examples": [
@@ -208,7 +224,7 @@
       ]
     },
     "permissions": {
-      "description": "The commands the mod's script may queue, each once. The game refuses any command the list leaves out. The Mods tab and the moderators' review show what the list lets the mod do. take_item and take_bells let the mod ask the player for items or Bells. The game itself shows the question with the true item and amount, and nothing is taken unless the player says yes. set_shop_goods and set_shop_open change a shop for the day and need scope world. Needs scripts.",
+      "description": "The commands the mod's script may queue, each once. The game refuses any command the list leaves out. The Mods tab and the moderators' review show what the list lets the mod do. take_item and take_bells let the mod ask the player for items or Bells. The game itself shows the question with the true item and amount, and nothing is taken unless the player says yes. save lets the mod save the town where the player could save at Gyroid. play_sound lets the mod play the game's own sound effects, heard only by its own player. set_weather sets the town's weather for the day, and set_shop_goods and set_shop_open change a shop for the day. The three need scope world. set_hat and set_shirt change only how the player's hat or shirt looks on their own screen and work in any mod. react plays one of the reactions on the player's own character and works in any mod. The interior commands script a mod building's keeper and room: sell and close_building need scope world; seat_player, set_camera, keeper_say, show_picker and set_look change only the player and their own screen. Needs scripts.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
@@ -220,8 +236,21 @@
           "ask",
           "take_item",
           "take_bells",
+          "save",
+          "set_weather",
+          "play_sound",
           "set_shop_goods",
-          "set_shop_open"
+          "set_shop_open",
+          "set_hat",
+          "set_shirt",
+          "react",
+          "sell",
+          "seat_player",
+          "set_camera",
+          "keeper_say",
+          "show_picker",
+          "set_look",
+          "close_building"
         ]
       },
       "examples": [
@@ -591,6 +620,50 @@
       }
     },
     {
+      "description": "content.buildings changes the town a visitor sees, so scope must be \"world\".",
+      "if": {
+        "required": [
+          "content"
+        ],
+        "properties": {
+          "content": {
+            "required": [
+              "buildings"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scope": {
+            "const": "world"
+          }
+        }
+      }
+    },
+    {
+      "description": "content.villagers changes the town a visitor sees, so scope must be \"world\".",
+      "if": {
+        "required": [
+          "content"
+        ],
+        "properties": {
+          "content": {
+            "required": [
+              "villagers"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scope": {
+            "const": "world"
+          }
+        }
+      }
+    },
+    {
       "description": "scripts.events may list data_migrated only with a data_version.",
       "if": {
         "required": [
@@ -668,7 +741,14 @@
         "command_finished",
         "question_answered",
         "timer_fired",
-        "villager_answered"
+        "villager_answered",
+        "button_pressed",
+        "button_released",
+        "player_acted",
+        "keeper_talked",
+        "keeper_answered",
+        "furniture_used",
+        "picker_changed"
       ]
     }
   }
