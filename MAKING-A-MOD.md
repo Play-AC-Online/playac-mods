@@ -903,8 +903,9 @@ building in the map editor's Buildings tab.
   columns 0 to 29 the hanging shingle.
   `handbill` is the board notice and letter a town gets the first day the
   building stands.
-- The game holds 8 kinds across every mod you have switched on, in the order
-  of the Mods tab. A kind past them is left out, and a town that placed it
+- The game holds 32 kinds across every mod you have switched on, in the order
+  of the Mods tab. The two shops built into the game take 2, so your mods
+  share 30. A town stands at most 30 buildings, one per acre. A kind past them is left out, and a town that placed it
   keeps it, unused, until the mod is back.
 
 ### A building of your own model

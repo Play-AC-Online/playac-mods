@@ -903,8 +903,8 @@ is `[a-z0-9-]`, 1..23 bytes, starting with a letter or digit (`building-kind`,
 The save holds the key. Renaming a kind or villager is removing it and adding
 another: a town that holds the old key keeps it, unused, until the mod is back.
 
-Slots. The game holds 8 building kinds and 17 mod villagers across every
-enabled mod, given out in load order. A file may name up to 8 kinds or 17
+Slots. The game holds 32 building kinds and 17 mod villagers across every
+enabled mod, given out in load order. A file may name up to 32 kinds or 17
 villagers (`buildings-file`, `villagers-file`); one past the game's slots is
 left out with `buildings-too-many` / `villagers-too-many` on its row (the game
 alone: only it sees every mod).
@@ -926,7 +926,7 @@ Items are `"0x"` and 4 hex digits as a string (`building-item`,
 will not place (money, tickets, fossils and the rest of the shops' list), in
 the same code.
 
-`buildings.json`: `{ "buildings": { "<kind>": { ... } } }`, 1..8 kinds, each an
+`buildings.json`: `{ "buildings": { "<kind>": { ... } } }`, 1..32 kinds, each an
 object (`building-not-object`) of:
 - `name` (required): 1..24 characters on one line (`building-name`).
 - `body` (required, `building-body`): exactly one of
