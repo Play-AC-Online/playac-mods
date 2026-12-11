@@ -984,9 +984,13 @@ arrived in API 1.2.
 }
 ```
 
-- Each villager stands in for a `base` villager of the same species from the
-  villagers list, any case. The save holds the base villager in their place,
-  so a player without the mod, or a GameCube, meets the base villager instead.
+- Each villager is made from a `base` villager of the same species from the
+  villagers list, any case. The save holds a villager of the game in their
+  place: the base, unless the base already lives in the town or stands in for
+  another mod villager there, and then another of the species. A player
+  without the mod, or a GameCube, meets that villager instead. So your
+  villager can share a town with the one they were made from, and two mods can
+  use the same base.
 - A name is at most 8 characters and a catchphrase at most 10. The species is
   one of the game's 32 and the personality one of its six.
 - A look is pictures over the species' body (a body 64 by 32 pixels, up to 8
