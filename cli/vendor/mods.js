@@ -48,7 +48,7 @@
   const BUILDING_SIGN_SIDE = 64;
   const BUILDING_WALL_HEIGHT = 128;
   const BUILDING_WALL_WIDTH = 64;
-  const BUILDINGS_MAX = 8;
+  const BUILDINGS_MAX = 32;
   const CALENDAR_MAX = 16;
   const DATA_VERSION_MAX = 1000000;
   const DEF_KEY_MAX = 64;

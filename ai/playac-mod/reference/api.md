@@ -72,7 +72,7 @@ Reserved keys, refused: `game`, `save`. Top-level keys reserved for planned feat
 - A cycle through an optional dependency never stops a mod from loading. When every mod left to place waits for another, the earliest of them in the player's order whose needed dependencies are all placed loads next. It loads before the optional dependencies it was waiting for, and they load after it. Such a dependency is still present. remote.version and remote.call work in events. Only the promise that it loads first is dropped for that one mod, so its main chunk must not count on the dependency. A cycle made only of needed dependencies is still refused.
 - content.buildings and content.villagers require scope world, and a mod id of at most 40 characters (defs.mod_id_bytes).
 - A building kind or a villager is named by its key, <mod id>:<name>, which is what the save holds. The name is lowercase letters, digits and dashes, starting with a letter or digit, at most 23 characters, unique in its file. Renaming one is removing it and adding another: a town that held the old key keeps it, unused, until the mod with that key is back.
-- The game holds 8 building kinds and 17 mod villagers across every enabled mod. Two of the building kinds are the shops built into the game, which load first, so players' mods share 6. They are given out in load order: a kind or villager past the last is left out, named on its mod's row, and a town that holds it keeps it, unused.
+- The game holds 32 building kinds and 17 mod villagers across every enabled mod. Two of the building kinds are the shops built into the game, which load first, so players' mods share 30. A town stands at most 30 buildings, one per acre. They are given out in load order: a kind or villager past the last is left out, named on its mod's row, and a town that holds it keeps it, unused.
 
 ## Files
 
@@ -761,7 +761,7 @@ Schema:
 
 ### buildings (`content.buildings`)
 
-New buildings a player places in the map editor, each a kind named by its key, <mod id>:<kind>. A body is the tailor's shell with your colors and sign, or your own model with its own footprint. A building has layouts (how it stands in an acre, each at its anchor tile), hours, a keeper, a room with furniture, a map label and an opening notice. What the keeper says and does is the mod's script. Needs scope world: a visitor meets the building, so the mod counts for visits. The game holds 8 kinds across all mods, in load order, and the two shops built into the game take 2 of them first, so players' mods share 6. Every file a building names must be in the mod. A town keeps a placed building whose mod is gone, unused, until the mod is back. (since api 1)
+New buildings a player places in the map editor, each a kind named by its key, <mod id>:<kind>. A body is the tailor's shell with your colors and sign, or your own model with its own footprint. A building has layouts (how it stands in an acre, each at its anchor tile), hours, a keeper, a room with furniture, a map label and an opening notice. What the keeper says and does is the mod's script. Needs scope world: a visitor meets the building, so the mod counts for visits. The game holds 32 kinds across all mods, in load order, and the two shops built into the game take 2 of them first, so players' mods share 30. A town stands at most 30, one per acre. Every file a building names must be in the mod. A town keeps a placed building whose mod is gone, unused, until the mod is back. (since api 1)
 
 Schema:
 
@@ -1311,7 +1311,7 @@ Schema:
         },
         "description": "A building kind, by its name: the key is <mod id>:<name>."
       },
-      "description": "Required: 1 to 8 building kinds by name (lowercase letters, digits and dashes, 1 to 23)."
+      "description": "Required: 1 to 32 building kinds by name (lowercase letters, digits and dashes, 1 to 23)."
     }
   }
 }
@@ -1319,7 +1319,7 @@ Schema:
 
 ### villagers (`content.villagers`)
 
-New villagers, each named by its key, <mod id>:<name>, who move in like any other. A villager stands in for a base villager of the same species: the save holds the base villager in its place, so a player without the mod, or a GameCube, meets the base villager with this one's memories. A look is pictures over the species' body or a model rigged to its skeleton. Talk pools (talk.json) find a mod villager by its name or its key. Needs scope world: a visitor meets the villager, so the mod counts for visits. The game holds 17 mod villagers across all mods, in load order. (since api 1)
+New villagers, each named by its key, <mod id>:<name>, who move in like any other. A villager stands in for a villager of the game of the same species: the save holds that villager in its place, its base when the base is not already in the town or standing in for another mod villager there, otherwise another of the species, so a player without the mod, or a GameCube, meets that villager with this one's memories. A look is pictures over the species' body or a model rigged to its skeleton. Talk pools (talk.json) find a mod villager by its name or its key. Needs scope world: a visitor meets the villager, so the mod counts for visits. The game holds 17 mod villagers across all mods, in load order. (since api 1)
 
 Schema:
 
@@ -2046,7 +2046,7 @@ Each mod runs in its own Lua 5.4 state with only these standard libraries. It ta
 | `defs.mod_id_bytes` | 40 bytes | The longest mod id a mod with buildings or villagers may have: its id is the first part of every key it owns. |
 | `defs.local_bytes` | 23 bytes | The longest building kind or villager name inside a mod (the part of the key after the colon). |
 | `defs.key_bytes` | 64 bytes | The longest building or villager key, mod id, colon and name. It is what the save holds. |
-| `buildings.total` | 8 kinds | Building kinds in one mod, and across every enabled mod together: the game has eight building slots, given out in load order. The two shops built into the game, The Pampered Paw and the flower shop, load first and take two, so players' mods share the other six. A kind past the last slot is left out and named on its mod's row. |
+| `buildings.total` | 32 kinds | Building kinds in one mod, and across every enabled mod together: the game has 32 building slots, given out in load order. The two shops built into the game, The Pampered Paw and the flower shop, load first and take two, so players' mods share the other 30. A town stands at most 30 buildings, one per acre. A kind past the last slot is left out and named on its mod's row. |
 | `buildings.name_chars` | 24 characters | A building's name, on one line. |
 | `buildings.label_chars` | 16 characters | A building's label on the town map. |
 | `buildings.layouts` | 8 layouts | Layouts one building kind offers the map editor. |

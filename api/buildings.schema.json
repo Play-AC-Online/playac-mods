@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://playaconline.com/schemas/buildings.schema.json",
   "title": "Play AC Online buildings file",
-  "description": "New buildings a player places in the map editor, each a kind named by its key, <mod id>:<kind>. A body is the tailor's shell with your colors and sign, or your own model with its own footprint. A building has layouts (how it stands in an acre, each at its anchor tile), hours, a keeper, a room with furniture, a map label and an opening notice. What the keeper says and does is the mod's script. Needs scope world: a visitor meets the building, so the mod counts for visits. The game holds 8 kinds across all mods, in load order, and the two shops built into the game take 2 of them first, so players' mods share 6. Every file a building names must be in the mod. A town keeps a placed building whose mod is gone, unused, until the mod is back. Generated from the mod API spec (https://playaconline.com/schemas/api.json). Do not edit by hand. Reference: https://playaconline.com/modding/reference/files/#buildings",
+  "description": "New buildings a player places in the map editor, each a kind named by its key, <mod id>:<kind>. A body is the tailor's shell with your colors and sign, or your own model with its own footprint. A building has layouts (how it stands in an acre, each at its anchor tile), hours, a keeper, a room with furniture, a map label and an opening notice. What the keeper says and does is the mod's script. Needs scope world: a visitor meets the building, so the mod counts for visits. The game holds 32 kinds across all mods, in load order, and the two shops built into the game take 2 of them first, so players' mods share 30. A town stands at most 30, one per acre. Every file a building names must be in the mod. A town keeps a placed building whose mod is gone, unused, until the mod is back. Generated from the mod API spec (https://playaconline.com/schemas/api.json). Do not edit by hand. Reference: https://playaconline.com/modding/reference/files/#buildings",
   "type": "object",
   "required": [
     "buildings"
@@ -547,7 +547,7 @@
         },
         "description": "A building kind, by its name: the key is <mod id>:<name>."
       },
-      "description": "Required: 1 to 8 building kinds by name (lowercase letters, digits and dashes, 1 to 23)."
+      "description": "Required: 1 to 32 building kinds by name (lowercase letters, digits and dashes, 1 to 23)."
     }
   }
 }

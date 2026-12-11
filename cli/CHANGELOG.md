@@ -7,6 +7,12 @@ A version is MAJOR.MINOR.PATCH. The middle number goes up when the rules, the
 API level or a command changes. The last number goes up for fixes. A release
 never changes after it is listed.
 
+## 1.2.1
+
+- `check` takes up to 32 building kinds across your mods, up from 8. The two
+  shops built into the game take two of them, so your mods share 30. A town
+  stands at most 30 buildings, one per acre.
+
 ## 1.2.0
 
 - `check` reads mod API 1.2. A mod that uses the names below still says

@@ -2998,17 +2998,17 @@ Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Sh
 
 In the game page (install, check tool):
 
-    buildings: "buildings" must be an object of 1 to 8 building kinds
+    buildings: "buildings" must be an object of 1 to 32 building kinds
 
 From the mod list (upload):
 
-    buildings: "buildings" must be an object of 1 to 8 building kinds
+    buildings: "buildings" must be an object of 1 to 32 building kinds
 
 From the game (Mods tab row):
 
-    buildings: "buildings" must be an object of 1 to 8 building kinds
+    buildings: "buildings" must be an object of 1 to 32 building kinds
 
-What it means: A buildings file is one object, "buildings", whose keys are your building kinds' names and whose values are the kinds: 1 to 8 of them.
+What it means: A buildings file is one object, "buildings", whose keys are your building kinds' names and whose values are the kinds: 1 to 32 of them.
 
 How to fix it: Write { "buildings": { "salon": { ... } } }.
 
@@ -3497,9 +3497,9 @@ Seen in: Mods tab, on the mod's row after a restart.
 
 From the game (Mods tab row):
 
-    buildings: more than 8 building kinds across the enabled mods, this one left out: bean.tea:salon
+    buildings: more than 32 building kinds across the enabled mods, this one left out: bean.tea:salon
 
-What it means: The game holds 8 building kinds across all your switched-on mods, given out in the order of the Mods tab. This kind came after the last one, so it is left out. A town that placed it keeps it, unused.
+What it means: The game holds 32 building kinds across all your switched-on mods, given out in the order of the Mods tab. This kind came after the last one, so it is left out. A town that placed it keeps it, unused.
 
 How to fix it: Switch off a mod with buildings you do not use, or move this mod higher in the list, then restart.
 
