@@ -1,0 +1,32 @@
+{
+  "_comment": "The retail textures and palettes a .acm may name as disc:<symbol>. Names and sizes only, never a byte: the engine fills them from the player's own disc. The engine's table is the game engine; test/acm.test.mjs holds the two equal.",
+  "textures": {
+    "obj_s_tailor_1_tex_txt": { "format": "ci4", "width": 64, "height": 64, "palette": "obj_s_tailor_pal", "winter": "obj_w_tailor_1_tex_txt" },
+    "obj_s_tailor_2_tex_txt": { "format": "ci4", "width": 64, "height": 64, "palette": "obj_s_tailor_pal", "winter": "obj_w_tailor_2_tex_txt" },
+    "obj_s_tailor_3_tex_txt": { "format": "ci4", "width": 64, "height": 64, "palette": "obj_s_tailor_pal", "winter": "obj_w_tailor_3_tex_txt" },
+    "obj_w_tailor_1_tex_txt": { "format": "ci4", "width": 64, "height": 64, "palette": "obj_w_tailor_pal", "winter": "" },
+    "obj_w_tailor_2_tex_txt": { "format": "ci4", "width": 64, "height": 64, "palette": "obj_w_tailor_pal", "winter": "" },
+    "obj_w_tailor_3_tex_txt": { "format": "ci4", "width": 64, "height": 64, "palette": "obj_w_tailor_pal", "winter": "" },
+    "int_kon_tubo_yoko2_tex": { "format": "ci4", "width": 32, "height": 32, "palette": "int_kon_tubo_pal", "winter": "" },
+    "int_sum_clbed02_pillow": { "format": "ci4", "width": 32, "height": 32, "palette": "int_sum_clbed02_pal", "winter": "" },
+    "int_sum_liccasofa_backside_txt": { "format": "ci4", "width": 16, "height": 16, "palette": "int_sum_liccasofa_pal", "winter": "" },
+    "int_sum_liccasofa_front_txt": { "format": "ci4", "width": 32, "height": 64, "palette": "int_sum_liccasofa_pal", "winter": "" },
+    "int_sum_liccasofa_frontside_txt": { "format": "ci4", "width": 16, "height": 32, "palette": "int_sum_liccasofa_pal", "winter": "" },
+    "int_sum_liccasofa_side_txt": { "format": "ci4", "width": 16, "height": 48, "palette": "int_sum_liccasofa_pal", "winter": "" },
+    "int_sum_whi_chest01_back_tex_txt": { "format": "ci4", "width": 16, "height": 48, "palette": "int_sum_whi_chest01_pal", "winter": "" },
+    "int_sum_whi_chest01_front_tex_txt": { "format": "ci4", "width": 32, "height": 48, "palette": "int_sum_whi_chest01_pal", "winter": "" },
+    "int_sum_whi_chest01_top_tex_txt": { "format": "ci4", "width": 16, "height": 32, "palette": "int_sum_whi_chest01_pal", "winter": "" },
+    "int_sum_whi_lanp_stand_tex": { "format": "ci4", "width": 16, "height": 48, "palette": "int_sum_whi_lanp_pal", "winter": "" },
+    "int_sum_whi_mirror_up_tex": { "format": "ci4", "width": 16, "height": 16, "palette": "int_sum_whi_mirror_pal", "winter": "" }
+  },
+  "palettes": {
+    "obj_s_tailor_pal": { "count": 16, "winter": "obj_w_tailor_pal" },
+    "obj_w_tailor_pal": { "count": 16, "winter": "" },
+    "int_kon_tubo_pal": { "count": 16, "winter": "" },
+    "int_sum_clbed02_pal": { "count": 16, "winter": "" },
+    "int_sum_liccasofa_pal": { "count": 16, "winter": "" },
+    "int_sum_whi_chest01_pal": { "count": 16, "winter": "" },
+    "int_sum_whi_lanp_pal": { "count": 16, "winter": "" },
+    "int_sum_whi_mirror_pal": { "count": 16, "winter": "" }
+  }
+}

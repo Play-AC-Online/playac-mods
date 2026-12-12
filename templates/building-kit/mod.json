@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "api": 1,
+  "id": "yourname.my-building",
+  "name": "My Building",
+  "version": "1.0.0",
+  "authors": ["yourname"],
+  "description": "A sewing shop a player places in the map editor: the tailor's shell in my own colours and sign, a room of my own, and a keeper who greets you by name.",
+  "scope": "world",
+  "tags": ["buildings"],
+  "content": {
+    "buildings": "buildings.json",
+    "messages": "messages.json"
+  },
+  "scripts": {
+    "main": "main.lua",
+    "events": ["keeper_talked"]
+  },
+  "assets_original": true
+}

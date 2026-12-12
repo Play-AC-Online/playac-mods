@@ -1,0 +1,14 @@
+[
+  {"name":"cursor","title":"The menu cursor's tick"},
+  {"name":"menu_close","title":"A menu closing"},
+  {"name":"page","title":"The message window turning a page"},
+  {"name":"choice","title":"A choice box opening"},
+  {"name":"light_on","title":"A light switched on"},
+  {"name":"light_off","title":"A light switched off"},
+  {"name":"item_get","title":"The jingle of getting an item"},
+  {"name":"dig_up","title":"Something dug up"},
+  {"name":"tool_get","title":"Taking out a tool"},
+  {"name":"tool_break","title":"A tool breaking"},
+  {"name":"eat","title":"Eating fruit"},
+  {"name":"wear","title":"Changing clothes"}
+]
