@@ -585,6 +585,17 @@ shop, and a field a shop does not have is left out by one rule.
   queue, which also holds during an action just started and a reaction
   playing), `command-cannot-react` (the game refused: only from standing,
   walking or running). Allowed on a visit and in The City; in visit_scope.
+- Lua: `hold_tool(tool)`, permission `hold_tool` (api 3), any scope: `tool` is
+  `axe`, `net`, `rod`, `shovel`, `umbrella` or nil. The pocket menu's own change:
+  the equipment and the first NORMAL pocket slot of that kind trade places (nil:
+  the first empty slot), and the player actor's own item change loads it. Set at
+  the call: `true`, or `nil, message, code`: `command-args` (another word),
+  `command-busy` (not free, or not standing, walking or running, or the pockets
+  could not open now), `command-indoors` (the scene keeps tools in the pockets),
+  `command-not-held` (no such tool in the pockets), `command-no-room` (nil with
+  full pockets). Refused in The City (`command-city`), allowed on a visit (the
+  pockets are the visitor's own); in visit_scope. `game.pockets()` entries add
+  `tool` (api 3), the word `game.player().tool` uses.
 - Player: `game.player` adds `x, y, z` (world units), `angle` (degrees, 0
   south, 90 east), `acre { x, z }` (town only), `scene` (scenes.json name),
   `tool` (axe, net, rod, shovel, umbrella or nil) and `state` (standing,
@@ -1104,7 +1115,8 @@ a restart in developer mode.
   the engine holds the City lock, see "Mod items"). Docs must say exactly this.
 - Mod commands (cmd.*) but `set_hat`, `set_shirt` and `react` are refused in
   The City (`nil, message, "command-city"`). Those three change only the
-  player's own character and run there and on a visit. Visiting a friend's town, the commands that change a
+  player's own character and run there and on a visit. `hold_tool` is refused
+  in The City and runs on a visit. Visiting a friend's town, the commands that change a
   town or a save (`send_letter`, `give_item`, `take_item`, `take_bells`, `save`, `set_weather`) are refused (`command-visiting`); only the town owner's game runs them.
 - Taking: `cmd.take_item{ item, count? }` and `cmd.take_bells{ amount }`
   never take on the script's word. The ENGINE writes the question
