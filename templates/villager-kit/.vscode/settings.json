@@ -53,6 +53,42 @@
         "/villagers.json"
       ],
       "url": "https://playaconline.com/schemas/villagers.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/language/language.json"
+      ],
+      "url": "https://playaconline.com/schemas/language.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/language/ui.json"
+      ],
+      "url": "https://playaconline.com/schemas/language-ui.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/language/rewrites.json"
+      ],
+      "url": "https://playaconline.com/schemas/language-rewrites.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/language/message.json",
+        "/language/string.json",
+        "/language/select.json",
+        "/language/super.json",
+        "/language/superz.json",
+        "/language/ps.json",
+        "/language/psz.json",
+        "/language/mail.json",
+        "/language/maila.json",
+        "/language/mailb.json",
+        "/language/mailc.json",
+        "/language/npc_name.json",
+        "/language/item.json"
+      ],
+      "url": "https://playaconline.com/schemas/language-text.schema.json"
     }
   ],
   "Lua.runtime.version": "Lua 5.4",
