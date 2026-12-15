@@ -594,8 +594,10 @@ shop, and a field a shop does not have is left out by one rule.
   could not open now), `command-indoors` (the scene keeps tools in the pockets),
   `command-not-held` (no such tool in the pockets), `command-no-room` (nil with
   full pockets). Refused in The City (`command-city`), allowed on a visit (the
-  pockets are the visitor's own); in visit_scope. `game.pockets()` entries add
-  `tool` (api 3), the word `game.player().tool` uses.
+  pockets are the visitor's own); in visit_scope. A lent mod is refused at home,
+  at the call (`command-lent-home`). `game.pockets()` entries add `tool` (api 3),
+  the word `game.player().tool` uses, nil for a wrapped present or an errand's
+  item, which `hold_tool` never takes.
 - Player: `game.player` adds `x, y, z` (world units), `angle` (degrees, 0
   south, 90 east), `acre { x, z }` (town only), `scene` (scenes.json name),
   `tool` (axe, net, rod, shovel, umbrella or nil) and `state` (standing,

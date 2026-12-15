@@ -1393,7 +1393,7 @@ end)
 
 | | |
 |---|---|
-| `game.pockets()` | the held items only, in slot order: `{ { slot, item, mod_item, tool }, ... }`, `slot` 1 to 15, `{}` when the pockets are empty. `tool` is `"axe"`, `"net"`, `"rod"`, `"shovel"` or `"umbrella"` for a tool, the same word `game.player().tool` uses (a golden tool is its kind), and `nil` for anything else (API 1.3) |
+| `game.pockets()` | the held items only, in slot order: `{ { slot, item, mod_item, tool }, ... }`, `slot` 1 to 15, `{}` when the pockets are empty. `tool` is `"axe"`, `"net"`, `"rod"`, `"shovel"` or `"umbrella"` for a tool, the same word `game.player().tool` uses (a golden tool is its kind), and `nil` for anything else, a wrapped present and an item for a villager's errand included (API 1.3) |
 | `game.bells()` | the wallet |
 | `game.town()` | `{ name, id, year, month, day, hour, minute, weekday, season }` |
 | `game.villagers()` | `{ { id, name, species, personality }, ... }` |
@@ -1554,7 +1554,7 @@ a cutscene or walking through a door. Each command needs its name in
 | `cmd.set_hat(picture)` | Puts a 32 x 32 PNG from your mod (at most 16 colours, no see-through pixels) on the player's hat. `nil` takes it off. It stays on the player who set it, at home, on a visit and in The City. Only their own screen draws it and nothing is saved: keep the pick in `store.player` and set it again from `scene_entered` when the store holds one (away from home `store.player` starts empty). |
 | `cmd.set_shirt(picture)` | Puts a 32 x 32 PNG from your mod on the player's shirt, by the same rules as `cmd.set_hat`. `nil` takes it off. It beats the clothes the player wears, and the hat matches it unless the hat has a picture of its own. |
 | `cmd.react(name)` | Plays a reaction from the reactions bar on your own character: `hooray`, `dance`, `hug`, `thanks`, `ouch`, `trip`, `spin`, `hide` or `pose`. Set at the call, returns `true`. Only while you are free and standing, walking or running (`command-busy`, `command-cannot-react`), and at most 10 a minute (`command-minute-cap`). Works on a visit and in The City. |
-| `cmd.hold_tool(tool)` | Takes a tool from your pockets into your hand: `"axe"`, `"net"`, `"rod"`, `"shovel"` or `"umbrella"`, the first of that kind in the pockets. `nil` puts the tool in hand into the first empty pocket. It is the pocket menu's own swap, so the tool in hand goes back to the pockets. Set at the call, returns `true`. Only outdoors (`command-indoors`), while you are free and standing, walking or running (`command-busy`), with that tool in the pockets (`command-not-held`) and, to put one away, an empty pocket (`command-no-room`). Works on a visit, not in The City. API 1.3. |
+| `cmd.hold_tool(tool)` | Takes a tool from your pockets into your hand: `"axe"`, `"net"`, `"rod"`, `"shovel"` or `"umbrella"`, the first of that kind in the pockets. `nil` puts the tool in hand into the first empty pocket. It is the pocket menu's own swap, so the tool in hand goes back to the pockets. Set at the call, returns `true`. Only outdoors (`command-indoors`), while you are free and standing, walking or running (`command-busy`), with that tool in the pockets (`command-not-held`) and, to put one away, an empty pocket (`command-no-room`). Works on a visit, not in The City. A mod lent for a visit may use it only there (`command-lent-home`). API 1.3. |
 
 Each call returns the command's number (the shop commands, `cmd.set_hat`, `cmd.set_shirt`, `cmd.react` and `cmd.hold_tool`
 return `true`). When the command is refused it returns
