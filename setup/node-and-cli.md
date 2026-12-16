@@ -133,7 +133,7 @@ npm install -g https://github.com/Play-AC-Online/playac-mods/releases/download/c
 
 This installs release 1.3.0 of the tool from its GitHub release in this repository. `npm` comes with Node.js.
 
-The SHA-256 of that file is `50ba3a4c00cd25e8d8d734b2bfa17911f535baf6a43bed8bcedb6858789500cb`. To check it yourself, download
+The SHA-256 of that file is `1f716b61891874e2412cc0d2b3705ca31cfe9fdff4785fb0e11d01cfa4758fea`. To check it yourself, download
 the file, compare, and install the file you checked:
 
 ```bash
@@ -153,7 +153,7 @@ playac-mod --version
 ```
 
 It prints a line like
-`playac-mod 1.3.0, build 4ec043c33821, API level 1.3`. That is the
+`playac-mod 1.3.0, build 3421d9bf4d37, API level 1.3`. That is the
 tool's version, its build and the mod API version it checks.
 
 Each release's changes are at
