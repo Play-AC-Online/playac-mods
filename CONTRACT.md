@@ -195,14 +195,16 @@ as text or as bytes, and mods.js, the registry and the engine each read it. Add 
   `Tags`). `tags` was an unknown key and ignored.
 - `scope`: `"client"` or `"world"`.
 - `content`: optional object; only keys `textures`, `messages`, `shops`, `items`,
-  `letters`, `calendar`, `talk`, `buildings` and `villagers` (any other key
+  `letters`, `calendar`, `talk`, `buildings`, `villagers` and `language` (any other key
   refused; acres are NOT supported and are refused; see "Mod items", the
   typed targets and "buildings.json and villagers.json" below; `buildings` and
-  `villagers` arrived in API 1.2). Each value a
+  `villagers` arrived in API 1.2, `language` in API 1.3). Each value a
   non-empty path string that exists in the ZIP (`textures` names a folder that holds at
   least one file). `content.translations` was dropped before release and is refused
   like any other key the game does not read (`content-unknown`); a `content.messages`
   that names a folder is refused (`content-missing`).
+- `language` names a folder, requires `scope: "client"` and may stand beside only
+  `textures` and `textures_hd`.
 - `shops` requires `scope: "world"`. A `calendar` file with a `board` notice requires
   `scope: "world"` (checked on the calendar file, see below). `letters` and `talk` are
   allowed in either scope. `buildings` and `villagers` require `scope: "world"`

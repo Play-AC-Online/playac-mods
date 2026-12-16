@@ -60,6 +60,7 @@ Start from an example repository or a starter kit:
   textures, villager lines, a shop, a script, a
   [building](../templates/building-kit/) or a
   [villager](../templates/villager-kit/).
+- **A language pack.** It starts from the tool: `playac-mod new language my-pack`.
 
 Then:
 

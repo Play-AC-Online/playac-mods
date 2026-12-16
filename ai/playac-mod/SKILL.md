@@ -206,6 +206,7 @@ Can:
 - Commands, declared in `permissions`, applied at the end of a frame's update (before it is drawn): see the list above. Daily caps are per mod per town (for every resident together: a safety limit), and a command counts when it is applied.
 - Add buildings a player places in the map editor (`content.buildings`, API 1.2): the tailor's shell in the mod's colours and sign, or the mod's own model from a `.glb`, with a room, a keeper, hours and a map label. What the keeper says and does is the script (see "Buildings, villagers and models" below).
 - Add villagers (`content.villagers`, API 1.2): a new name, catchphrase, personality and look over a species' body, standing in for a `base` villager of that species on the save, who move in like any other.
+- Put the game's own text into another language (`content.language`): `playac-mod new language <folder>`. Never write the game's exported text into the pack.
 
 Cannot (do not promise these):
 - Add acres, music, or new kinds of item other than house furniture on a game model.

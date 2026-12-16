@@ -1193,6 +1193,14 @@ puts every animation on the kit's skeleton, so your own model moves as it will
 in the game. Like the rig, the animations are the game's: run **Remove
 animations** before you share a `.blend` or put it in a repository.
 
+## Language packs
+
+A language pack puts the game's own text into another language. Start one with
+`playac-mod new language my-pack`, or add `--font cyrillic` for a Cyrillic font.
+In `mod.json`, `content.language` names its folder and `scope` is `client`. Never
+put the game's exported text in it. The guide:
+https://playaconline.com/modding/guides/language-packs/
+
 ## Scripts
 
 Scripts are Lua 5.4 with a small API:

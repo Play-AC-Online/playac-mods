@@ -60,6 +60,8 @@ a script, a **Building kit** (`playac-building-kit.zip`, a building you place
 in the map editor) and a **Villager kit** (`playac-villager-kit.zip`, a new
 villager). Their folders are in [`templates/`](../templates/).
 
+A language pack starts from the tool: `playac-mod new language my-pack`.
+
 ## What you may share
 
 Mods you share must be your own work. They may hold no pictures, text, names
