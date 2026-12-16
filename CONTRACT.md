@@ -646,8 +646,8 @@ shop, and a field a shop does not have is left out by one rule.
 New furniture a mod names, piloted on house furniture. In the save a mod item is
 its `base`, a real furniture id, so vanilla code, visitors without the mod, the
 save scrub and the map editor all see an ordinary piece; a sidecar beside the save
-(`/save/card_a/mod-items.json`, never inside the save bytes) says which placed
-pieces are which mod item. Removing the mod leaves the plain base piece;
+(`/save/card_a/mod-items.json`, never inside the save bytes) says which pieces,
+placed, carried, on the ground or in storage, are which mod item. Removing the mod leaves the plain base piece;
 reinstalling restores the name.
 - The sidecar is ONE save's: its `town` object carries `save`, the stamp of
   the save file it was written beside (the .gci header's time, new at every write,
@@ -692,9 +692,9 @@ reinstalling restores the name.
   room (by the sidecar's record), and on Nook's floor, every piece of a base he
   sells as that item (goods are known by base). On the flower shop's bench a
   furniture good is the furniture leaf, never the piece (the game never stands
-  furniture on a shop table). Outside a room it has no identity: a piece dropped
-  outside, a plain base piece kept without the mod, the pockets and the catalog
-  (leaf icons) look like the base. A visitor draws the host's items with the
+  furniture on a shop table). Everywhere else it looks like the base: a piece
+  outside (which keeps its name, see below), a plain base piece kept without the
+  mod, the pockets and the catalog (leaf icons). A visitor draws the host's items with the
   visitor's own copy of the mod: a World mod always matches on a visit, and an
   item of a mod the visitor does not have is the plain base. Drawing only:
   nothing of the pictures is in the save or the sidecar.
@@ -719,7 +719,10 @@ reinstalling restores the name.
   too) and a letter, as its present (attached, kept, moved between the pockets,
   a mailbox and the post office, rewritten, taken out again). A letter is
   recognised by what it says, so two letters alike to the byte with the same
-  base as present share one name. Stored in furniture, dropped outside or
+  base as present share one name. Outside in the player's own town too (dropped,
+  placed, pushed, buried, and picked up or dug up again), and inside storage
+  furniture (put in, taken out, and carried along when that furniture is picked
+  up). The sidecar keeps at most 1024 pieces outside and in storage. Given or
   mailed to a villager it is the plain base piece.
 - A trip away from home (The City, a friend's town, a dream) keeps it too
  : a mod item in the pockets or as a pocket letter's present is still

@@ -643,8 +643,10 @@ beside the save. So:
 - An item keeps its name in a house room and in the pockets, moved from slot
   to slot too. It keeps its name as a letter's present: attached, kept, mailed
   and taken out again.
-- An item becomes the plain base piece when it is put in a drawer, dropped
-  outside or mailed to a villager.
+- It keeps its name outside in the player's own town, dropped, placed or
+  buried, and inside storage furniture. Outside it is drawn as its base.
+- An item becomes the plain base piece when it is given or mailed to a
+  villager, or put down in another town.
 
 `renames` in `mod.json` moves pieces players already have to a new id, once
 per save:
