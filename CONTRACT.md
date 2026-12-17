@@ -600,6 +600,14 @@ shop, and a field a shop does not have is left out by one rule.
   at the call (`command-lent-home`). `game.pockets()` entries add `tool` (api 3),
   the word `game.player().tool` uses, nil for a wrapped present or an errand's
   item, which `hold_tool` never takes.
+- Lua: `set_back(look, design)`, permission `set_back` (api 1.4), any scope: `look`
+  is `saharah_pack` or nil (off), `design` is a whole number 1 to 8 (the player's
+  own designs, in the shop's order) or nil (the leather). The shape is drawn from
+  the player's disc, so a mod ships no model. Every rule of `set_hat` holds: set at
+  the call, the later mod in load order wins, kept by player and home town, drawn
+  only on their own screen, nothing saved. Returns `true`, or `nil, message, code`:
+  `command-args` (another look or design, no player yet), `command-permission`.
+  Allowed on a visit and in The City; in visit_scope.
 - Player: `game.player` adds `x, y, z` (world units), `angle` (degrees, 0
   south, 90 east), `acre { x, z }` (town only), `scene` (scenes.json name),
   `tool` (axe, net, rod, shovel, umbrella or nil) and `state` (standing,
@@ -1120,8 +1128,8 @@ a restart in developer mode.
   there for the player who has them, with two limits: every mod command is refused
   (below), and mod items are neither named nor recorded (the flower shop is off and
   the engine holds the City lock, see "Mod items"). Docs must say exactly this.
-- Mod commands (cmd.*) but `set_hat`, `set_shirt` and `react` are refused in
-  The City (`nil, message, "command-city"`). Those three change only the
+- Mod commands (cmd.*) but `set_hat`, `set_shirt`, `set_back` and `react` are refused in
+  The City (`nil, message, "command-city"`). Those four change only the
   player's own character and run there and on a visit. `hold_tool` is refused
   in The City and runs on a visit. Visiting a friend's town, the commands that change a
   town or a save (`send_letter`, `give_item`, `take_item`, `take_bells`, `save`, `set_weather`) are refused (`command-visiting`); only the town owner's game runs them.

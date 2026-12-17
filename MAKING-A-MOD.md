@@ -135,8 +135,8 @@ A mod that changes the flower shop is a World mod:
   than 1.1.0 does not know them.
 - `permissions` (optional): the commands your script may use, each once, from
   `send_letter`, `give_item`, `show_line`, `ask`, `take_item`,
-  `take_bells`, `save`, `set_weather`, `play_sound`, `set_shop_goods`, `set_shop_open`, `set_hat`, `set_shirt`, `react` and `hold_tool`. `save`, `set_weather`, `play_sound`, `set_hat`, `set_shirt`
-  and `react` arrived in API 1.1: a playac-mod older than 1.1.0 does not know them. `hold_tool` arrived in API 1.3: it needs playac-mod 1.3.0. The game refuses any command the list leaves out. The Mods tab shows players what the list lets
+  `take_bells`, `save`, `set_weather`, `play_sound`, `set_shop_goods`, `set_shop_open`, `set_hat`, `set_shirt`, `react`, `hold_tool` and `set_back`. `save`, `set_weather`, `play_sound`, `set_hat`, `set_shirt`
+  and `react` arrived in API 1.1: a playac-mod older than 1.1.0 does not know them. `hold_tool` arrived in API 1.3: it needs playac-mod 1.3.0. `set_back` arrived in API 1.4: it needs playac-mod 1.4.0. The game refuses any command the list leaves out. The Mods tab shows players what the list lets
   your mod do. A mod with `permissions` needs `scripts`. Without `permissions`
   your script can change nothing.
 - `$schema` (optional): add
@@ -1565,9 +1565,10 @@ a cutscene or walking through a door. Each command needs its name in
 | `cmd.set_shirt(picture)` | Puts a 32 x 32 PNG from your mod on the player's shirt, by the same rules as `cmd.set_hat`. `nil` takes it off. It beats the clothes the player wears, and the hat matches it unless the hat has a picture of its own. |
 | `cmd.react(name)` | Plays a reaction from the reactions bar on your own character: `hooray`, `dance`, `hug`, `thanks`, `ouch`, `trip`, `spin`, `hide` or `pose`. Set at the call, returns `true`. Only while you are free and standing, walking or running (`command-busy`, `command-cannot-react`), and at most 10 a minute (`command-minute-cap`). Works on a visit and in The City. |
 | `cmd.hold_tool(tool)` | Takes a tool from your pockets into your hand: `"axe"`, `"net"`, `"rod"`, `"shovel"` or `"umbrella"`, the first of that kind in the pockets. `nil` puts the tool in hand into the first empty pocket. It is the pocket menu's own swap, so the tool in hand goes back to the pockets. Set at the call, returns `true`. Only outdoors (`command-indoors`), while you are free and standing, walking or running (`command-busy`), with that tool in the pockets (`command-not-held`) and, to put one away, an empty pocket (`command-no-room`). Works on a visit, not in The City. A mod lent for a visit may use it only there (`command-lent-home`). API 1.3. |
+| `cmd.set_back(look, design)` | Puts one of the game's own things on the player's back. The one look is `"saharah_pack"`: the sack Saharah carries, in brown leather and without her carpets, its shape drawn from the player's own disc. `design`, 1 to 8, dresses it in one of the player's own Able Sisters designs; left out, it is the leather. `nil` takes it off. The rest is as for `cmd.set_hat`: only their own screen draws it, it stays on during a visit and in The City, and nothing is saved, so keep the pick in `store.player` and set it again from `scene_entered`. API 1.4. |
 
-Each call returns the command's number (the shop commands, `cmd.set_hat`, `cmd.set_shirt`, `cmd.react` and `cmd.hold_tool`
-return `true`). When the command is refused it returns
+Each call returns the command's number (the shop commands, `cmd.set_hat`, `cmd.set_shirt`, `cmd.react`, `cmd.hold_tool`
+and `cmd.set_back` return `true`). When the command is refused it returns
 `nil`, a message and a code.
 
 What happened later comes back as a `command_finished` event, to your mod

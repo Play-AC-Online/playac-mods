@@ -128,19 +128,19 @@ current one, in your home folder, with no `sudo`.
 ## 4. Install playac-mod
 
 ```bash
-npm install -g https://github.com/Play-AC-Online/playac-mods/releases/download/cli-v1.3.0/playac-mod-1.3.0.tgz
+npm install -g https://github.com/Play-AC-Online/playac-mods/releases/download/cli-v1.4.0/playac-mod-1.4.0.tgz
 ```
 
-This installs release 1.3.0 of the tool from its GitHub release in this repository. `npm` comes with Node.js.
+This installs release 1.4.0 of the tool from its GitHub release in this repository. `npm` comes with Node.js.
 
-The SHA-256 of that file is `1f716b61891874e2412cc0d2b3705ca31cfe9fdff4785fb0e11d01cfa4758fea`. To check it yourself, download
+The SHA-256 of that file is `ad5b235fe332fe3706ee1c2932586fc544f2d15482ae1c5ba112df2f20bd2124`. To check it yourself, download
 the file, compare, and install the file you checked:
 
 ```bash
-curl -fLO https://github.com/Play-AC-Online/playac-mods/releases/download/cli-v1.3.0/playac-mod-1.3.0.tgz
-shasum -a 256 playac-mod-1.3.0.tgz                  # macOS, Linux
-certutil -hashfile playac-mod-1.3.0.tgz SHA256      # Windows
-npm install -g ./playac-mod-1.3.0.tgz
+curl -fLO https://github.com/Play-AC-Online/playac-mods/releases/download/cli-v1.4.0/playac-mod-1.4.0.tgz
+shasum -a 256 playac-mod-1.4.0.tgz                  # macOS, Linux
+certutil -hashfile playac-mod-1.4.0.tgz SHA256      # Windows
+npm install -g ./playac-mod-1.4.0.tgz
 ```
 
 **Install it only from that address.** A package named `playac-mod` on the npm
@@ -153,7 +153,7 @@ playac-mod --version
 ```
 
 It prints a line like
-`playac-mod 1.3.0, build 3421d9bf4d37, API level 1.3`. That is the
+`playac-mod 1.4.0, build 91d327c6ab85, API level 1.4`. That is the
 tool's version, its build and the mod API version it checks.
 
 Each release's changes are at
