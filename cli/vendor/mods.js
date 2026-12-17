@@ -58,6 +58,28 @@
   const EXPORT_DESC_MAX = 120;
   const EXPORTS_MAX = 32;
   const ITEM_PRICE_MAX = 99999;
+  const LANG_CAP_ITEM = 16;
+  const LANG_CAP_MAIL = 192;
+  const LANG_CAP_MAILA = 192;
+  const LANG_CAP_MAILB = 192;
+  const LANG_CAP_MAILC = 192;
+  const LANG_CAP_MESSAGE = 1536;
+  const LANG_CAP_NPC_NAME = 8;
+  const LANG_CAP_PS = 32;
+  const LANG_CAP_PSZ = 34;
+  const LANG_CAP_SELECT = 16;
+  const LANG_CAP_STRING = 160;
+  const LANG_CAP_SUPER = 25;
+  const LANG_CAP_SUPERZ = 27;
+  const LANG_FALLBACK_MAX = 3;
+  const LANG_FILE_MAX = 16777216;
+  const LANG_GLYPH_WIDTH_MAX = 12;
+  const LANG_GLYPHS_MAX = 160;
+  const LANG_LINE_ENDS_MAX = 16;
+  const LANG_NAME_CHARS = 40;
+  const LANG_REWRITE_BYTES = 40;
+  const LANG_REWRITES_MAX = 256;
+  const LANG_UI_MAX = 96;
   const LETTER_FOOTER_MAX = 32;
   const LETTER_HEADER_MAX = 24;
   const LETTER_SENDER_MAX = 8;
@@ -142,6 +164,346 @@
   };
 
   const REPO_FILES = { any_parts: ['__MACOSX', 'Thumbs.db', 'node_modules'], top_files: ['README.md', 'CHANGELOG.md'], top_stems: ['LICENSE', 'LICENCE'], top_folders: ['media', 'source'] };
+
+  const LANG_SETS = { 'message.json': LANG_CAP_MESSAGE, 'string.json': LANG_CAP_STRING, 'select.json': LANG_CAP_SELECT, 'super.json': LANG_CAP_SUPER, 'superz.json': LANG_CAP_SUPERZ, 'ps.json': LANG_CAP_PS, 'psz.json': LANG_CAP_PSZ, 'mail.json': LANG_CAP_MAIL, 'maila.json': LANG_CAP_MAILA, 'mailb.json': LANG_CAP_MAILB, 'mailc.json': LANG_CAP_MAILC, 'npc_name.json': LANG_CAP_NPC_NAME, 'item.json': LANG_CAP_ITEM };
+  const LANG_TOKENS = [['LAST', 0, 0], ['CONTINUE', 1, 0], ['CLEAR', 2, 0], ['CURSOR_SET_TIME', 3, 1], ['BUTTON', 4, 0], ['COLOR', 5, 3], ['ABLE_CANCEL', 6, 0], ['UNABLE_CANCEL', 7, 0], ['SET_DEMO_ORDER_PLAYER', 8, 3], ['SET_DEMO_ORDER_NPC0', 9, 3], ['SET_DEMO_ORDER_NPC1', 10, 3], ['SET_DEMO_ORDER_NPC2', 11, 3], ['SET_DEMO_ORDER_QUEST', 12, 3], ['SET_SELECT_WINDOW', 13, 0], ['SET_NEXT_MESSAGE_F', 14, 2], ['SET_NEXT_MESSAGE_0', 15, 2], ['SET_NEXT_MESSAGE_1', 16, 2], ['SET_NEXT_MESSAGE_2', 17, 2], ['SET_NEXT_MESSAGE_3', 18, 2], ['SET_NEXT_MESSAGE_RANDOM_2', 19, 4], ['SET_NEXT_MESSAGE_RANDOM_3', 20, 6], ['SET_NEXT_MESSAGE_RANDOM_4', 21, 8], ['SET_SELECT_STRING_2', 22, 4], ['SET_SELECT_STRING_3', 23, 6], ['SET_SELECT_STRING_4', 24, 8], ['SET_FORCE_NEXT', 25, 0], ['PUT_STRING_PLAYER_NAME', 26, 0, 20], ['PUT_STRING_TALK_NAME', 27, 0, 20], ['PUT_STRING_TAIL', 28, 0, 20], ['PUT_STRING_YEAR', 29, 0, 20], ['PUT_STRING_MONTH', 30, 0, 20], ['PUT_STRING_WEEK', 31, 0, 20], ['PUT_STRING_DAY', 32, 0, 20], ['PUT_STRING_HOUR', 33, 0, 20], ['PUT_STRING_MIN', 34, 0, 20], ['PUT_STRING_SEC', 35, 0, 20], ['PUT_STRING_FREE0', 36, 0, 37], ['PUT_STRING_FREE1', 37, 0, 37], ['PUT_STRING_FREE2', 38, 0, 37], ['PUT_STRING_FREE3', 39, 0, 37], ['PUT_STRING_FREE4', 40, 0, 37], ['PUT_STRING_FREE5', 41, 0, 37], ['PUT_STRING_FREE6', 42, 0, 37], ['PUT_STRING_FREE7', 43, 0, 37], ['PUT_STRING_FREE8', 44, 0, 37], ['PUT_STRING_FREE9', 45, 0, 37], ['PUT_STRING_DETERMINATION', 46, 0, 20], ['PUT_STRING_COUNTRY_NAME', 47, 0, 20], ['PUT_STRING_RANDOM_NUMBER_2', 48, 0, 20], ['PUT_STRING_ITEM0', 49, 0, 37], ['PUT_STRING_ITEM1', 50, 0, 37], ['PUT_STRING_ITEM2', 51, 0, 37], ['PUT_STRING_ITEM3', 52, 0, 37], ['PUT_STRING_ITEM4', 53, 0, 37], ['PUT_STRING_FREE10', 54, 0, 37], ['PUT_STRING_FREE11', 55, 0, 37], ['PUT_STRING_FREE12', 56, 0, 37], ['PUT_STRING_FREE13', 57, 0, 37], ['PUT_STRING_FREE14', 58, 0, 37], ['PUT_STRING_FREE15', 59, 0, 37], ['PUT_STRING_FREE16', 60, 0, 37], ['PUT_STRING_FREE17', 61, 0, 37], ['PUT_STRING_FREE18', 62, 0, 37], ['PUT_STRING_FREE19', 63, 0, 37], ['PUT_STRING_MAIL', 64, 0, 130], ['SET_PLAYER_DESTINY0', 65, 0], ['SET_PLAYER_DESTINY1', 66, 0], ['SET_PLAYER_DESTINY2', 67, 0], ['SET_PLAYER_DESTINY3', 68, 0], ['SET_PLAYER_DESTINY4', 69, 0], ['SET_PLAYER_DESTINY5', 70, 0], ['SET_PLAYER_DESTINY6', 71, 0], ['SET_PLAYER_DESTINY7', 72, 0], ['SET_PLAYER_DESTINY8', 73, 0], ['SET_PLAYER_DESTINY9', 74, 0], ['SET_MESSAGE_CONTENTS_NORMAL', 75, 0], ['SET_MESSAGE_CONTENTS_ANGRY', 76, 0], ['SET_MESSAGE_CONTENTS_SAD', 77, 0], ['SET_MESSAGE_CONTENTS_FUN', 78, 0], ['SET_MESSAGE_CONTENTS_SLEEPY', 79, 0], ['SET_COLOR_CHAR', 80, 4], ['SOUND_CUT', 81, 1], ['SET_LINE_OFFSET', 82, 1], ['SET_LINE_TYPE', 83, 1], ['SET_CHAR_SCALE', 84, 1], ['BUTTON2', 85, 0], ['BGM_MAKE', 86, 2], ['BGM_DELETE', 87, 2], ['MSG_TIME_END', 88, 1], ['SOUND_TRG_SYS', 89, 1], ['SET_LINE_SCALE', 90, 1], ['SOUND_NO_PAGE', 91, 0], ['VOICE_TRUE', 92, 0], ['VOICE_FALSE', 93, 0], ['SELECT_NO_B', 94, 0], ['GIVE_OPEN', 95, 0], ['GIVE_CLOSE', 96, 0], ['SET_MESSAGE_CONTENTS_GLOOMY', 97, 0], ['SELECT_NO_B_CLOSE', 98, 0], ['SET_NEXT_MESSAGE_RANDOM_SECTION', 99, 4], ['AGB_DUMMY0', 100, 1], ['AGB_DUMMY1', 101, 1], ['AGB_DUMMY2', 102, 2], ['SPACE', 103, 1], ['AGB_DUMMY3', 104, 0], ['AGB_DUMMY4', 105, 0], ['AGB_MALE_FEMALE_CHECK', 106, 4], ['AGB_DUMMY5', 107, 0], ['AGB_DUMMY6', 108, 0], ['AGB_DUMMY7', 109, 1], ['AGB_DUMMY8', 110, 1], ['AGB_DUMMY9', 111, 1], ['AGB_DUMMY10', 112, 1], ['PUT_STRING_ISLAND_NAME', 113, 0, 20], ['SET_CURSOR_JUST', 114, 0], ['CLR_CURSOR_JUST', 115, 0], ['CUT_ARTICLE', 116, 0], ['CAPITAL_LETTER', 117, 0], ['PUT_STRING_AM_PM', 118, 0, 20], ['SET_NEXT_MESSAGE_4', 119, 2], ['SET_NEXT_MESSAGE_5', 120, 2], ['SET_SELECT_STRING_5', 121, 10], ['SET_SELECT_STRING_6', 122, 12], ['CASE', 123, 1], ['GENDER', 124, 2], ['PLURAL', 125, 2], ['ALT', 126, 0]];
+
+  const LANG_EXTRA = [[0xBF, 1], [0xC4, 2], [0xC0, 3], [0xC1, 4], [0xC2, 5], [0xC3, 6], [0xC5, 7], [0xC7, 8], [0xC8, 9], [0xC9, 10], [0xCA, 11], [0xCB, 12], [0xCC, 13], [0xCD, 14], [0xCE, 15], [0xCF, 16], [0xD0, 17], [0xD1, 18], [0xD2, 19], [0xD3, 20], [0xD4, 21], [0xD5, 22], [0xD6, 23], [0xD9, 25], [0xDA, 26], [0xDB, 27], [0xDC, 28], [0xDF, 29], [0xDE, 30], [0xE0, 31], [0xE1, 35], [0xE2, 36], [0xE3, 91], [0xE4, 93], [0xE5, 94], [0xE7, 96], [0xE8, 123], [0xE9, 124], [0xEA, 125], [0xEB, 126], [0xEC, 129], [0xED, 130], [0xEE, 131], [0xEF, 132], [0xB7, 133], [0xF0, 134], [0xF1, 135], [0xF2, 136], [0xF3, 137], [0xF4, 138], [0xF5, 139], [0xF6, 140], [0xF9, 142], [0xFA, 143], [0xFB, 145], [0xFC, 146], [0xFD, 147], [0xFF, 148], [0xFE, 149], [0xDD, 150], [0xA7, 152], [0xAA, 153], [0xBA, 154], [0xB5, 156], [0xB3, 157], [0xB2, 158], [0xB9, 159], [0xC6, 162], [0xE6, 163], [0xAB, 165], [0xBB, 166], [0xD7, 192], [0xF7, 193]];
+
+  const LANG_FORMS = ['nom', 'gen', 'dat', 'acc', 'ins', 'pre', 'loc', 'voc'];
+  const LANG_GENDERS = ['m', 'f', 'n'];
+  const LANG_WHO = ['PLAYER', 'TALK', 'ITEM0', 'ITEM1', 'ITEM2', 'ITEM3', 'ITEM4', 'FREE0', 'FREE1', 'FREE2', 'FREE3', 'FREE4', 'FREE5', 'FREE6', 'FREE7', 'FREE8', 'FREE9', 'FREE10', 'FREE11', 'FREE12', 'FREE13', 'FREE14', 'FREE15', 'FREE16', 'FREE17', 'FREE18', 'FREE19'];
+  const LANG_SLOTS = ['ITEM0', 'ITEM1', 'ITEM2', 'ITEM3', 'ITEM4', 'FREE0', 'FREE1', 'FREE2', 'FREE3', 'FREE4', 'FREE5', 'FREE6', 'FREE7', 'FREE8', 'FREE9', 'FREE10', 'FREE11', 'FREE12', 'FREE13', 'FREE14', 'FREE15', 'FREE16', 'FREE17', 'FREE18', 'FREE19'];
+
+  const LANG_SET_INFO = { 'message.json': [16273, 'all'], 'string.json': [2047, 'none'], 'select.json': [607, 'choice'], 'super.json': [982, 'letter'], 'superz.json': [384, 'letter'], 'ps.json': [982, 'letter'], 'psz.json': [384, 'letter'], 'mail.json': [982, 'letter'], 'maila.json': [384, 'letter'], 'mailb.json': [384, 'letter'], 'mailc.json': [384, 'letter'], 'npc_name.json': [236, 'none'], 'item.json': [2333, 'none'] };
+  const LANG_CODE_CLASSES = { letter: [[36, 45], [54, 63], [116, 116], [117, 117]], choice: [[26, 63], [113, 113], [118, 118]] };
+  const LANG_ITEM_RANGES = [[0x1000, 0x1ffc, 4], [0x2000, 0x20ff, 1], [0x2100, 0x2103, 1], [0x2200, 0x225b, 1], [0x2300, 0x2327, 1], [0x2400, 0x24fe, 1], [0x2500, 0x2530, 1], [0x2600, 0x2642, 1], [0x2700, 0x2742, 1], [0x2800, 0x2807, 1], [0x2900, 0x290a, 1], [0x2a00, 0x2a36, 1], [0x2b00, 0x2b0f, 1], [0x2c00, 0x2c5f, 1], [0x2d00, 0x2d2c, 1], [0x2e00, 0x2e01, 1], [0x2f00, 0x2f03, 1], [0x3000, 0x33c4, 4]];
+  const LANG_ARAM = { budget: 5263136, text: 4982400 };
+
+  const LANG_UI_KEYS = {
+    'm_warning_ovl.o/wr_You_cant_hold': 40,
+    'm_warning_ovl.o/wr_any_more_letters_Want_to': 40,
+    'm_warning_ovl.o/wr_throw_away_some_old_ones': 40,
+    'm_warning_ovl.o/wr_Yes': 40,
+    'm_warning_ovl.o/wr_No': 40,
+    'm_warning_ovl.o/wr_You_cant_pull_out_a_present': 40,
+    'm_warning_ovl.o/wr_when_your_item_screen_is_full': 40,
+    'm_warning_ovl.o/wr_You_cant_carry': 40,
+    'm_warning_ovl.o/wr_more_than_99999_Bells': 40,
+    'm_warning_ovl.o/wr_You_cant_mail': 40,
+    'm_warning_ovl.o/wr_turnips_or_living_things': 40,
+    'm_warning_ovl.o/wr_someone_elses_belongings': 40,
+    'm_warning_ovl.o/wr_a_wrapped_present': 40,
+    'm_warning_ovl.o/wr_any_more_letters': 40,
+    'm_warning_ovl.o/wr_so_you_cant_write_a_new_one': 40,
+    'm_warning_ovl.o/wr_Your_item_screen_is_full': 40,
+    'm_warning_ovl.o/wr_so_you_cant_use_a_pattern': 40,
+    'm_warning_ovl.o/wr_an_exercise_card': 40,
+    'm_warning_ovl.o/wr_You_cant_put': 40,
+    'm_warning_ovl.o/wr_any_more_items_out': 40,
+    'm_warning_ovl.o/wr_any_more_items_there': 40,
+    'm_warning_ovl.o/wr_This_diary_is_locked': 40,
+    'm_warning_ovl.o/wr_You_cant_pull_anything_out': 40,
+    'm_warning_ovl.o/wr_Theres_already_music_in_there': 40,
+    'm_warning_ovl.o/wr_You_cant_drop': 40,
+    'm_warning_ovl.o/wr_any_more_items_here': 40,
+    'm_warning_ovl.o/wr_You_cant_open_a_bag': 40,
+    'm_warning_ovl.o/wr_unless_you_have_room': 40,
+    'm_warning_ovl.o/wr_for_three_more_items': 40,
+    'm_warning_ovl.o/wr_You_cant_plant_anything_here': 40,
+    'm_warning_ovl.o/wr_You_cant_put_a_sign_up_here': 40,
+    'm_warning_ovl.o/wr_You_can_put_signs_up_only': 40,
+    'm_warning_ovl.o/wr_in_your_own_village': 40,
+    'm_warning_ovl.o/wr_You_cant_put_signs_on_the_island': 40,
+    'm_warning_ovl.o/wr_You_cant_leave': 40,
+    'm_warning_ovl.o/wr_this_NES_on_the_island': 40,
+    'm_warning_ovl.o/wr_You_dont_have_room': 40,
+    'm_warning_ovl.o/wr_to_write_any_more': 40,
+    'm_warning_ovl.o/wr_You_entered_letters': 40,
+    'm_warning_ovl.o/wr_that_have_nothing_to_do': 40,
+    'm_warning_ovl.o/wr_with_secret_codes': 40,
+    'm_warning_ovl.o/wr_this_item': 40,
+    'm_warning_ovl.o/wr_Your_town_cant_hold': 40,
+    'm_warning_ovl.o/wr_any_more_design_paths': 40,
+    'm_warning_ovl.o/wr_This_still_has_things': 40,
+    'm_warning_ovl.o/wr_stored_inside_it': 40,
+    'm_warning_ovl.o/wr_You_cant_leave_that': 40,
+    'm_warning_ovl.o/wr_in_a_friends_town': 40,
+    'm_tag_ovl.o/mTG_tag_word_akeru': 16,
+    'm_tag_ovl.o/mTG_tag_word_ageru': 16,
+    'm_tag_ovl.o/mTG_tag_word_itadaku': 16,
+    'm_tag_ovl.o/mTG_tag_word_dump_item': 16,
+    'm_tag_ovl.o/mTG_tag_word_field_sign': 16,
+    'm_tag_ovl.o/mTG_tag_word_dump_mail': 16,
+    'm_tag_ovl.o/mTG_tag_word_sell': 16,
+    'm_tag_ovl.o/mTG_tag_word_sell_all': 16,
+    'm_tag_ovl.o/mTG_tag_word_okuru': 16,
+    'm_tag_ovl.o/mTG_tag_word_okuru_mark': 16,
+    'm_tag_ovl.o/mTG_tag_word_kakinaosu': 16,
+    'm_tag_ovl.o/mTG_tag_word_kabeniharu': 16,
+    'm_tag_ovl.o/mTG_tag_word_korewoireru': 16,
+    'm_tag_ovl.o/mTG_tag_word_zimenniueru': 16,
+    'm_tag_ovl.o/mTG_tag_word_zimennioku': 16,
+    'm_tag_ovl.o/mTG_tag_word_oku': 16,
+    'm_tag_ovl.o/mTG_tag_word_suteru': 16,
+    'm_tag_ovl.o/mTG_tag_word_tada': 16,
+    'm_tag_ovl.o/mTG_tag_word_tukamu': 16,
+    'm_tag_ovl.o/mTG_tag_word_tegamiwokaku': 16,
+    'm_tag_ovl.o/mTG_tag_word_nedanwotukeru': 16,
+    'm_tag_ovl.o/mTG_tag_word_present': 16,
+    'm_tag_ovl.o/mTG_tag_word_miserudake': 16,
+    'm_tag_ovl.o/mTG_tag_word_yameru': 16,
+    'm_tag_ovl.o/mTG_tag_word_heyanioku': 16,
+    'm_tag_ovl.o/mTG_tag_word_yukanisiku': 16,
+    'm_tag_ovl.o/mTG_tag_word_yomu': 16,
+    'm_tag_ovl.o/mTG_tag_word_watasu': 16,
+    'm_tag_ovl.o/mTG_tag_word_100': 16,
+    'm_tag_ovl.o/mTG_tag_word_1000': 16,
+    'm_tag_ovl.o/mTG_tag_word_10000': 16,
+    'm_tag_ovl.o/mTG_tag_word_30000': 16,
+    'm_tag_ovl.o/mTG_tag_word_okane': 16,
+    'm_tag_ovl.o/mTG_tag_word_beru': 16,
+    'm_tag_ovl.o/mTG_tag_word_osameru': 16,
+    'm_tag_ovl.o/mTG_tag_word_zenbutukamu': 16,
+    'm_tag_ovl.o/mTG_tag_word_1maitukamu': 16,
+    'm_tag_ovl.o/mTG_tag_word_1tamatukamu': 16,
+    'm_tag_ovl.o/mTG_tag_word_order': 16,
+    'm_tag_ovl.o/mTG_tag_word_zimenniumeru': 16,
+    'm_tag_ovl.o/mTG_tag_word_nigasu': 16,
+    'm_tag_ovl.o/mTG_tag_word_fly': 16,
+    'm_tag_ovl.o/mTG_tag_word_akeru2': 16,
+    'm_tag_ovl.o/mTG_tag_word_kesu': 16,
+    'm_tag_ovl.o/mTG_tag_word_hai': 16,
+    'm_tag_ovl.o/mTG_tag_word_iie': 16,
+    'm_tag_ovl.o/mTG_tag_word_dump_mail_mark_conf': 16,
+    'm_tag_ovl.o/mTG_tag_word_dump_mail_mark_exe': 16,
+    'm_tag_ovl.o/mTG_tag_word_mailbox_change_mail': 16,
+    'm_tag_ovl.o/mTG_tag_word_cpmail_change_mail': 16,
+    'm_tag_ovl.o/mTG_tag_word_music_listen': 16,
+    'm_tag_ovl.o/mTG_tag_word_music_takeout': 16,
+    'm_tag_ovl.o/mTG_tag_word_music_takeout_all': 16,
+    'm_tag_ovl.o/mTG_tag_word_hand_over_curator': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_select_this': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_select_put': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_select_change': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_st_wear': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_st_hat': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_st_umbrella': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_cover': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_carpet': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_catch': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_mr_sel_stick': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_or_sel_stick': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_sel_put': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_lay_path': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_put_umbrella': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_put_wear': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_stk_pat_nrml': 16,
+    'm_tag_ovl.o/mTG_tag_word_nw_stk_pat_turn': 16,
+    'm_tag_ovl.o/mTG_tag_word_remove': 16,
+    'm_tag_ovl.o/mTG_tag_word_put_all': 16,
+    'm_tag_ovl.o/mTG_tag_word_put_chk': 16,
+    'm_tag_ovl.o/mTG_tag_word_never_mind': 16,
+    'm_tag_ovl.o/mTG_tag_word_change_original': 16,
+    'm_tag_ovl.o/mTG_tag_word_password_item': 16,
+    'm_tag_ovl.o/mTG_tag_word_equip': 16,
+    'm_tag_ovl.o/mTG_tag_word_put_away': 16,
+    'm_tag_ovl.o/mTG_catalog_str/0': 10,
+    'm_tag_ovl.o/mTG_catalog_str/1': 10,
+    'm_tag_ovl.o/mTG_catalog_str/2': 10,
+    'm_tag_ovl.o/mTG_catalog_str/3': 10,
+    'm_tag_ovl.o/mTG_catalog_str/4': 10,
+    'm_tag_ovl.o/mTG_catalog_str/5': 10,
+    'm_tag_ovl.o/mTG_catalog_str/6': 10,
+    'm_tag_ovl.o/mTG_catalog_str/7': 10,
+    'm_tag_ovl.o/mTG_catalog_str/8': 10,
+    'm_tag_ovl.o/mTG_tag_str_suteruno': 16,
+    'm_tag_ovl.o/mTG_tag_str_hontoni': 16,
+    'm_tag_ovl.o/mTG_tag_str_iidesuka': 16,
+    'm_tag_ovl.o/mTG_tag_str_put_chk1': 16,
+    'm_tag_ovl.o/mTG_tag_str_put_chk2': 16,
+    'm_tag_ovl.o/str_omikuji': 16,
+    'm_tag_ovl.o/str_happy_room': 16,
+    'm_tag_ovl.o/str_otodokemono': 16,
+    'm_tag_ovl.o/str_otegami': 16,
+    'm_tag_ovl.o/present_str': 16,
+    'm_tag_ovl.o/packed_has_str': 8,
+    'm_tag_ovl.o/postoffice_str': 15,
+    'm_tag_ovl.o/mother_str': 4,
+    'm_tag_ovl.o/str_title1': 5,
+    'm_tag_ovl.o/str_title2': 5,
+    'm_tag_ovl.o/str_title4': 5,
+    'm_notice_ovl.o/num_str': 16,
+    'm_notice_ovl.o/january_str': 16,
+    'm_notice_ovl.o/february_str': 16,
+    'm_notice_ovl.o/march_str': 16,
+    'm_notice_ovl.o/april_str': 16,
+    'm_notice_ovl.o/may_str': 16,
+    'm_notice_ovl.o/june_str': 16,
+    'm_notice_ovl.o/july_str': 16,
+    'm_notice_ovl.o/august_str': 16,
+    'm_notice_ovl.o/september_str': 16,
+    'm_notice_ovl.o/october_str': 16,
+    'm_notice_ovl.o/november_str': 16,
+    'm_notice_ovl.o/december_str': 16,
+    'm_notice_ovl.o/comma_str': 4,
+    'm_notice.o/choume_str': 7,
+    'm_map_ovl.o/mMP_label_str_shop': 12,
+    'm_map_ovl.o/mMP_label_str_police': 12,
+    'm_map_ovl.o/mMP_label_str_police2': 12,
+    'm_map_ovl.o/mMP_label_str_post': 12,
+    'm_map_ovl.o/mMP_label_str_post2': 12,
+    'm_map_ovl.o/mMP_label_str_shrine': 12,
+    'm_map_ovl.o/mMP_label_str_shrine2': 12,
+    'm_map_ovl.o/mMP_label_str_station': 12,
+    'm_map_ovl.o/mMP_label_str_station2': 12,
+    'm_map_ovl.o/mMP_label_str_junk': 12,
+    'm_map_ovl.o/mMP_label_str_museum': 12,
+    'm_map_ovl.o/mMP_label_str_needle': 12,
+    'm_map_ovl.o/mMP_label_str_port': 12,
+    'm_map_ovl.o/mMP_label_str_dream': 12,
+    'm_map_ovl.o/mMP_label_str_suite': 12,
+    'm_map_ovl.o/akiya_str': 8,
+    'm_haniwa_ovl.o/mes_ikaga': 24,
+    'm_haniwa_ovl.o/mes_dono': 24,
+    'm_haniwa_ovl.o/mes_dono2': 24,
+    'm_haniwa_ovl.o/mes_oikura': 24,
+    'm_haniwa_ovl.o/mes_kasiko': 24,
+    'm_haniwa_ovl.o/mes_dorewo': 24,
+    'm_haniwa_ovl.o/mes_mou': 24,
+    'm_haniwa_ovl.o/mes_okane': 24,
+    'm_haniwa_ovl.o/mes_maido': 24,
+    'm_haniwa_ovl.o/mes_tada': 24,
+    'm_haniwa_ovl.o/mes_tada2': 24,
+    'm_haniwa_ovl.o/mes_mise': 24,
+    'm_haniwa_ovl.o/mes_beru': 10,
+    'm_haniwa_ovl.o/mes_beru2': 7,
+    'm_catalog_ovl.o/not_sell': 24,
+    'm_repay_ovl.o/kingaku_str': 24,
+    'm_repay_ovl.o/kettei_str': 8,
+    'm_bank_ovl.o/kingaku_str': 24,
+    'm_bank_ovl.o/end_str': 8,
+    'm_birthday_ovl.o/chr_table': 32,
+    'm_birthday_ovl.o/close_table': 8,
+    'm_timeIn_ovl.o/str_line_adjust': 32,
+    'm_timeIn_ovl.o/str_line_ok': 8,
+    'm_mscore_ovl.o/mMS_str_title': 24,
+    'm_mscore_ovl.o/mMS_str_ok': 8,
+    'm_mscore_ovl.o/mMS_str_cancel': 8,
+    'm_cpwarning_ovl.o/mCW_mes0': 32,
+    'm_cpwarning_ovl.o/mCW_mes1': 32,
+    'm_cpwarning_ovl.o/mCW_yes_mes': 8,
+    'm_cpwarning_ovl.o/mCW_no_mes': 8,
+    'm_editEndChk_ovl.o/mEE_str_table': 24,
+    'm_editEndChk_ovl.o/mEE_str_data0': 16,
+    'm_editEndChk_ovl.o/mEE_str_data1': 16,
+    'm_editEndChk_ovl.o/mEE_str_data2': 16,
+    'm_passwordMake_ovl.o/title_str': 32,
+    'm_passwordChk_ovl.o/title_str': 32,
+    'm_address_ovl.o/mAD_title_str': 32,
+    'm_address_ovl.o/mAD_title_str2': 32,
+    'm_ledit_ovl.o/mLE_player_title': 32,
+    'm_ledit_ovl.o/mLE_country_title': 32,
+    'm_ledit_ovl.o/mLE_ephrase_title': 32,
+    'm_ledit_ovl.o/mLE_reset_title': 32,
+    'm_ledit_ovl.o/mLE_request_title': 32,
+    'm_ledit_ovl.o/mLE_myoriginal_title': 32,
+    'm_ledit_ovl.o/mLE_island_title': 32,
+    'm_editor_ovl.o/str_typing': 40,
+    'm_editor_ovl.o/str_end_1': 40,
+    'm_editor_ovl.o/str_end_n': 40,
+    'm_editor_ovl.o/str_buttons': 40,
+    'm_editor_ovl.o/str_off': 40,
+    'm_board_ovl.o/header_str': 3,
+    'm_board_ovl.o/footer_str': 5,
+    'm_needlework.o/name': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/0': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/1': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/2': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/3': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/4': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/5': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/6': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/7': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/8': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/9': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/10': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/11': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/12': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/13': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/14': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/15': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/16': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/17': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/18': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/19': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/20': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/21': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/22': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/23': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/24': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/25': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/26': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/27': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/28': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/29': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/30': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/31': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/32': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/33': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/34': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/35': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/36': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/37': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/38': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/39': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/40': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/41': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/42': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/43': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/44': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/45': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/46': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/47': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/48': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/49': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/50': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/51': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/52': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/53': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/54': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/55': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/56': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/57': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/58': 16,
+    'm_mark_room_ovl.o/mMkRm_series_name/59': 16,
+    'ac_animal_logo.o/str_start': 24,
+    'ac_quest_talk_normal_init.o/uru_tuki': 10,
+    'ac_quest_talk_island.o/uru_tuki': 10,
+    'ac_quest_talk_island.o/l_aqmgr_sakubunn': 4,
+    'ac_shrine.o/choume_str': 7,
+    'ac_npc_police.o/choume_str': 7,
+    'ac_npc_rcn_guide.o/choume_str': 7,
+    'ac_npc_rcn_guide2.o/choume_str': 7,
+    'ac_npc_p_sel2.o/new_player_str': 7,
+    'ac_ev_yomise.o/new_player_str': 16,
+    'ac_ev_yomise.o/new_player_str2': 16,
+    'pc/pc_pause_menu/paused': 32,
+    'pc/pc_pause_menu/resume': 24,
+    'pc/pc_pause_menu/settings': 24,
+    'pc/pc_pause_menu/quit_game': 24,
+    'pc/pc_pause_menu/quit_title': 32,
+    'pc/pc_pause_menu/quit_sure': 48,
+    'pc/pc_pause_menu/no': 12,
+    'pc/pc_pause_menu/yes': 12,
+  };
+
+  const LANG_STEERING = ['LAST', 'ABLE_CANCEL', 'UNABLE_CANCEL', 'SET_DEMO_ORDER_PLAYER', 'SET_DEMO_ORDER_NPC0', 'SET_DEMO_ORDER_NPC1', 'SET_DEMO_ORDER_NPC2', 'SET_DEMO_ORDER_QUEST', 'SET_SELECT_WINDOW', 'SET_NEXT_MESSAGE_F', 'SET_NEXT_MESSAGE_0', 'SET_NEXT_MESSAGE_1', 'SET_NEXT_MESSAGE_2', 'SET_NEXT_MESSAGE_3', 'SET_NEXT_MESSAGE_RANDOM_2', 'SET_NEXT_MESSAGE_RANDOM_3', 'SET_NEXT_MESSAGE_RANDOM_4', 'SET_SELECT_STRING_2', 'SET_SELECT_STRING_3', 'SET_SELECT_STRING_4', 'SET_FORCE_NEXT', 'SET_PLAYER_DESTINY0', 'SET_PLAYER_DESTINY1', 'SET_PLAYER_DESTINY2', 'SET_PLAYER_DESTINY3', 'SET_PLAYER_DESTINY4', 'SET_PLAYER_DESTINY5', 'SET_PLAYER_DESTINY6', 'SET_PLAYER_DESTINY7', 'SET_PLAYER_DESTINY8', 'SET_PLAYER_DESTINY9', 'SET_MESSAGE_CONTENTS_NORMAL', 'SET_MESSAGE_CONTENTS_ANGRY', 'SET_MESSAGE_CONTENTS_SAD', 'SET_MESSAGE_CONTENTS_FUN', 'SET_MESSAGE_CONTENTS_SLEEPY', 'BGM_MAKE', 'BGM_DELETE', 'MSG_TIME_END', 'SELECT_NO_B', 'GIVE_OPEN', 'GIVE_CLOSE', 'SET_MESSAGE_CONTENTS_GLOOMY', 'SELECT_NO_B_CLOSE', 'SET_NEXT_MESSAGE_RANDOM_SECTION', 'AGB_MALE_FEMALE_CHECK', 'SET_CURSOR_JUST', 'CLR_CURSOR_JUST', 'SET_NEXT_MESSAGE_4', 'SET_NEXT_MESSAGE_5', 'SET_SELECT_STRING_5', 'SET_SELECT_STRING_6'];
+
+  const LANG_BREAKS = ['CONTINUE', 'CLEAR', 'BUTTON', 'BUTTON2'];
+
+  const LANG_LOCKED = { messages: [2638, 4937, 11115], codes: ['BUTTON', 'BUTTON2'] };
+  const LANG_PLURALS = { ru: ['one', 'few', 'many', 'other'], uk: ['one', 'few', 'many', 'other'], be: ['one', 'few', 'many', 'other'], pl: ['one', 'few', 'many', 'other'], cs: ['one', 'few', 'many', 'other'], sk: ['one', 'few', 'many', 'other'], sl: ['one', 'two', 'few', 'other'], hr: ['one', 'few', 'other'], sr: ['one', 'few', 'other'], bs: ['one', 'few', 'other'], lt: ['one', 'few', 'many', 'other'], lv: ['zero', 'one', 'other'], ro: ['one', 'few', 'other'], ga: ['one', 'two', 'few', 'many', 'other'], cy: ['zero', 'one', 'two', 'few', 'many', 'other'], ar: ['zero', 'one', 'two', 'few', 'many', 'other'], he: ['one', 'two', 'other'], en: ['one', 'other'], de: ['one', 'other'], nl: ['one', 'other'], sv: ['one', 'other'], da: ['one', 'other'], no: ['one', 'other'], nb: ['one', 'other'], nn: ['one', 'other'], fi: ['one', 'other'], et: ['one', 'other'], hu: ['one', 'other'], tr: ['one', 'other'], el: ['one', 'other'], it: ['one', 'many', 'other'], es: ['one', 'many', 'other'], ca: ['one', 'many', 'other'], fr: ['one', 'many', 'other'], pt: ['one', 'many', 'other'], ja: ['other'], zh: ['other'], ko: ['other'] };
 
   const RETAIL_VILLAGERS = [
     ["bob", 0xE000, "cat"],
@@ -386,12 +748,12 @@
 
   const EVENTS = ['villager_talked', 'day_started', 'item_picked_up', 'scene_entered', 'data_migrated', 'hour_changed', 'item_bought', 'item_sold', 'fish_caught', 'bug_caught', 'letter_read', 'villager_moved_in', 'visitor_arrived', 'command_finished', 'question_answered', 'timer_fired', 'villager_answered', 'button_pressed', 'button_released', 'player_acted', 'keeper_talked', 'keeper_answered', 'furniture_used', 'picker_changed'];
 
-  const PERMISSIONS = ['send_letter', 'give_item', 'show_line', 'ask', 'take_item', 'take_bells', 'save', 'set_weather', 'play_sound', 'set_shop_goods', 'set_shop_open', 'set_hat', 'set_shirt', 'react', 'sell', 'seat_player', 'set_camera', 'keeper_say', 'show_picker', 'set_look', 'close_building'];
+  const PERMISSIONS = ['send_letter', 'give_item', 'show_line', 'ask', 'take_item', 'take_bells', 'save', 'set_weather', 'play_sound', 'set_shop_goods', 'set_shop_open', 'set_hat', 'set_shirt', 'react', 'hold_tool', 'sell', 'seat_player', 'set_camera', 'keeper_say', 'show_picker', 'set_look', 'close_building'];
 
   const WORLD_PERMISSIONS = ['set_weather', 'set_shop_goods', 'set_shop_open', 'sell', 'close_building'];
   const EXTS = ['.json', '.lua', '.dds', '.png', '.txt', '.md', '.acm'];
 
-  const CONTENT_KEYS = ['textures', 'textures_hd', 'messages', 'shops', 'items', 'letters', 'calendar', 'talk', 'buildings', 'villagers'];
+  const CONTENT_KEYS = ['textures', 'textures_hd', 'messages', 'shops', 'items', 'letters', 'calendar', 'talk', 'buildings', 'villagers', 'language'];
   const BASE_CONTENT_KEYS = ['textures', 'textures_hd', 'messages', 'shops'];
 
   const TEXTURE_FOLDER_KEYS = ['textures', 'textures_hd'];
@@ -403,7 +765,7 @@
   const API_MIN = 1;
   const API_MAX = 1;
 
-  const API_MINOR = 2;
+  const API_MINOR = 3;
 
   const NAME_SINCE = {};
 
@@ -534,6 +896,19 @@
     ["content-path", [new RegExp("^\"content\\.[^\"]*\" must be a path inside the mod"), new RegExp("^content\\.\\S+ must be a path inside the mod"), new RegExp("^(textures|textures_hd|messages|shops|items|letters|calendar|talk) path is not inside the mod"), new RegExp("^content: a value must be a path inside the mod")]],
     ["content-missing", [new RegExp("^\"content\\.[^\"]*\" names .*, which is not"), new RegExp("^content\\.\\S+ names \".*\", which is not"), new RegExp("^cannot open ")]],
     ["textures-hd-overlap", [new RegExp("^\"content\\.textures_hd\" folder .* is inside content\\.textures or holds it"), new RegExp("^content\\.textures_hd folder \".*\" is inside content\\.textures or holds it")]],
+    ["language-scope", [new RegExp("^a language pack changes only this player.s game, so the mod needs \"scope\": \"client\"")]],
+    ["language-alone", [new RegExp("^a language pack may carry only textures beside it, not (content|scripts)")]],
+    ["language-file-unknown", [new RegExp(" is not a file a language pack has")]],
+    ["language-json", [new RegExp("language\\.json is not right: ")]],
+    ["language-cell-twice", [new RegExp("language\\.json gives cell \\d+ to two glyphs")]],
+    ["language-font", [new RegExp("^the font \\S+ (must be a PNG|is not in the mod)")]],
+    ["language-key", [new RegExp(": key \".*\" is not an? (entry|item) number|: key \".*\" is not a key the game has|: key \".*\" names no item record|: key \".*\" is out of range"), new RegExp("^\\S+ must be an object of (entry numbers|the game.s string names) to text")]],
+    ["language-text", [new RegExp(" entry \".*\" cannot be encoded: ")]],
+    ["language-too-long", [new RegExp(" entry \".*\" is \\d+ bytes in the game's code, over")]],
+    ["language-rewrites", [new RegExp("rewrites\\.json is not right: ")]],
+    ["language-forms", [new RegExp(" entry \".*\" needs \"nom\""), new RegExp(" entry \".*\": \".*\" is not a form"), new RegExp(" entry \".*\": \"gender\" must be"), new RegExp(" entry \".*\" form \".*\" is empty")]],
+    ["language-texture-symbol", [new RegExp(" is not a symbol name: ")]],
+    ["language-second", [new RegExp("^another language pack is already on, only one runs at a time")]],
     ["scripts-not-object", [new RegExp("^\"scripts\" must be an object"), new RegExp("^scripts must be an object")]],
     ["scripts-unknown-key", [new RegExp("is not a scripts setting")]],
     ["scripts-main-missing", [new RegExp("^\"scripts\\.main\" names .*, which is not in the mod"), new RegExp("^scripts\\.main names \".*\", which is not in the ZIP"), new RegExp("^scripts\\.main could not be read")]],
@@ -695,7 +1070,7 @@
     ["command-queue-full", [new RegExp("commands waiting"), new RegExp("command queue is full")]],
     ["command-day-cap", [new RegExp("a day for each mod")]],
     ["command-item", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?(give_item|send_letter|take_item|sell): item 0x"), new RegExp("can only (give|take) its own new items"), new RegExp("no item by that id in this mod's items file"), new RegExp("can only send its own letters\\.json letters"), new RegExp("no letter by that id in this mod's letters file"), new RegExp("the item is not this town's to give"), new RegExp("the letter is gone")]],
-    ["command-args", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?(send_letter|give_item|show_line|ask|take_item|take_bells|save|set_weather|play_sound|set_shop_goods|set_shop_open|set_hat|set_shirt|react): (takes a table|kind must|takes no arguments|takes one sound name|no sound by that name|text must|from must|paper must|choices must|each choice must|the text does not fit|template must|template takes no|item must be an item number|count must|amount must|shop must|goods must|each good must|price must|open must|picture must|name must|no town is loaded yet|this mod has no running script|no player is loaded yet)"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?(sell|seat_player|set_camera|keeper_say|show_picker|set_look|close_building): (sell takes|seat_player takes|show_picker takes|set_look takes|close_building takes|unknown key|item must|price must|x and z must|facing must|preset must|line must|title must|cancel must|ok must|groups must|each group|a group|each option|an option|selected must|image |face:|tone:|the picker is too big|there is no player|keep and undo|face must|tone must|give face|building must|give minutes|minutes must|until_hour must|sign must|no game is running)"), new RegExp("item: that item id is too long")]],
+    ["command-args", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?(send_letter|give_item|show_line|ask|take_item|take_bells|save|set_weather|play_sound|set_shop_goods|set_shop_open|set_hat|set_shirt|react|hold_tool): (takes a table|kind must|takes no arguments|takes one sound name|no sound by that name|text must|from must|paper must|choices must|each choice must|the text does not fit|template must|template takes no|item must be an item number|count must|amount must|shop must|goods must|each good must|price must|open must|picture must|name must|tool must|no town is loaded yet|this mod has no running script|no player is loaded yet)"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?(sell|seat_player|set_camera|keeper_say|show_picker|set_look|close_building): (sell takes|seat_player takes|show_picker takes|set_look takes|close_building takes|unknown key|item must|price must|x and z must|facing must|preset must|line must|title must|cancel must|ok must|groups must|each group|a group|each option|an option|selected must|image |face:|tone:|the picker is too big|there is no player|keep and undo|face must|tone must|give face|building must|give minutes|minutes must|until_hour must|sign must|no game is running)"), new RegExp("item: that item id is too long")]],
     ["command-city", [new RegExp("commands are switched off in The City"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?set_shop_(goods|open): shops are off in The City")]],
     ["command-client-setting", [new RegExp("this event read the client setting")]],
     ["command-shop", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?(set_shop_goods|set_shop_open): (there is no such shop|.+ has no (goods|open)$|a later mod changes |a shop changes what visitors see)")]],
@@ -705,13 +1080,13 @@
     ["dependency-undeclared", [new RegExp("is not in this mod's \"depends\" or \"optional_depends\"$")]],
     ["command-visiting", [new RegExp("only the town owner's game can change the town")]],
     ["command-lent-home", [new RegExp("lent for a visit acts only in their town")]],
-    ["command-no-room", [new RegExp("post office are (both|all) full"), new RegExp("the pockets are full \\(a new item"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?sell: the player's pockets are full")]],
+    ["command-no-room", [new RegExp("post office are (both|all) full"), new RegExp("the pockets are full \\(a new item"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?sell: the player's pockets are full"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?hold_tool: the pockets are full")]],
     ["command-not-shown", [new RegExp("cannot be drawn in the window"), new RegExp("the line does not fit the message window")]],
-    ["command-not-held", [new RegExp("the pockets do not hold \\d+ of that item"), new RegExp("the wallet holds fewer than \\d+ Bells"), new RegExp("the pockets no longer hold those items"), new RegExp("the wallet no longer holds that many Bells")]],
+    ["command-not-held", [new RegExp("the pockets do not hold \\d+ of that item"), new RegExp("the wallet holds fewer than \\d+ Bells"), new RegExp("the pockets no longer hold those items"), new RegExp("the wallet no longer holds that many Bells"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?hold_tool: there is no such tool in the pockets")]],
     ["command-declined", [new RegExp("the player said no, nothing was taken")]],
     ["command-not-ready", [new RegExp("no save is loaded yet, or the page is replacing the save")]],
-    ["command-indoors", [new RegExp("the game saves only outdoors in the town")]],
-    ["command-busy", [new RegExp("the player is not in free control"), new RegExp("the game already settled this scene for a save"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?react: the player is not free"), new RegExp("the player is already sitting")]],
+    ["command-indoors", [new RegExp("the game saves only outdoors in the town"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?hold_tool: tools stay in the pockets here")]],
+    ["command-busy", [new RegExp("the player is not in free control"), new RegExp("the game already settled this scene for a save"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?react: the player is not free"), new RegExp("the player is already sitting"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?hold_tool: the player (is not free|could not open the pockets)")]],
     ["command-dream", [new RegExp("a dream town is never saved")]],
     ["command-too-soon", [new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?save: a mod saved less than \\d+ seconds ago"), new RegExp("^(?:\\w+: cmd\\.\\w+ refused: )?save: this mod's last save is still waiting to be made")]],
     ["command-save-failed", [new RegExp("the save file could not be written")]],
@@ -733,6 +1108,7 @@
     ["file-lone-cr", [new RegExp("has a carriage return with no line feed after it")]],
     ["upload-text-too-much", [new RegExp("^The text files of the mod add up to more than")]],
     ["upload-sign-in", [new RegExp("^Sign in to share a mod")]],
+    ["upload-language", [new RegExp("^Language packs hold the game.s own text")]],
     ["upload-publisher-terms", [new RegExp("accept the mod rules before you share")]],
     ["upload-under-13", [new RegExp("^Sharing mods is for players 13 or older")]],
     ["upload-rights-removed", [new RegExp("can no longer share mods"), new RegExp("^Mod uploads are switched off for your account")]],
@@ -1032,6 +1408,14 @@
     return '';
   }
 
+  function langDirOf(bytes) {
+    if (!bytes) return '';
+    try {
+      const m = parseJsonStrict(decodeUtf8(bytes));
+      return isObj(m) && isObj(m.content) && typeof m.content.language === 'string' && !pathProblem(langDir(m.content.language).slice(0, -1)) ? langDir(m.content.language) : '';
+    } catch (_) { return ''; }
+  }
+
   function normalizeEntries(raw) {
     let names = Object.keys(raw).filter(function (n) { return !n.endsWith('/') && !isJunk(n); }).sort();
     const top = modTop(names);
@@ -1050,6 +1434,9 @@
     const folded = new Map();
 
     const set = new Set(names.map(function (x) { return x.toLowerCase(); }));
+
+    const lang = langDirOf(entries['mod.json']);
+    const jsonMax = function (n) { return lang && n.startsWith(lang) ? LANG_FILE_MAX : MAX_JSON; };
     for (const n of names) {
       const bad = pathProblem(n);
       if (bad) { problems.push(JSON.stringify(n) + ' is not a safe path (' + bad + ')'); continue; }
@@ -1070,7 +1457,7 @@
       const size = entries[n].length;
       total += size;
       if (n === 'mod.json' && size > MAX_MANIFEST) problems.push('mod.json is over ' + (MAX_MANIFEST / KIB) + ' KB');
-      else if (ext === '.json' && n !== 'mod.json' && size > MAX_JSON) problems.push(JSON.stringify(n) + ' is over ' + (MAX_JSON / KIB) + ' KB');
+      else if (ext === '.json' && n !== 'mod.json' && size > jsonMax(n)) problems.push(JSON.stringify(n) + ' is over ' + (jsonMax(n) / KIB) + ' KB');
       else if (ext === '.lua' && size > MAX_LUA) problems.push(JSON.stringify(n) + ' is over ' + (MAX_LUA / KIB) + ' KB');
 
       else if ((ext === '.lua' || ext === '.json') && hasLoneCR(entries[n])) {
@@ -1410,14 +1797,27 @@
 
   function manifestRules1(m, names) {
     const unknown = unknownKeyErrs(m, MANIFEST_KEYS, 'mod.json: ', UNBUILT_KEYS);
-    const t = targetRules(m, names);
+
+    let own = m;
+    if (isObj(m.content) && has(m.content, 'language')) {
+      own = Object.assign({}, m, { content: {} });
+      for (const k of Object.keys(m.content)) {
+        if (k === 'language' || CONTENT_KEYS.indexOf(k) < 0 || TEXTURE_FOLDER_KEYS.indexOf(k) >= 0) own.content[k] = m.content[k];
+      }
+    }
+    const t = targetRules(own, names);
     const base = Object.assign({}, t.base);
     if (isObj(t.base.content) && has(t.base.content, 'items')) {
       base.content = Object.assign({}, t.base.content);
       delete base.content.items;
     }
     delete base.renames;
-    const errs = unknown.concat(baseRules(base, names), itemRules(m, names), dataRules(m, names), t.errs);
+
+    if (isObj(base.content) && has(base.content, 'language')) {
+      base.content = Object.assign({}, base.content);
+      delete base.content.language;
+    }
+    const errs = unknown.concat(baseRules(base, names), itemRules(m, names), dataRules(m, names), t.errs, languageRules(m, names));
     permissionRules(m, errs);
     exportRules(m, errs);
     return errs;
@@ -1628,6 +2028,25 @@
       delete optional[r.id];
     }
 
+    let firstLang = null;
+    for (let k = 0; k < order.length; k++) {
+      const r = order[k];
+      let reason = '';
+      if (isLanguagePack(r.manifest)) {
+        if (!firstLang) { firstLang = r; continue; }
+        reason = 'another language pack is already on, only one runs at a time: ' + firstLang.id;
+      } else {
+        const miss = Object.keys(deps(r)).find(function (id) { return !placed.has(id); });
+        if (miss === undefined) continue;
+        reason = 'needs ' + miss + ', which did not load';
+      }
+      why.set(r.id, reason);
+      delete optional[r.id];
+      placed.delete(r.id);
+      order.splice(k, 1);
+      k--;
+    }
+
     for (const id of Object.keys(optional)) {
       for (const dep of Object.keys(optional[id])) {
         if ((optional[id][dep] === 'late' || optional[id][dep] === 'present') && !placed.has(dep)) optional[id][dep] = 'absent';
@@ -1637,8 +2056,10 @@
     return { order: order, skip: skip, optional: optional };
   }
 
+  function isLanguagePack(m) { return isObj(m) && isObj(m.content) && typeof m.content.language === 'string' && m.content.language.length > 0; }
+
   function modItemBaseOk(v) {
-    return (v & 3) === 0 && ((v >= 0x1000 && v <= 0x1ffc) || (v >= 0x3000 && v <= 0x33c4));
+    return (v & 3) === 0 && ((v >= 0x1000 && v <= 0x1ffc) || (v >= 0x3000 && v <= 0x33c0));
   }
 
   const TEXTURE_CORE_RE = /^tex1_([0-9]+)x([0-9]+)_([0-9a-fA-F]{16})(?:_([0-9a-fA-F]{16}|\$))?_([0-9]+)\.(?:[pP][nN][gG]|[dD][dD][sS])$/;
@@ -1742,7 +2163,7 @@
       } else {
         base = parseInt(it.base.slice(2), 16);
         if (!modItemBaseOk(base)) {
-          errs.push(at + '"base" must be a furniture id facing south: 0x1000 to 0x1FFC or 0x3000 to 0x33C4, a multiple of 4');
+          errs.push(at + '"base" must be a furniture id facing south: 0x1000 to 0x1FFC or 0x3000 to 0x33C0, a multiple of 4');
           base = -1;
         }
       }
@@ -1828,12 +2249,510 @@
     }
     if (c.messages) { const d = doc(c.messages); if (d !== undefined) add(c.messages, validateMessages(d)); }
 
+    if (typeof c.language === 'string' && c.language.length && !pathProblem(langDir(c.language).slice(0, -1))) {
+
+      for (const x of languageProblems(c.language, names, read).problems) out.push(x);
+      for (const x of langSymbolProblems(c, names)) out.push(x);
+    }
+
     for (const key of TEXTURE_FOLDER_KEYS) {
       if (typeof c[key] === 'string' && c[key].length && !pathProblem(c[key].replace(/\/+$/, ''))) {
         out.push.apply(out, textureLabelErrs('', c[key].replace(/\/+$/, '') + '/', names));
       }
     }
     return out;
+  }
+
+  const LANG_JSON = 'language.json';
+  const LANG_UI = 'ui.json';
+  const LANG_REWRITES = 'rewrites.json';
+  const LANG_REWRITE_KEYS = ['match', 'with', 'whole_word', 'case'];
+  const LANG_KEYS = ['locale', 'name', 'font', 'glyphs', 'keyboard'];
+  const LANG_GLYPH_KEYS = ['cell', 'width', 'upper', 'fallback'];
+  const LANG_LOCALE_RE = /^[a-z]{2,3}(-[A-Z]{2})?$/;
+  const LANG_FONT_RE = /^[A-Za-z0-9_-][A-Za-z0-9_.-]*\.png$/;
+  const LANG_ENTRY_RE = /^(0|[1-9][0-9]{0,8})$/;
+  const LANG_ITEM_RE = /^[0-9a-f]{4}$/;
+
+  const LANG_SYMBOL_RE = /^[A-Za-z_][A-Za-z0-9_]*\.png$/;
+  const LANG_SYMBOL_DIR = 'sym/';
+  const LANG_TOKEN_RE = /^[A-Z][A-Z0-9_]*( [0-9a-fA-F]{2})*$/;
+  const LANG_CELL_RE = /^cell (0|[1-9][0-9]{0,2})$/;
+
+  const LANG_NAME_SETS = ['item.json', 'npc_name.json'];
+
+  const LANG_KEYBOARD_PAGES = ['lower', 'upper'];
+  const LANG_KEYBOARD_ROWS = 4, LANG_KEYBOARD_COLS = 10, LANG_KEYBOARD_ENTER = 29;
+  const LANG_NEW_LINE = 0xCD;
+
+  const LANG_CELL_LAST = 0xFF;
+  const LANG_CELLS_RESERVED = [0x7F, 0x80, 0xCD];
+  const LANG_CELL_RULE = 'a whole number from 1 to ' + LANG_CELL_LAST + ', never ' + LANG_CELLS_RESERVED.join(', ').replace(/, (\d+)$/, ' or $1');
+
+  const FONT_GRID = 16, FONT_CELL_H = 16;
+  const FONT_SCALES = [1, 2, 4];
+  const FONT_SIZES = FONT_SCALES.map(function (s) { return [FONT_GRID * LANG_GLYPH_WIDTH_MAX * s, FONT_GRID * FONT_CELL_H * s]; });
+  const LANG_TOKEN_BY_NAME = new Map(LANG_TOKENS.map(function (t) { return [t[0], t]; }));
+  const LANG_EXTRA_CELL = new Map(LANG_EXTRA);
+
+  const LANG_CASE_BYTES = 3, LANG_CHOICE_HEAD = 4, LANG_ALT_BYTES = 2, LANG_CHOICES_MAX = 6;
+
+  const LANG_GRAMMAR_CODES = ['CASE', 'GENDER', 'PLURAL', 'ALT'];
+  const LANG_GENDER_CHOICES = [2, 3];
+  const orWords = function (list) { return list.join(', ').replace(/, ([^,]+)$/, ' or $1'); };
+  const LANG_WHO_WORDS = 'PLAYER, TALK, ITEM0 to ITEM4 or FREE0 to FREE19';
+  const LANG_SLOT_WORDS = 'ITEM0 to ITEM4 or FREE0 to FREE19';
+  function langPlurals(locale) {
+    const base = String(locale || '').split('-')[0];
+    return has(LANG_PLURALS, base) ? LANG_PLURALS[base] : ['one', 'other'];
+  }
+
+  const LANG_ASCII_OWN = { '#': 209, '+': 180, '/': 174, ';': 208, '~': 42 };
+  const LANG_ASCII_LOSSY = '$*^|\\`[]{}';
+  function langBaseCell(cp) {
+    if (cp >= 0x20 && cp <= 0x7E) {
+      const ch = String.fromCharCode(cp);
+      if (has(LANG_ASCII_OWN, ch)) return LANG_ASCII_OWN[ch];
+      return LANG_ASCII_LOSSY.indexOf(ch) >= 0 ? -1 : cp;
+    }
+    return LANG_EXTRA_CELL.has(cp) ? LANG_EXTRA_CELL.get(cp) : -1;
+  }
+
+  function langTokenCellOk(v) { return v === 0 || langCellOk(v); }
+  const LANG_TOKEN_CELL_RULE = 'a whole number from 0 to ' + LANG_CELL_LAST + ', never ' + LANG_CELLS_RESERVED.join(', ').replace(/, (\d+)$/, ' or $1');
+  function langCellOk(v) { return Number.isInteger(v) && v >= 1 && v <= LANG_CELL_LAST && LANG_CELLS_RESERVED.indexOf(v) < 0; }
+
+  function langDir(c) { return typeof c === 'string' && c.length ? c.replace(/\/$/, '') + '/' : ''; }
+  function byCodePoint(a, b) { return a.codePointAt(0) - b.codePointAt(0) || (a < b ? -1 : a > b ? 1 : 0); }
+
+  function languageRules(m, names) {
+    const errs = [];
+    if (!isObj(m.content) || !has(m.content, 'language')) return errs;
+    const p = m.content.language;
+    const dir = langDir(p);
+    if (typeof p !== 'string' || !p.length || pathProblem(dir.slice(0, -1))) errs.push('content.language must be a path inside the mod');
+    else if (names.indexOf(dir + LANG_JSON) < 0) errs.push('"content.language" names ' + p + ', which is not a folder with ' + LANG_JSON + ' in the mod');
+    if (m.scope !== 'client') errs.push('a language pack changes only this player\'s game, so the mod needs "scope": "client"');
+    const other = Object.keys(m.content).filter(function (k) { return CONTENT_KEYS.indexOf(k) >= 0 && k !== 'language' && TEXTURE_FOLDER_KEYS.indexOf(k) < 0; });
+    if (other.length) errs.push('a language pack may carry only textures beside it, not content: ' + other[0]);
+    else if (has(m, 'scripts')) errs.push('a language pack may carry only textures beside it, not scripts');
+    return errs;
+  }
+
+  function langSymbolProblems(c, names) {
+    const out = [];
+    for (const key of TEXTURE_FOLDER_KEYS) {
+      if (typeof c[key] !== 'string' || !c[key].length) continue;
+      const dir = langDir(c[key]) + LANG_SYMBOL_DIR;
+      for (const n of names) {
+        if (n.startsWith(dir) && !LANG_SYMBOL_RE.test(n.slice(dir.length))) {
+          out.push({ file: n, message: n + ' is not a symbol name: a picture in sym/ is named <symbol>.png, the symbol letters, digits and underscores' });
+        }
+      }
+    }
+    return out;
+  }
+
+  function langJsonProblems(doc, file) {
+    const bad = function (why) { return file + ' is not right: ' + why; };
+    const out = { glyphs: new Map(), font: '', locale: '', errs: [] };
+    if (!isObj(doc)) { out.errs.push(bad('it must be an object')); return out; }
+    for (const k of Object.keys(doc)) {
+      if (LANG_KEYS.indexOf(k) < 0) { out.errs.push(bad(JSON.stringify(k) + ' is not a key of ' + LANG_JSON)); return out; }
+    }
+    if (typeof doc.locale !== 'string' || !LANG_LOCALE_RE.test(doc.locale)) out.errs.push(bad('"locale" must be a language code like ru or pt-BR'));
+    else out.locale = doc.locale;
+    if (typeof doc.name !== 'string' || cpLen(doc.name) < 1 || cpLen(doc.name) > LANG_NAME_CHARS || hiddenChar(doc.name, false)) {
+      out.errs.push(bad('"name" must be 1 to ' + LANG_NAME_CHARS + ' characters ' + HIDDEN_LINE_RULE));
+    } else if (!doc.name.trim()) out.errs.push(bad('"name" is only spaces: write the language\'s own name, like Русский'));
+    if (has(doc, 'font')) {
+      if (typeof doc.font !== 'string' || !LANG_FONT_RE.test(doc.font)) out.errs.push(bad('"font" must name a .png file in the language folder'));
+      else out.font = doc.font;
+    }
+    if (has(doc, 'glyphs')) {
+      const g = doc.glyphs;
+      if (!isObj(g) || Object.keys(g).length > LANG_GLYPHS_MAX) { out.errs.push(bad('"glyphs" must be an object of at most ' + LANG_GLYPHS_MAX + ' glyphs')); return out; }
+      const keys = Object.keys(g).sort(byCodePoint);
+      const keySet = new Set(keys);
+      const byCell = new Map();
+      for (const k of keys) {
+        const at = 'glyph ' + JSON.stringify(k);
+        const one = Array.from(k);
+        const cp = one.length === 1 ? one[0].codePointAt(0) : -1;
+        if (cp <= 0x7F || (cp >= 0x80 && cp <= 0x9F) || (cp >= 0xD800 && cp <= 0xDFFF)) { out.errs.push(bad(at + ' must be one character that is not ASCII or a control character' + langKeyParts(one))); continue; }
+        const v = g[k];
+        if (!isObj(v) || !has(v, 'cell') || Object.keys(v).some(function (x) { return LANG_GLYPH_KEYS.indexOf(x) < 0; })) {
+          out.errs.push(bad(at + ' must be an object with "cell", and optionally "width", "upper" and "fallback"'));
+          continue;
+        }
+        if (!langCellOk(v.cell)) { out.errs.push(bad(at + ': "cell" must be ' + LANG_CELL_RULE)); continue; }
+        if (has(v, 'width') && !wholeIn(v.width, 1, LANG_GLYPH_WIDTH_MAX)) { out.errs.push(bad(at + ': "width" must be a whole number from 1 to ' + LANG_GLYPH_WIDTH_MAX)); continue; }
+        if (has(v, 'upper')) {
+          const u = typeof v.upper === 'string' ? Array.from(v.upper) : [];
+          if (u.length !== 1 || (!keySet.has(u[0]) && langBaseCell(u[0].codePointAt(0)) < 0)) {
+            out.errs.push(bad(at + ': "upper" must be one character, a glyph or a character the font draws'));
+            continue;
+          }
+        }
+
+        if (has(v, 'fallback')) {
+          const f = typeof v.fallback === 'string' ? Array.from(v.fallback) : [];
+          if (f.length < 1 || f.length > LANG_FALLBACK_MAX || f.some(function (ch) { return ch === '\n' || langBaseCell(ch.codePointAt(0)) < 0; })) {
+            out.errs.push(bad(at + ': "fallback" must be 1 to ' + LANG_FALLBACK_MAX + ' characters the font draws on its own'));
+            continue;
+          }
+        }
+        if (byCell.has(v.cell)) {
+          out.errs.push(file + ' gives cell ' + v.cell + ' to two glyphs, ' + JSON.stringify(byCell.get(v.cell)) + ' and ' + JSON.stringify(k));
+          continue;
+        }
+        byCell.set(v.cell, k);
+        out.glyphs.set(cp, v.cell);
+      }
+    }
+    if (has(doc, 'keyboard') && !out.errs.length) {
+      const why = langKeyboardWhy(doc.keyboard, out.glyphs);
+      if (why) out.errs.push(bad(why));
+    }
+    return out;
+  }
+
+  function langCharWords(ch) {
+    return JSON.stringify(ch) + (/^[\p{L}\p{N}\p{P}\p{S}]$/u.test(ch) ? '' : ' (U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') + ')');
+  }
+
+  const LANG_KEY_PARTS_SHOWN = 4;
+  function langKeyParts(chars) {
+    if (chars.length <= 1) return '';
+    if (chars.length > LANG_KEY_PARTS_SHOWN) return ', not ' + chars.length + ' characters';
+    const whole = Array.from(chars.join('').normalize('NFC'));
+    return ', not ' + chars.length + ': ' + chars.map(langCharWords).join(' and ') +
+      (whole.length === 1 ? '. Write it as the single character U+' + whole[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0') : '');
+  }
+
+  function langEncode(s, glyphs, opts) {
+    const o = opts || {};
+    if (typeof s !== 'string') return { why: 'it must be text' };
+    const chars = Array.from(s);
+    const codes = [];
+    const cells = [];
+    const items = [];
+    const cellAt = function (c) { cells.push(c); items.push(c); };
+    let n = 0, worst = 0;
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (ch === '{') {
+        const head = /^[A-Za-z]+/.exec(chars.slice(i + 1, i + 9).join(''));
+        const name = head ? head[0] : '';
+        if (name === 'GENDER' || name === 'PLURAL') {
+          if (o.depth) return { why: '{' + name + '} cannot be inside another GENDER or PLURAL alternative' };
+          let depth = 0, end = -1;
+          for (let j = i; j < chars.length; j++) {
+            if (chars[j] === '{') depth++;
+            else if (chars[j] === '}' && --depth === 0) { end = j; break; }
+          }
+          if (end < 0) return { why: '{' + name + ' ...} is not closed, or has more than ' + LANG_CHOICES_MAX + ' forms' };
+          const body = chars.slice(i + 1 + name.length, end).join('');
+          i = end;
+          const m = /^ ([A-Z0-9]+) ([\s\S]*)$/.exec(body);
+          if (!m || (name === 'GENDER' ? LANG_WHO : LANG_SLOTS).indexOf(m[1]) < 0) {
+            return { why: name === 'GENDER' ? '{GENDER <who> masc|fem[|neut]}: who is PLAYER, TALK, ITEM0-4 or FREE0-19' : '{PLURAL <slot> form|form...}: the slot is ITEM0-4 or FREE0-19' };
+          }
+
+          const alts = [];
+          let cur = '', d = 0;
+          for (const c of Array.from(m[2])) {
+            if (c === '{') d++;
+            if (c === '}') d--;
+            if (c === '|' && d === 0) { alts.push(cur); cur = ''; } else cur += c;
+          }
+          alts.push(cur);
+          if (alts.length > LANG_CHOICES_MAX) return { why: '{' + name + ' ...} is not closed, or has more than ' + LANG_CHOICES_MAX + ' forms' };
+          if (name === 'GENDER' && LANG_GENDER_CHOICES.indexOf(alts.length) < 0) return { why: '{GENDER} takes 2 or 3 forms (masc|fem|neut), not ' + alts.length };
+          const forms = o.plurals || ['one', 'other'];
+          if (name === 'PLURAL' && alts.length !== forms.length) {
+            return { why: '{PLURAL} takes the ' + forms.length + ' forms locale "' + (o.locale || '(none)') + '" uses, in CLDR order (' + forms.join('|') + '), not ' + alts.length };
+          }
+          let longest = 0;
+          const token = { name: name, forms: [] };
+          n += LANG_CHOICE_HEAD;
+          codes.push(name);
+          for (let k = 0; k < alts.length; k++) {
+            const e = langEncode(alts[k], glyphs, { plurals: o.plurals, locale: o.locale, depth: 1 });
+            if (e.why) return { why: '{' + name + '} form ' + (k + 1) + ': ' + e.why };
+            n += e.bytes + LANG_ALT_BYTES;
+            longest = Math.max(longest, e.worst);
+            token.forms.push(e.items);
+            for (const c of e.codes) codes.push(c);
+            codes.push('ALT');
+          }
+          worst += longest;
+          items.push(token);
+          continue;
+        }
+        const end = chars.indexOf('}', i + 1);
+        const open = chars.indexOf('{', i + 1);
+        if (end < 0 || (open >= 0 && open < end)) return { why: 'a { or } outside a token' };
+        const body = chars.slice(i + 1, end).join('');
+        i = end;
+        if (LANG_CELL_RE.test(body)) {
+          if (!langTokenCellOk(Number(body.slice(5)))) return { why: '{' + body + '} must name a font cell, ' + LANG_TOKEN_CELL_RULE };
+          cellAt(Number(body.slice(5)));
+          continue;
+        }
+        const parts = body.split(' ');
+        if (parts[0] === 'CASE') {
+          if (o.depth) return { why: '{CASE} cannot be inside a GENDER or PLURAL alternative' };
+          if (parts.length !== 2 || LANG_FORMS.indexOf(parts[1]) < 0) return { why: '{' + body + '} must name a form: ' + orWords(LANG_FORMS) };
+          n += LANG_CASE_BYTES;
+          codes.push('CASE');
+          items.push({ name: 'CASE', args: parts.slice(1) });
+          continue;
+        }
+
+        const t = LANG_TOKEN_RE.test(body) && LANG_GRAMMAR_CODES.indexOf(parts[0]) < 0 ? LANG_TOKEN_BY_NAME.get(parts[0]) : undefined;
+        if (!t) return { why: '{' + body + '} is not a control code' };
+
+        if (o.depth && LANG_STEERING.indexOf(parts[0]) >= 0) return { why: '{' + parts[0] + '} steers the game and cannot be inside a GENDER or PLURAL alternative' };
+        if (o.depth && LANG_BREAKS.indexOf(parts[0]) >= 0) return { why: '{' + parts[0] + '} breaks the page and cannot be inside a GENDER or PLURAL alternative' };
+        if (parts.length - 1 !== t[2]) return { why: '{' + parts[0] + '} takes ' + t[2] + ' argument bytes, not ' + (parts.length - 1) };
+        n += 2 + t[2];
+        worst += LANG_SETS['select.json'];
+        codes.push(parts[0]);
+        items.push({ name: parts[0], args: parts.slice(1) });
+        continue;
+      }
+      if (ch === '}') return { why: 'a { or } outside a token' };
+      if (ch === '\n') { cellAt(LANG_NEW_LINE); continue; }
+      const cp = ch.codePointAt(0);
+      const cell = glyphs.has(cp) ? glyphs.get(cp) : langBaseCell(cp);
+      if (cell < 0) return { why: langCharWords(ch) + ' is not in the font, so add it to glyphs in ' + LANG_JSON };
+      cellAt(cell);
+    }
+    return { bytes: n + cells.length, codes: codes, cells: cells, worst: worst + cells.length, items: items };
+  }
+
+  function langClassWhy(set, codes) {
+    const info = LANG_SET_INFO[set];
+    const cls = info ? info[1] : 'all';
+    if (!codes.length || cls === 'all') return '';
+    if (cls === 'none') return set + ' takes plain text, no {codes}';
+    const ranges = LANG_CODE_CLASSES[cls] || [];
+    for (const name of codes) {
+      if (LANG_GRAMMAR_CODES.indexOf(name) >= 0) continue;
+      const t = LANG_TOKEN_BY_NAME.get(name);
+      const code = t ? t[1] : -1;
+      if (!ranges.some(function (r) { return code >= r[0] && code <= r[1]; })) return '{' + name + '} is not a code the game reads in ' + set;
+    }
+    return '';
+  }
+
+  const LANG_ENDS = ['LAST', 'CONTINUE', 'MSG_TIME_END'];
+  function langEntryWhy(set, e, k) {
+    if (set === 'message.json' && LANG_LOCKED.messages.indexOf(Number(k)) >= 0) {
+      const wait = e.codes.find(function (c) { return LANG_LOCKED.codes.indexOf(c) >= 0; });
+      if (wait) return '{' + wait + '} stops the game here: it shows this message locked, and A does nothing until the text ends';
+    }
+    if (set === 'message.json' && !e.codes.some(function (c) { return LANG_ENDS.indexOf(c) >= 0; })) {
+      return 'a message ends on {LAST}, {CONTINUE} or {MSG_TIME_END}, and this one has none';
+    }
+    if (set !== 'select.json') return '';
+    const cap = LANG_SETS['select.json'];
+    const inserts = e.codes.filter(function (c) { return LANG_GRAMMAR_CODES.indexOf(c) < 0; });
+    if (inserts.length > 1) return 'a choice holds one name or number at most, this one puts in ' + inserts.length;
+    if (e.worst > cap) return e.worst + ' bytes once {' + inserts[0] + '} is put in (a name counts ' + cap + '), the most is ' + cap;
+    return '';
+  }
+
+  function langKeyWhy(set, k) {
+    if (set === 'item.json') {
+      if (!LANG_ITEM_RE.test(k)) return 'is not an item number (4 lowercase hex digits)';
+      const no = parseInt(k, 16);
+      return LANG_ITEM_RANGES.some(function (r) { return no >= r[0] && no <= r[1] && (no - r[0]) % r[2] === 0; }) ? '' : 'names no item record (an item name is a furniture, item, clothing or other item number the game has)';
+    }
+    if (!LANG_ENTRY_RE.test(k)) return 'is not an entry number (decimal, no leading zeros)';
+    const info = LANG_SET_INFO[set];
+    return info && Number(k) >= info[0] ? 'is out of range, the set has ' + info[0] + ' entries' : '';
+  }
+
+  function langNameProblems(fp, set, k, v, glyphs, cap) {
+    const at = fp + ' entry ' + JSON.stringify(k);
+    const one = function (text, form) {
+      const where = form ? at + ' form ' + JSON.stringify(form) : at;
+      const e = langEncode(text, glyphs, {});
+      if (e.why) return where + ' cannot be encoded: ' + e.why;
+      const c = langClassWhy(set, e.codes);
+      if (c) return where + ' cannot be encoded: ' + c;
+      if (form && e.bytes === 0) return where + ' is empty';
+      if (e.bytes > cap) return where + ' is ' + e.bytes + ' bytes in the game\'s code, over the set\'s cap of ' + cap;
+      return '';
+    };
+    if (!isObj(v)) {
+      if (typeof v !== 'string') return [at + ' cannot be encoded: it must be text or an object of its forms'];
+      const e = one(v, '');
+      return e ? [e] : [];
+    }
+    for (const f of Object.keys(v)) {
+      if (f !== 'gender' && LANG_FORMS.indexOf(f) < 0) return [at + ': ' + JSON.stringify(f) + ' is not a form (' + orWords(LANG_FORMS) + ') or "gender"'];
+    }
+    if (!has(v, 'nom')) return [at + ' needs "nom", the form the game shows on its own'];
+    if (has(v, 'gender') && LANG_GENDERS.indexOf(v.gender) < 0) return [at + ': "gender" must be ' + orWords(LANG_GENDERS)];
+    for (const f of LANG_FORMS) {
+      if (!has(v, f)) continue;
+      const e = one(v[f], f);
+      if (e) return [e];
+    }
+    return [];
+  }
+
+  const LANG_UI_PAGE_NUMBER = 'm_notice_ovl.o/num_str';
+
+  function langUIWhy(fp, k, v, glyphs) {
+    const at = fp + ' entry ' + JSON.stringify(k);
+    const e = langEncode(v, glyphs, {});
+    if (e.why) return at + ' cannot be encoded: ' + e.why;
+    if (e.codes.length) return at + ' cannot be encoded: a ui string draws plain letters: no {CODE} tokens';
+    if (e.cells.indexOf(LANG_NEW_LINE) >= 0) return at + ' cannot be encoded: a ui string is one line: no \\n';
+    if (k.startsWith('pc/') && e.cells.indexOf(0) >= 0) return at + ' cannot be encoded: a port string cannot hold {cell 0}';
+
+    const nc = e.cells.length;
+    if (k === LANG_UI_PAGE_NUMBER && !(nc >= 3 && e.cells[nc - 1] === 0x20 && e.cells[nc - 2] === 0x20)) return at + ' cannot be encoded: the page number is drawn over the last two places: end the text with two spaces';
+    const cap = Math.min(LANG_UI_KEYS[k], LANG_UI_MAX);
+    if (e.bytes > cap) return at + ' is ' + e.bytes + ' bytes in the game\'s code, over the key\'s cap of ' + cap;
+    return '';
+  }
+
+  function langKeyboardWhy(kb, glyphs) {
+    if (!isObj(kb) || !has(kb, 'lower') || !has(kb, 'upper')) return '"keyboard" must be an object with "lower" and "upper"';
+    if (Object.keys(kb).some(function (p) { return LANG_KEYBOARD_PAGES.indexOf(p) < 0; })) return '"keyboard" takes only "lower" and "upper"';
+    for (const p of LANG_KEYBOARD_PAGES) {
+      const rows = kb[p];
+      const at = '"keyboard" ' + JSON.stringify(p) + ': ';
+      if (!Array.isArray(rows) || rows.length !== LANG_KEYBOARD_ROWS) return at + 'a page is an array of ' + LANG_KEYBOARD_ROWS + ' rows';
+      for (let r = 0; r < rows.length; r++) {
+        if (typeof rows[r] !== 'string') return at + 'row ' + (r + 1) + ' is not text';
+        const e = langEncode(rows[r], glyphs, {});
+        if (e.why) return at + 'row ' + (r + 1) + ': ' + e.why;
+        if (e.codes.length) return at + 'row ' + (r + 1) + ': a key is one character, not a {CODE}';
+        if (e.bytes !== LANG_KEYBOARD_COLS) return at + 'row ' + (r + 1) + ' has ' + e.bytes + ' keys, a row has ' + LANG_KEYBOARD_COLS;
+        for (let c = 0; c < LANG_KEYBOARD_COLS; c++) {
+          if ((r * LANG_KEYBOARD_COLS + c === LANG_KEYBOARD_ENTER) !== (e.cells[c] === LANG_NEW_LINE)) return at + 'the Enter key "\\n" is row 3, key 10, and only there';
+        }
+      }
+    }
+    return '';
+  }
+
+  function langRewritesWhy(doc, glyphs) {
+
+    const textWhy = function (v, least) {
+      const e = langEncode(v, glyphs, {});
+      let why = '';
+      if (e.why) why = e.why;
+      else if (e.codes.length) why = '{' + e.codes[0] + '} is a code';
+      else if (e.cells.indexOf(LANG_NEW_LINE) >= 0) why = 'it has a line break';
+      else if (e.bytes < least) why = 'it is empty';
+      else if (e.bytes > LANG_REWRITE_BYTES) why = 'it has ' + e.bytes;
+      return why && ' must be plain text of ' + least + ' to ' + LANG_REWRITE_BYTES + ' letters the font draws, with no {CODE} and no line break: ' + why;
+    };
+    if (!isObj(doc) || !Array.isArray(doc.rules) || doc.rules.length < 1 || doc.rules.length > LANG_REWRITES_MAX) return '"rules" must be a list of 1 to ' + LANG_REWRITES_MAX + ' rules';
+    if (Object.keys(doc).some(function (k) { return k !== 'rules' && k !== 'line_end'; })) return 'it takes only "rules" and "line_end"';
+    for (let i = 0; i < doc.rules.length; i++) {
+      const r = doc.rules[i];
+      const at = 'rule ' + (i + 1) + ': ';
+      if (!isObj(r)) return at + 'it must be an object with "match" and "with"';
+      if (Object.keys(r).some(function (k) { return LANG_REWRITE_KEYS.indexOf(k) < 0; })) return at + 'a rule takes only "match", "with", "whole_word" and "case"';
+      const why = textWhy(r.match, 1);
+      if (why) return at + '"match"' + why;
+      const withWhy = textWhy(r.with, 0);
+      if (withWhy) return at + '"with"' + withWhy;
+      if (has(r, 'whole_word') && typeof r.whole_word !== 'boolean') return at + '"whole_word" must be true or false';
+      if (has(r, 'case') && r.case !== 'keep') return at + '"case" must be "keep"';
+    }
+    if (!has(doc, 'line_end')) return '';
+    if (!Array.isArray(doc.line_end) || doc.line_end.length < 1 || doc.line_end.length > LANG_LINE_ENDS_MAX) return '"line_end" must be a list of 1 to ' + LANG_LINE_ENDS_MAX + ' texts';
+    for (let i = 0; i < doc.line_end.length; i++) {
+      const why = textWhy(doc.line_end[i], 0);
+      if (why) return 'a "line_end" text' + why + ' (text ' + (i + 1) + ')';
+    }
+    return '';
+  }
+
+  function languageProblems(folder, names, read) {
+    const dir = langDir(folder);
+    const out = [];
+    const add = function (file, msg) { out.push({ file: file, message: msg }); };
+    const coverage = {};
+    const lj = read(dir + LANG_JSON);
+    if (!lj) return { problems: out, coverage: coverage };
+    if (lj.error) { add(dir + LANG_JSON, lj.error); return { problems: out, coverage: coverage }; }
+    const L = langJsonProblems(lj.value, dir + LANG_JSON);
+    for (const e of L.errs) add(dir + LANG_JSON, e);
+    if (L.errs.length) return { problems: out, coverage: coverage };
+    for (const n of names) {
+      if (!n.startsWith(dir)) continue;
+      const rel = n.slice(dir.length);
+      if (rel === LANG_JSON || rel === LANG_UI || rel === LANG_REWRITES || has(LANG_SETS, rel) || (L.font && rel === L.font)) continue;
+      add(n, n + ' is not a file a language pack has: its folder holds ' + LANG_JSON + ', the font, ui.json, rewrites.json and the text sets');
+    }
+    if (L.font) {
+      const fp = dir + L.font;
+      if (names.indexOf(fp) < 0) add(fp, 'the font ' + fp + ' is not in the mod');
+      else {
+        const b = typeof read.bytes === 'function' ? read.bytes(fp) : null;
+        const sz = b ? pngSize(b) : null;
+        const why = sz ? pngWhy(b) : '';
+        if (why) add(fp, 'the font ' + fp + ' must be a PNG the game can read: ' + why);
+        else if (b && !(sz && FONT_SIZES.some(function (s) { return s[0] === sz.w && s[1] === sz.h; }))) {
+          add(fp, 'the font ' + fp + ' must be a PNG of ' + FONT_SIZES.map(function (s) { return s[0] + 'x' + s[1]; }).join(', ').replace(/, ([^,]+)$/, ' or $1') +
+            ' pixels: a ' + FONT_GRID + ' by ' + FONT_GRID + ' grid of ' + LANG_GLYPH_WIDTH_MAX + ' by ' + FONT_CELL_H + ' cells');
+        }
+      }
+    }
+    const plurals = langPlurals(L.locale);
+    for (const set of Object.keys(LANG_SETS).concat([LANG_UI])) {
+      const fp = dir + set;
+      if (names.indexOf(fp) < 0) continue;
+      const r = read(fp);
+      if (!r) continue;
+      if (r.error) { add(fp, r.error); continue; }
+      const doc = r.value;
+      const ui = set === LANG_UI;
+      if (!isObj(doc)) { add(fp, fp + (ui ? ' must be an object of the game\'s string names to text' : ' must be an object of entry numbers to text')); continue; }
+      const cap = ui ? LANG_UI_MAX : LANG_SETS[set];
+      const names_ = LANG_NAME_SETS.indexOf(set) >= 0;
+      let count = 0;
+      for (const k of Object.keys(doc)) {
+        const kw = ui ? (has(LANG_UI_KEYS, k) ? '' : 'is not a key the game has (developer mode\'s export writes every key ui.json takes)') : langKeyWhy(set, k);
+        if (kw) { add(fp, fp + ': key ' + JSON.stringify(k) + ' ' + kw); continue; }
+        if (ui) {
+          const w = langUIWhy(fp, k, doc[k], L.glyphs);
+          if (w) { add(fp, w); continue; }
+          count++;
+          continue;
+        }
+        if (names_) {
+          const p = langNameProblems(fp, set, k, doc[k], L.glyphs, cap);
+          if (p.length) { add(fp, p[0]); continue; }
+          count++;
+          continue;
+        }
+        const e = langEncode(doc[k], L.glyphs, { plurals: plurals, locale: L.locale });
+        const c = e.why ? '' : langClassWhy(set, e.codes);
+        if (e.why || c) { add(fp, fp + ' entry ' + JSON.stringify(k) + ' cannot be encoded: ' + (e.why || c)); continue; }
+        if (e.bytes > cap) { add(fp, fp + ' entry ' + JSON.stringify(k) + ' is ' + e.bytes + ' bytes in the game\'s code, over the set\'s cap of ' + cap); continue; }
+        const w = langEntryWhy(set, e, k);
+        if (w) { add(fp, fp + ' entry ' + JSON.stringify(k) + ' cannot be encoded: ' + w); continue; }
+        count++;
+      }
+      coverage[set] = count;
+    }
+    const rw = names.indexOf(dir + LANG_REWRITES) < 0 ? null : read(dir + LANG_REWRITES);
+    if (rw) {
+      const w = rw.error || langRewritesWhy(rw.value, L.glyphs);
+      if (w) add(dir + LANG_REWRITES, rw.error ? w : dir + LANG_REWRITES + ' is not right: ' + w);
+    }
+    return { problems: out, coverage: coverage };
   }
 
   const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -2281,13 +3200,41 @@
   function anyFacing(n) { return n & ~3; }
 
   const PNG_SIG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-  const PNG_IHDR_END = PNG_SIG.length + 16;
+  const PNG_IHDR_END = PNG_SIG.length + 25;
   function pngSize(b) {
     if (!b || b.length < PNG_IHDR_END) return null;
     for (let i = 0; i < PNG_SIG.length; i++) if (b[i] !== PNG_SIG[i]) return null;
-    if (b[12] !== 0x49 || b[13] !== 0x48 || b[14] !== 0x44 || b[15] !== 0x52) return null;
+    if (b[11] !== 13 || b[12] !== 0x49 || b[13] !== 0x48 || b[14] !== 0x44 || b[15] !== 0x52) return null;
     const u32 = (o) => ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
     return { w: u32(16), h: u32(20) };
+  }
+
+  const PNG_CHUNK_BARE = 12;
+  const PNG_DEPTHS = { 0: [1, 2, 4, 8, 16], 2: [8, 16], 3: [1, 2, 4, 8], 4: [8, 16], 6: [8, 16] };
+  function pngWhy(b) {
+    const depth = b[24], ctype = b[25];
+    if (!has(PNG_DEPTHS, ctype)) return 'colour type ' + ctype + ' is not one a PNG has';
+    if (PNG_DEPTHS[ctype].indexOf(depth) < 0) return 'colour type ' + ctype + ' cannot have ' + depth + ' bits a channel';
+    if (b[26] !== 0 || b[27] !== 0 || b[28] > 1) return 'its compression, filter or interlace method is not one a PNG has';
+    let idat = false, idatOver = false, plte = false;
+    for (let at = PNG_SIG.length; at + PNG_CHUNK_BARE <= b.length;) {
+      const len = ((b[at] << 24) | (b[at + 1] << 16) | (b[at + 2] << 8) | b[at + 3]) >>> 0;
+      const type = String.fromCharCode(b[at + 4], b[at + 5], b[at + 6], b[at + 7]);
+      if (len > b.length - at - PNG_CHUNK_BARE) return 'it is cut short';
+      if (type === 'IDAT') {
+        if (idatOver) return 'its image data is split up';
+        idat = true;
+      } else {
+        idatOver = idat;
+        if (type === 'IEND') return !idat ? 'it has no image data' : ctype === 3 && !plte ? 'its palette is missing' : '';
+        if (type === 'PLTE') {
+          if (idat || plte || len % 3 || !len || len > 768) return 'its palette is damaged';
+          plte = true;
+        } else if (type !== 'IHDR' && !(b[at + 4] & 0x20)) return 'it has a ' + JSON.stringify(type) + ' part the game does not read';
+      }
+      at += len + PNG_CHUNK_BARE;
+    }
+    return 'it is cut short';
   }
 
   const PNG_DECODE_SIDE = BUILDING_FLOOR_SIDE;
@@ -2815,7 +3762,7 @@
     return sha256Hex(new TextEncoder().encode(lines.join('\n')));
   }
 
-  const VANILLA_OUTPUT_COMMANDS = ['send_letter', 'give_item', 'show_line', 'ask', 'take_item', 'take_bells', 'save', 'set_weather', 'play_sound', 'set_hat', 'set_shirt', 'react', 'seat_player', 'set_camera', 'keeper_say', 'show_picker', 'set_look'];
+  const VANILLA_OUTPUT_COMMANDS = ['send_letter', 'give_item', 'show_line', 'ask', 'take_item', 'take_bells', 'save', 'set_weather', 'play_sound', 'set_hat', 'set_shirt', 'react', 'hold_tool', 'seat_player', 'set_camera', 'keeper_say', 'show_picker', 'set_look'];
 
   function countsForVisits(m) {
     if (!isObj(m) || m.scope !== 'world') return false;
@@ -3334,6 +4281,37 @@
     throw ruleError('that is not a file the game can read');
   }
 
+  function sourceOf(source) {
+    const s = typeof source === 'string' ? source : 'file';
+    if (s.indexOf('registry:') === 0) return { key: 'registry', words: 'the mod list' };
+    if (s.indexOf('github:') === 0) {
+      const repo = s.slice('github:'.length).split('@')[0];
+      return { key: 'github:' + repo.toLowerCase(), words: 'github.com/' + repo };
+    }
+    return { key: 'file', words: 'a file' };
+  }
+
+  function replacedWords(prev, row) {
+    if (!prev) return '';
+    const was = sourceOf(prev.source), now = sourceOf(row.source);
+    if (was.key === now.key) return '';
+    const name = isObj(prev.manifest) && typeof prev.manifest.name === 'string' ? prev.manifest.name + ' ' + prev.manifest.version : prev.id;
+    return 'It replaced ' + name + ', which you had from ' + was.words + '. This one came from ' + now.words;
+  }
+
+  function packInTheWay(rows, row) {
+    if (!isLanguagePack(row.manifest)) return '';
+    const after = rows.filter(function (r) { return r.id !== row.id; }).concat([row])
+      .sort(function (a, b) { return a.order - b.order; })
+      .map(function (r) {
+        return { id: r.id, enabled: r.enabled, manifest: r.manifest, cannotLoad: !!((r.manifest && apiSkip(r.manifest)) || bootRefused(r)) };
+      });
+    const first = resolveLoad(after).order.find(function (r) { return isLanguagePack(r.manifest); });
+    if (!first || first.id === row.id) return '';
+    const name = first.manifest.name || first.id;
+    return 'Installed, but it will not load while ' + name + ' is on: only one language pack runs at a time. Switch ' + name + ' off to use this one';
+  }
+
   async function install(input, opts) {
     const bytes = await toBytes(input);
     const mod = readMod(bytes, root.fflate);
@@ -3364,6 +4342,9 @@
           if (why && prev && !unkilled) { ctl.fail(ruleError(why)); return; }
           if (why) { row.enabled = false; notice = 'Installed but switched off: ' + why; }
         }
+        if (row.enabled) notice = packInTheWay(rows, row);
+        const replaced = replacedWords(prev, row);
+        if (replaced) notice = (notice || 'Installed') + '. ' + replaced;
         store.put(row);
         ctl.result = summary(row);
         if (notice) ctl.result.notice = notice;
@@ -3375,6 +4356,183 @@
       notifyChanged();
       return out;
     } finally { db.close(); }
+  }
+
+  const GH_OWNER_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
+  const GH_REPO_RE = /^[A-Za-z0-9._-]{1,100}$/;
+  const GH_TAG_RE = /^v?((?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8}))$/;
+  const GH_SHA_RE = /^[0-9a-f]{40}$/;
+  const GH_SOURCE_RE = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/@\s]+)\/([^/@\s]+?)(?:\.git)?\/?@(\S+)$/;
+  const GH_SHORT_RE = /^([^/@\s]+)\/([^/@\s]+?)(?:\.git)?@(\S+)$/;
+  const GH_API = 'https://api.github.com';
+  const GH_RAW = 'https://raw.githubusercontent.com';
+  const GH_FETCHES = 6;
+
+  const GH_SILENCE_MS = 30000;
+
+  function packLeftOut(rel) {
+    if (isRepoFile(rel)) return 'a repository file';
+    const base = rel.split('/').pop();
+    return EXTS.indexOf(lowerExt(base)) < 0 ? 'not a mod file type' : '';
+  }
+
+  function parseGitHubSource(text) {
+    const s = String(text == null ? '' : text).trim();
+    const m = GH_SOURCE_RE.exec(s) || GH_SHORT_RE.exec(s);
+    if (!m) throw ruleError('write the link as github.com/<owner>/<repo>@<tag>, for example github.com/you/tea-stall@v1.2.0');
+    const owner = m[1], repo = m[2], tag = m[3];
+    if (!GH_OWNER_RE.test(owner) || !GH_REPO_RE.test(repo) || repo === '.' || repo === '..') throw ruleError('that is not a GitHub owner and repository name');
+    const t = GH_TAG_RE.exec(tag);
+    if (!t) throw ruleError('the tag must be the mod\'s version, like v1.2.0 or 1.2.0');
+    return { owner: owner, repo: repo, tag: tag, version: t[1], text: 'github.com/' + owner + '/' + repo + '@' + tag };
+  }
+
+  async function bodyBytes(r, heard) {
+    if (!r.body || typeof r.body.getReader !== 'function') return new Uint8Array(await r.arrayBuffer());
+    const reader = r.body.getReader();
+    const parts = [];
+    let size = 0;
+    for (;;) {
+      const got = await reader.read();
+      if (got.done) break;
+      heard();
+      parts.push(got.value);
+      size += got.value.length;
+    }
+    const out = new Uint8Array(size);
+    let at = 0;
+    for (const p of parts) { out.set(p, at); at += p.length; }
+    return out;
+  }
+
+  async function fetchGitHubMod(src, opts) {
+    const get = (opts && opts.fetch) || (typeof root.fetch === 'function' ? root.fetch.bind(root) : null);
+    if (!get) throw ruleError('this browser cannot fetch from GitHub');
+    if (src.commit != null && !(typeof src.commit === 'string' && GH_SHA_RE.test(src.commit))) {
+      throw ruleError('the listed commit is not a commit (40 lowercase hex characters), so the pack was not installed');
+    }
+    const enc = function (p) { return p.split('/').map(encodeURIComponent).join('/'); };
+    const repoPath = enc(src.owner) + '/' + enc(src.repo);
+
+    const header = function (r, name) { return r.headers && typeof r.headers.get === 'function' ? r.headers.get(name) : null; };
+
+    const refused = function (r, what, file) {
+      if (r.ok) return null;
+      if (r.status === 429 || (r.status === 403 && (header(r, 'x-ratelimit-remaining') === '0' || header(r, 'retry-after') != null))) {
+        return ruleError('GitHub is limiting how often this browser may ask. Wait a few minutes and try again');
+      }
+      if (r.status === 451) return ruleError('GitHub has blocked ' + src.text + ' for a legal reason (451), so it cannot be installed');
+      if (r.status === 409) return ruleError('GitHub says the repository of ' + src.text + ' is empty or not ready yet (409). Try again later');
+      if (file) return ruleError('GitHub answered ' + r.status + ' for ' + file);
+      if (r.status === 404 || r.status === 422) return ruleError('GitHub has no ' + src.text + ': check the owner, the repository and the tag, and that the repository is public');
+      if (r.status === 403) return ruleError('GitHub refused to ' + what + ' ' + src.text + ' (403): check that the repository is public');
+      return ruleError('GitHub answered ' + r.status + ' for ' + src.text);
+    };
+    const abort = typeof root.AbortController === 'function' ? new root.AbortController() : null;
+
+    const ask = function (url, headers, lost, read) {
+      const init = {};
+      if (headers) init.headers = headers;
+      if (abort) init.signal = abort.signal;
+      let timer = null;
+      const hush = function () { if (timer !== null) root.clearTimeout(timer); timer = null; };
+      return new Promise(function (resolve, reject) {
+        const heard = function () {
+          hush();
+          if (typeof root.setTimeout !== 'function') return;
+          timer = root.setTimeout(function () {
+            reject(ruleError('GitHub stopped answering. Check your connection and try again'));
+            if (abort) abort.abort();
+          }, GH_SILENCE_MS);
+        };
+        heard();
+        Promise.resolve().then(function () { return get(url, init); })
+          .then(function (r) { heard(); return read(r, heard); })
+          .then(resolve, function (e) { reject(e && e.modRule ? e : ruleError(lost)); });
+      }).then(function (v) { hush(); return v; }, function (e) { hush(); throw e; });
+    };
+    const UNREACHED = 'GitHub could not be reached. Check your connection and try again';
+
+    let ref = src.commit;
+    if (ref == null) {
+      ref = await ask(GH_API + '/repos/' + repoPath + '/commits/refs/tags/' + encodeURIComponent(src.tag),
+        { Accept: 'application/vnd.github.sha' }, UNREACHED, async function (r) {
+          const no = refused(r, 'show');
+          if (no) throw no;
+          let sha = '';
+          try { sha = String(await r.text()).trim(); } catch (_) { sha = ''; }
+          if (!GH_SHA_RE.test(sha)) throw ruleError('GitHub\'s answer about the tag ' + src.tag + ' could not be read');
+          return sha;
+        });
+    }
+    const tree = await ask(GH_API + '/repos/' + repoPath + '/git/trees/' + encodeURIComponent(ref) + '?recursive=1',
+      { Accept: 'application/vnd.github+json' }, UNREACHED, async function (r) {
+        const no = refused(r, 'list');
+        if (no) throw no;
+        try { return await r.json(); } catch (_) { throw ruleError('GitHub\'s answer could not be read'); }
+      });
+    if (!isObj(tree) || !Array.isArray(tree.tree)) throw ruleError('GitHub\'s answer could not be read');
+    if (tree.truncated) throw ruleError('the repository has too many files for GitHub to list. Keep only the mod\'s files in it');
+    const files = [];
+    let total = 0;
+    for (const e of tree.tree) {
+
+      if (!isObj(e) || e.type !== 'blob' || typeof e.path !== 'string' || e.mode === '120000') continue;
+      if (packLeftOut(e.path)) continue;
+
+      const bad = pathProblem(e.path);
+      if (bad) throw ruleError(JSON.stringify(e.path) + ' is not a safe path (' + bad + ')');
+      files.push(e.path);
+      total += typeof e.size === 'number' ? e.size : 0;
+      if (files.length > MAX_FILES) throw ruleError('more than ' + MAX_FILES + ' files');
+      if (total > MAX_UNPACKED) throw ruleError('it unpacks to more than ' + (MAX_UNPACKED / MIB) + ' MB');
+    }
+    if (files.indexOf('mod.json') < 0) throw ruleError('There is no mod.json at the top of the repository');
+    const entries = {};
+    let next = 0;
+    let failed = false;
+    const one = async function () {
+      while (next < files.length && !failed) {
+        const p = files[next++];
+
+        entries[p] = await ask(GH_RAW + '/' + repoPath + '/' + ref + '/' + enc(p), null,
+          'GitHub could not be reached for ' + p + '. Try again', function (r, heard) {
+            const no = refused(r, 'send', p);
+            if (no) throw no;
+            return bodyBytes(r, heard);
+          });
+      }
+    };
+
+    let firstErr = null;
+    const guarded = async function () {
+      try { await one(); } catch (e) {
+        if (!failed) { failed = true; firstErr = e; if (abort) abort.abort(); }
+      }
+    };
+    const workers = [];
+    for (let k = 0; k < Math.min(GH_FETCHES, files.length); k++) workers.push(guarded());
+    await Promise.all(workers);
+    if (failed) throw firstErr;
+
+    const n = normalizeEntries(entries);
+    if (!n.problems.length) {
+      let m = null;
+      try { m = parseJsonStrict(decodeUtf8(n.entries['mod.json'])); } catch (_) { m = null; }
+      if (isObj(m) && typeof m.version === 'string' && m.version !== src.version) {
+        throw ruleError('mod.json says version ' + m.version + (m.version === 'v' + src.version
+          ? ': write it without the v, "version": "' + src.version + '". Only the tag may have one'
+          : ', but the tag ' + src.tag + ' says ' + src.version + ': tag the version mod.json says'));
+      }
+    }
+    return root.fflate.zipSync(entries, { level: 6 });
+  }
+
+  async function installFromGitHub(text, opts) {
+    const src = parseGitHubSource(text);
+    if (opts && opts.commit != null) src.commit = opts.commit;
+    const zip = await fetchGitHubMod(src, opts);
+    return install(zip, { source: 'github:' + src.owner + '/' + src.repo + '@' + src.tag + (src.commit != null ? '#' + src.commit : '') });
   }
 
   async function update(fn) {
@@ -5180,6 +6338,30 @@
     return m;
   }
 
+  const LANG_EXPORT_DIR = '/lang_export/language';
+  function exportGameText() {
+    const m = root.Module;
+    if (typeof root.acCall !== 'function' || !m || !m.calledRun || !m.FS) throw ruleError('The game is still starting. Try again once your town is on screen');
+    if (typeof m._pc_lang_export !== 'function') throw ruleError('This build of the game cannot export its text. Reload the page to get the newest one');
+    const at = m._g_pc_scene_ready;
+    if (typeof at === 'number' && m.HEAP32 && m.HEAP32[at >> 2] !== 1) throw ruleError('The game is between scenes. Try again in a moment');
+    const n = root.acCall('pc_lang_export', 'number', [], [], { scene: true });
+    if (typeof n !== 'number' || n <= 0) throw ruleError('The game could not export its text (pc_lang_export said ' + n + '). The mod log says why');
+    const files = {};
+    const walk = function (dir, rel) {
+      for (const name of m.FS.readdir(dir)) {
+        if (name === '.' || name === '..') continue;
+        const p = dir + '/' + name;
+        if (m.FS.isDir(m.FS.stat(p).mode)) walk(p, rel + name + '/');
+        else files['language/' + rel + name] = new Uint8Array(m.FS.readFile(p));
+      }
+    };
+    walk(LANG_EXPORT_DIR, '');
+    const count = Object.keys(files).length;
+    if (!count) throw ruleError('The game exported no files');
+    return { bytes: root.fflate.zipSync(files, { level: 6 }), name: 'language-template.zip', count: count };
+  }
+
   function devFlush() {
     devTimer = null;
     if (!devPending || !devCurrent) return null;
@@ -5292,6 +6474,11 @@
     log: readLog, logPush: logPush, readEntries: readEntries,
     devLoad: devLoad, devApply: devApply, devUnload: devUnload, devState: devState, devTainted: devTainted,
     devTiers: devTiers,
+
+    languageProblems: languageProblems, langEncode: langEncode, isLanguagePack: isLanguagePack, LANG_SETS: LANG_SETS, LANG_TOKENS: LANG_TOKENS,
+    langBaseCell: langBaseCell, langPlurals: langPlurals, LANG_ARAM: LANG_ARAM, LANG_UI_KEYS: LANG_UI_KEYS, LANG_STEERING: LANG_STEERING, LANG_LOCKED: LANG_LOCKED, LANG_ENDS: LANG_ENDS,
+    packLeftOut: packLeftOut, parseGitHubSource: parseGitHubSource, installFromGitHub: installFromGitHub,
+    exportGameText: exportGameText,
 
     testTown: testTown
   };

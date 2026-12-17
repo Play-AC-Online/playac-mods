@@ -38,7 +38,7 @@
           "base": {
             "type": "string",
             "pattern": "^0x[0-9a-fA-F]{4}$",
-            "description": "A south-facing furniture id: 0x1000 to 0x1FFC or 0x3000 to 0x33C4, a multiple of 4."
+            "description": "A south-facing furniture id: 0x1000 to 0x1FFC or 0x3000 to 0x33C0, a multiple of 4."
           },
           "price": {
             "type": "integer",

@@ -15,14 +15,14 @@
 --- - `command-day-cap` (retry: tomorrow): The per-day limit for this command in this town is used up.
 --- - `command-city` (retry: later): Commands are off in The City.
 --- - `command-visiting` (retry: later): On a visit, only the town owner's game changes the town.
---- - `command-lent-home` (retry: never): A lent mod acting outside the host's town. It arrives in command_finished, never as the return of a cmd call.
---- - `command-no-room` (retry: later): No room now. The mailbox and the post office are full, or the pockets are full for a mod item. The command still counts against the day's cap, so do not try again in a loop.
+--- - `command-lent-home` (retry: never): A lent mod acting outside the host's town. It arrives in command_finished for a queued command. cmd.hold_tool returns it at the call.
+--- - `command-no-room` (retry: later): No room now. The mailbox and the post office are full, or the pockets are full for a mod item. The command still counts against the day's cap, so do not try again in a loop. cmd.hold_tool(nil) with full pockets too: it has no cap, and the tool stays in hand.
 --- - `command-not-shown` (retry: never): The line or question cannot be drawn in the window, because the text has too many pages. The command still counts against the day's cap.
---- - `command-not-held` (retry: later): A take the player cannot meet. The pockets do not hold that many of the item in plain slots, or the wallet holds fewer Bells.
+--- - `command-not-held` (retry: later): A take the player cannot meet. The pockets do not hold that many of the item in plain slots, or the wallet holds fewer Bells. Also cmd.hold_tool when no plain pocket slot holds that tool.
 --- - `command-declined` (retry: later): The player said no to a take's question, or closed it with no pick. Nothing was taken.
 --- - `command-client-setting` (retry: never): The event read a client setting, and a client setting cannot decide what the town gets or gives up. Make the setting world, or do not read it in an event that sends a letter, gives an item, or takes an item or Bells.
 --- - `command-not-ready` (retry: later): A save before the player's save has loaded, or while the page is replacing or restoring the save.
---- - `command-indoors` (retry: later): A save anywhere but the town outdoors: a house, a shop, a museum, the train. Inside a house the furniture still holds the items kept in it, so the game would save the house with its storage empty.
+--- - `command-indoors` (retry: later): A save anywhere but the town outdoors: a house, a shop, a museum, the train. Inside a house the furniture still holds the items kept in it, so the game would save the house with its storage empty. Also cmd.hold_tool where tools stay in the pockets, such as inside a building.
 --- - `command-picture` (retry: never): cmd.set_hat's or cmd.set_shirt's picture is not in the mod, or is not a 32 x 32 PNG with opaque pixels and at most 16 colours.
 --- - `command-busy` (retry: later): The player is not free now: a menu, a talk, a message window, a door, a cutscene, a tool swing or a scene change has them. For cmd.save, also right after the game itself settled this scene for a save that did not finish, until the next change of scene. For cmd.react, also an action they just started (as in a player_acted handler) or a reaction already playing. Try again from a later moment.
 --- - `command-dream` (retry: later): A save in a dream town. A dream is never written to the player's save.
@@ -226,6 +226,7 @@
 ---@field slot integer 1 to 15.
 ---@field item integer The item number (items.json). For a mod item, it is the base piece the item stands on.
 ---@field mod_item string? The full id ("author.mod:thing") when the slot holds a mod item, else nil.
+---@field tool string? The tool in that slot, as game.player().tool names the one in hand: "axe", "net", "rod", "shovel" or "umbrella", a golden tool as its kind. nil for anything that is not a tool, and for a wrapped present or an item held for a villager's errand, which the player cannot take out. cmd.hold_tool takes one out by this word.
 
 ---@class PlayacGameTownResult
 ---@field name string
@@ -342,7 +343,7 @@ function game.time() end
 ---@return integer
 function game.day_number() end
 
----The items the player holds, in slot order: { { slot, item, mod_item }, ... }. Only held items are listed, so an empty slot has no entry. Returns {} when the pockets are empty or before a town is loaded.
+---The items the player holds, in slot order: { { slot, item, mod_item, tool }, ... }. Only held items are listed, so an empty slot has no entry. Returns {} when the pockets are empty or before a town is loaded.
 ---@return PlayacPocketItem[]
 function game.pockets() end
 
@@ -482,7 +483,7 @@ function remote.has(mod, name) end
 ---@return playac.DependencyCode? code
 function remote.version(mod) end
 
----The commands, each named in mod.json permissions. Most queue an effect that the game applies at the end of a frame's update, before the frame is drawn: the call returns the command's id, and command_finished says how it ended. The rest are set at the call and return true: set_shop_goods, set_shop_open, set_hat, set_shirt and react, and the interior commands sell, set_camera, set_look and close_building. cmd.show_picker returns its panel's id, and its moves come back as picker_changed. When a command is refused at once, it returns nil, a message and a code (command_codes). In The City every command but set_hat, set_shirt and react is refused at once. On a visit send_letter, give_item, take_item, take_bells, save, set_weather and close_building are refused at once; the rest run, for the visitor only (rule commands_host_only). A command refused at once counts against no daily limit. A command queued at home and applied after the player left comes back as a failed command_finished, and its count is given back.
+---The commands, each named in mod.json permissions. Most queue an effect that the game applies at the end of a frame's update, before the frame is drawn: the call returns the command's id, and command_finished says how it ended. The rest are set at the call and return true: set_shop_goods, set_shop_open, set_hat, set_shirt, react and hold_tool, and the interior commands sell, set_camera, set_look and close_building. cmd.show_picker returns its panel's id, and its moves come back as picker_changed. When a command is refused at once, it returns nil, a message and a code (command_codes). In The City every command but set_hat, set_shirt and react is refused at once. On a visit send_letter, give_item, take_item, take_bells, save, set_weather and close_building are refused at once; the rest run, for the visitor only (rule commands_host_only). A command refused at once counts against no daily limit. A command queued at home and applied after the player left comes back as a failed command_finished, and its count is given back.
 ---@class PlayacCmd
 cmd = {}
 
@@ -585,6 +586,13 @@ function cmd.set_shirt(picture) end
 ---@return string? message Why it was refused, in words.
 ---@return playac.CommandCode? code The refusal's stable code (command_codes).
 function cmd.react(name) end
+
+---Takes a tool from the player's own pockets into their hand, or puts the tool in hand away, as the pocket menu's Equip and Put Away do: the tool and the pocket slot trade places, and the player takes it out from the next frame, with its sparkle. tool is one of game.player().tool's words, "axe", "net", "rod", "shovel" or "umbrella", and a golden tool counts as its kind. The first pocket slot holding one is taken; a wrapped present or an item held for a villager's errand never is. nil puts the tool in hand into the first empty pocket. It is true at once when the hand already holds that kind, or nothing for nil. It is set at the call, with no queue, no daily cap and no command_finished. Only when the player could open the pockets now, standing, walking or running: refused (command-busy) during a menu, a talk, a message, a door, a cutscene or a scene change, and while swinging a tool, sitting or carrying something. Refused (command-indoors) where tools stay in the pockets, such as inside a building, (command-not-held) when the pockets hold no such tool, and (command-no-room) for nil with full pockets. The pockets are the player's own and are saved with them, so it works in a Just you mod and on a visit, and like every command it is refused in The City (command-city). A mod lent for a visit may use it only on that visit (command-lent-home).
+---@param tool string? Which tool: axe, net, rod, shovel or umbrella, or nil to put the tool in hand away.
+---@return boolean? ok true when it is done, or the hand already held it. When it is refused: nil, then a message and a code.
+---@return string? message Why it was refused, in words.
+---@return playac.CommandCode? code The refusal's stable code (command_codes).
+function cmd.hold_tool(tool) end
 
 ---The shop's till, inside a talk with a mod building's keeper (keeper_talked, keeper_answered or a furniture_used check). In one go: the player's money is checked, the wallet and Bell bags in the pockets as at every shop; a free pocket is found; the item goes in (a mod item keeps its identity); the Bells are taken, breaking a bag when the wallet is short; then item_bought fires with shop set to the building's key. With no item it is a service, like a haircut: only the Bells. It is set at the call, with no queue, no daily cap and no command_finished, so the handler knows at once which line to say. An item's price may not be below what Nook pays for it (command-price). Needs scope world. A service may also be settled while this mod's own fitting is open (set_look with fitting), the salon's till after the chair. Refused outside those (command-no-talk) and in The City. On a visit the player pays from their own wallet into their own pockets.
 ---@param sale table { item?, price }: item an item number, "0x" and four hex digits or this mod's "author.mod:thing"; price 1 to shops.price_max Bells.

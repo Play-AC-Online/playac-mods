@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://playaconline.com/schemas/language-ui.schema.json",
+  "title": "Play AC Online language pack ui.json",
+  "description": "The strings built into the game's code, by the symbol the game names them with (rule language_ui). Generated from the mod API spec (https://playaconline.com/schemas/api.json). Do not edit by hand. Reference: https://playaconline.com/modding/reference/files/#language-ui",
+  "type": "object",
+  "propertyNames": {
+    "type": "string",
+    "pattern": "^(?:[A-Za-z0-9_]+\\.o/[A-Za-z_][A-Za-z0-9_]*(?:/(?:0|[1-9][0-9]{0,3}))?|pc/[A-Za-z0-9_]+/[A-Za-z0-9_.-]+)$",
+    "description": "A string the game names: <object>/<symbol>, <object>/<symbol>/<row> or pc/<file>/<id>. Only the keys developer mode's export writes are taken."
+  },
+  "additionalProperties": {
+    "type": "string",
+    "description": "The string, in the language pack's grammar with no control code."
+  }
+}

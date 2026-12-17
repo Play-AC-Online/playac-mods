@@ -19,6 +19,7 @@ export const GLOBAL_OPTIONS = [
 
 const NO_LUA = ['--no-lua', 'Skip the Lua syntax check.'];
 const JSON_OUT = ['--json', 'Print the result as JSON.'];
+const TEMPLATE = ['--template <folder | file.zip>', 'A language pack: the language-template.zip the game\'s Export button saved, to compare against. It is also looked for beside the mod\'s folder.'];
 const FOLDER = ['[folder]', 'The mod\'s folder. Default: the current folder.'];
 
 export const COMMANDS = [
@@ -28,17 +29,18 @@ export const COMMANDS = [
     usage: 'playac-mod new [kind] <folder> [options]',
     summary: 'Start a mod: a small one that works, ready to change.',
     about: [
-      'Makes the folder and writes a mod that passes check: mod.json, and talk.json for lines, main.lua for a script, buildings.json for a building or villagers.json for a villager.',
+      'Makes the folder and writes a mod that passes check: mod.json, and talk.json for lines, main.lua for a script, buildings.json for a building, villagers.json for a villager or a language/ folder for a language pack.',
       'A building is the building kit: a shop on the tailor\'s shell with its palette, sign, room pictures and map icon in art/, a keeper\'s greeting in messages.json and main.lua for what the keeper says. A villager is the villager kit: Clover, her body, eyes and mouths in look/, and her lines in talk.json. Both are world mods ("scope": "world"), with an id of at most 40 characters.',
+      'A language pack replaces the game\'s own text: language/language.json names the language, and an empty message.json waits for the dialogue. With --font cyrillic it starts as a Russian pack, with a Cyrillic font, its letters and the on-screen keyboard. Its README.md says how to get the game\'s own text (developer mode\'s Export button) and check against it.',
       'It also writes .vscode/settings.json, which gives VS Code completion for mod.json and the data files, and for a script or a building the Lua types in .playac/playac.lua. pack leaves both out.',
       'The folder must be new or empty. Nothing is downloaded.',
     ],
     args: [
-      ['[kind]', 'lines (villagers say your lines, no code), script (a Lua script), building (a building to place in the map editor) or villager (a new villager). Default: lines.'],
+      ['[kind]', 'lines (villagers say your lines, no code), script (a Lua script), building (a building to place in the map editor), villager (a new villager) or language (a language pack). Default: lines.'],
       ['<folder>', 'The folder to make.'],
     ],
-    options: [['--id <author.name>', 'The mod\'s id. Default: yourname. and the folder\'s name.']],
-    examples: ['playac-mod new my-lines', 'playac-mod new script my-script --id bean.my-script', 'playac-mod new building my-shop', 'playac-mod new villager my-villager'],
+    options: [['--id <author.name>', 'The mod\'s id. Default: yourname. and the folder\'s name.'], ['--font <cyrillic>', 'A language pack: start with this font. The only one is cyrillic.']],
+    examples: ['playac-mod new my-lines', 'playac-mod new script my-script --id bean.my-script', 'playac-mod new building my-shop', 'playac-mod new villager my-villager', 'playac-mod new language my-language', 'playac-mod new language ru-pack --font cyrillic'],
   },
   {
     name: 'check',
@@ -47,10 +49,12 @@ export const COMMANDS = [
     about: [
       'Applies the game\'s rules and lists problems per file. Lua syntax is checked by the game\'s own parser.',
       'Each .glb model in a folder is converted to the game\'s .acm mesh first, as pack does, and checked as that .acm: what in it the game cannot draw, a building\'s door, a villager\'s rig. A .glb in source/ is not converted.',
+      'For a language pack it also prints how many entries each text set gives, lists the entries too long for the game, warns about a line wider than its window (the talk window 192 px and 4 lines a page, a letter 192 px and 6 lines) and estimates the game\'s text memory. With --template it fails where an entry\'s steering codes (choices, next messages, demo codes and the rest) or its end differ from the game\'s own, or where the entry can outgrow the talk window once its names are put in: the game skips that entry. It also warns about entries that are still the game\'s own text.',
+      'It warns about a letter the font has no drawing for, a keyboard letter with no "fallback", a picture in textures/sym/ with a wrong name or size, and a word rule that never runs. An exported language-template inside the mod is an error: it is the game\'s own text, and it must stay out of what you share.',
     ],
     args: [['[folder | file.zip]', 'A mod\'s folder or a mod ZIP. Default: the current folder.']],
-    options: [['--verbose', 'Also list the files pack leaves out.'], JSON_OUT, NO_LUA],
-    examples: ['playac-mod check', 'playac-mod check ../yourname.my-mod-1.0.0.zip'],
+    options: [['--verbose', 'Also list the files pack leaves out.'], TEMPLATE, JSON_OUT, NO_LUA],
+    examples: ['playac-mod check', 'playac-mod check ../yourname.my-mod-1.0.0.zip', 'playac-mod check my-language --template language-template.zip'],
   },
   {
     name: 'pack',
@@ -59,10 +63,11 @@ export const COMMANDS = [
     about: [
       'Checks the mod, then writes <id>-<version>.zip beside the folder. The same files always give the same ZIP.',
       'The ZIP holds every file of a type a mod may hold: .json .lua .dds .png .txt .md .acm. Each .glb goes in as the .acm beside its path (model/shop.glb becomes model/shop.acm); the .glb itself never does.',
+      'With --template, a language pack is not packed while an entry is still the game\'s own text.',
       'Left out: any name starting with a dot (.git, .vscode, .playac), __MACOSX, Thumbs.db and node_modules anywhere, and at the top README.md, CHANGELOG.md, LICENSE (any extension) and the media/ and source/ folders. source/ is for your working files, a .blend or a .glb the game never reads. check --verbose lists what is left out.',
     ],
     args: [FOLDER],
-    options: [['--out <file.zip>', 'Write the ZIP here instead.'], JSON_OUT, NO_LUA],
+    options: [['--out <file.zip>', 'Write the ZIP here instead.'], TEMPLATE, JSON_OUT, NO_LUA],
     examples: ['playac-mod pack'],
   },
   {

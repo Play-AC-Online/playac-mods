@@ -1,0 +1,439 @@
+{
+  "locale": "ru",
+  "name": "Русский",
+  "font": "font.png",
+  "glyphs": {
+    "А": {
+      "cell": 1,
+      "width": 9,
+      "fallback": "A"
+    },
+    "Б": {
+      "cell": 2,
+      "width": 9,
+      "fallback": "B"
+    },
+    "В": {
+      "cell": 3,
+      "width": 9,
+      "fallback": "V"
+    },
+    "Г": {
+      "cell": 4,
+      "width": 8,
+      "fallback": "G"
+    },
+    "Д": {
+      "cell": 5,
+      "width": 10,
+      "fallback": "D"
+    },
+    "Е": {
+      "cell": 6,
+      "width": 8,
+      "fallback": "E"
+    },
+    "Ж": {
+      "cell": 7,
+      "width": 12,
+      "fallback": "Zh"
+    },
+    "З": {
+      "cell": 8,
+      "width": 9,
+      "fallback": "Z"
+    },
+    "И": {
+      "cell": 9,
+      "width": 9,
+      "fallback": "I"
+    },
+    "К": {
+      "cell": 10,
+      "width": 9,
+      "fallback": "K"
+    },
+    "Л": {
+      "cell": 11,
+      "width": 9,
+      "fallback": "L"
+    },
+    "М": {
+      "cell": 12,
+      "width": 10,
+      "fallback": "M"
+    },
+    "Н": {
+      "cell": 13,
+      "width": 9,
+      "fallback": "N"
+    },
+    "О": {
+      "cell": 14,
+      "width": 9,
+      "fallback": "O"
+    },
+    "П": {
+      "cell": 15,
+      "width": 9,
+      "fallback": "P"
+    },
+    "Р": {
+      "cell": 16,
+      "width": 9,
+      "fallback": "R"
+    },
+    "С": {
+      "cell": 17,
+      "width": 9,
+      "fallback": "S"
+    },
+    "Т": {
+      "cell": 18,
+      "width": 10,
+      "fallback": "T"
+    },
+    "У": {
+      "cell": 19,
+      "width": 9,
+      "fallback": "U"
+    },
+    "Ф": {
+      "cell": 20,
+      "width": 10,
+      "fallback": "F"
+    },
+    "Х": {
+      "cell": 21,
+      "width": 9,
+      "fallback": "Kh"
+    },
+    "Ц": {
+      "cell": 22,
+      "width": 10,
+      "fallback": "Ts"
+    },
+    "Ч": {
+      "cell": 23,
+      "width": 9,
+      "fallback": "Ch"
+    },
+    "Ш": {
+      "cell": 24,
+      "width": 10,
+      "fallback": "Sh"
+    },
+    "Щ": {
+      "cell": 25,
+      "width": 11,
+      "fallback": "Sch"
+    },
+    "Ъ": {
+      "cell": 26,
+      "width": 9,
+      "fallback": "\""
+    },
+    "Ы": {
+      "cell": 27,
+      "width": 11,
+      "fallback": "Y"
+    },
+    "Ь": {
+      "cell": 28,
+      "width": 9,
+      "fallback": "'"
+    },
+    "Э": {
+      "cell": 29,
+      "width": 9,
+      "fallback": "E"
+    },
+    "Ю": {
+      "cell": 30,
+      "width": 11,
+      "fallback": "Yu"
+    },
+    "Я": {
+      "cell": 31,
+      "width": 9,
+      "fallback": "Ya"
+    },
+    "Є": {
+      "cell": 91,
+      "width": 9,
+      "fallback": "Ye"
+    },
+    "І": {
+      "cell": 93,
+      "width": 8,
+      "fallback": "I"
+    },
+    "Ґ": {
+      "cell": 94,
+      "width": 9,
+      "fallback": "G"
+    },
+    "Ё": {
+      "cell": 96,
+      "width": 8,
+      "fallback": "Yo"
+    },
+    "Й": {
+      "cell": 123,
+      "width": 9,
+      "fallback": "Y"
+    },
+    "Ї": {
+      "cell": 124,
+      "width": 8,
+      "fallback": "Yi"
+    },
+    "Ў": {
+      "cell": 125,
+      "width": 9,
+      "fallback": "U"
+    },
+    "а": {
+      "cell": 126,
+      "width": 8,
+      "upper": "А",
+      "fallback": "a"
+    },
+    "б": {
+      "cell": 129,
+      "width": 8,
+      "upper": "Б",
+      "fallback": "b"
+    },
+    "в": {
+      "cell": 130,
+      "width": 8,
+      "upper": "В",
+      "fallback": "v"
+    },
+    "г": {
+      "cell": 131,
+      "width": 8,
+      "upper": "Г",
+      "fallback": "g"
+    },
+    "д": {
+      "cell": 132,
+      "width": 9,
+      "upper": "Д",
+      "fallback": "d"
+    },
+    "е": {
+      "cell": 134,
+      "width": 8,
+      "upper": "Е",
+      "fallback": "e"
+    },
+    "ж": {
+      "cell": 135,
+      "width": 12,
+      "upper": "Ж",
+      "fallback": "zh"
+    },
+    "з": {
+      "cell": 136,
+      "width": 8,
+      "upper": "З",
+      "fallback": "z"
+    },
+    "и": {
+      "cell": 137,
+      "width": 9,
+      "upper": "И",
+      "fallback": "i"
+    },
+    "к": {
+      "cell": 138,
+      "width": 8,
+      "upper": "К",
+      "fallback": "k"
+    },
+    "л": {
+      "cell": 139,
+      "width": 8,
+      "upper": "Л",
+      "fallback": "l"
+    },
+    "м": {
+      "cell": 140,
+      "width": 9,
+      "upper": "М",
+      "fallback": "m"
+    },
+    "н": {
+      "cell": 141,
+      "width": 8,
+      "upper": "Н",
+      "fallback": "n"
+    },
+    "о": {
+      "cell": 142,
+      "width": 8,
+      "upper": "О",
+      "fallback": "o"
+    },
+    "п": {
+      "cell": 143,
+      "width": 8,
+      "upper": "П",
+      "fallback": "p"
+    },
+    "р": {
+      "cell": 145,
+      "width": 8,
+      "upper": "Р",
+      "fallback": "r"
+    },
+    "с": {
+      "cell": 146,
+      "width": 8,
+      "upper": "С",
+      "fallback": "s"
+    },
+    "т": {
+      "cell": 147,
+      "width": 8,
+      "upper": "Т",
+      "fallback": "t"
+    },
+    "у": {
+      "cell": 148,
+      "width": 8,
+      "upper": "У",
+      "fallback": "u"
+    },
+    "ф": {
+      "cell": 149,
+      "width": 10,
+      "upper": "Ф",
+      "fallback": "f"
+    },
+    "х": {
+      "cell": 150,
+      "width": 8,
+      "upper": "Х",
+      "fallback": "kh"
+    },
+    "ц": {
+      "cell": 162,
+      "width": 9,
+      "upper": "Ц",
+      "fallback": "ts"
+    },
+    "ч": {
+      "cell": 163,
+      "width": 8,
+      "upper": "Ч",
+      "fallback": "ch"
+    },
+    "ш": {
+      "cell": 223,
+      "width": 10,
+      "upper": "Ш",
+      "fallback": "sh"
+    },
+    "щ": {
+      "cell": 224,
+      "width": 11,
+      "upper": "Щ",
+      "fallback": "sch"
+    },
+    "ъ": {
+      "cell": 225,
+      "width": 8,
+      "upper": "Ъ",
+      "fallback": "\""
+    },
+    "ы": {
+      "cell": 226,
+      "width": 10,
+      "upper": "Ы",
+      "fallback": "y"
+    },
+    "ь": {
+      "cell": 227,
+      "width": 8,
+      "upper": "Ь",
+      "fallback": "'"
+    },
+    "э": {
+      "cell": 228,
+      "width": 8,
+      "upper": "Э",
+      "fallback": "e"
+    },
+    "ю": {
+      "cell": 229,
+      "width": 10,
+      "upper": "Ю",
+      "fallback": "yu"
+    },
+    "я": {
+      "cell": 230,
+      "width": 8,
+      "upper": "Я",
+      "fallback": "ya"
+    },
+    "є": {
+      "cell": 231,
+      "width": 8,
+      "upper": "Є",
+      "fallback": "ye"
+    },
+    "і": {
+      "cell": 232,
+      "width": 4,
+      "upper": "І",
+      "fallback": "i"
+    },
+    "ї": {
+      "cell": 233,
+      "width": 6,
+      "upper": "Ї",
+      "fallback": "yi"
+    },
+    "ґ": {
+      "cell": 234,
+      "width": 8,
+      "upper": "Ґ",
+      "fallback": "g"
+    },
+    "ё": {
+      "cell": 235,
+      "width": 8,
+      "upper": "Ё",
+      "fallback": "yo"
+    },
+    "й": {
+      "cell": 236,
+      "width": 9,
+      "upper": "Й",
+      "fallback": "y"
+    },
+    "ў": {
+      "cell": 237,
+      "width": 8,
+      "upper": "Ў",
+      "fallback": "u"
+    }
+  },
+  "keyboard": {
+    "lower": [
+      "абвгдеёжзи",
+      "йклмнопрст",
+      "уфхцчшщъы\n",
+      "ьэюя.,!?- "
+    ],
+    "upper": [
+      "АБВГДЕЁЖЗИ",
+      "ЙКЛМНОПРСТ",
+      "УФХЦЧШЩЪЫ\n",
+      "ЬЭЮЯ.,!?- "
+    ]
+  }
+}

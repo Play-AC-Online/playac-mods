@@ -16,6 +16,7 @@ import { dds } from './mod.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { png } from './png-make.mjs';
 
 const enc = (s) => (typeof s === 'string' ? new TextEncoder().encode(s) : s);
 const js = (v) => enc(JSON.stringify(v));
@@ -77,15 +78,7 @@ test('dds: what the upload server accepts, and its refusals in its words', () =>
 
 const texMod = (files) => ({ 'mod.json': js({ ...base, content: { textures: 'textures' } }), ...Object.fromEntries(Object.entries(files).map(([k, v]) => [`textures/${k}`, v])) });
 const T = (w, h, n, ext = 'dds') => `tex1_${w}x${h}_${n.toString(16).padStart(16, '0')}_$_8.${ext}`;
-const pngHeader = (w, h) => {
-  const b = new Uint8Array(33);
-  b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
-  new DataView(b.buffer).setUint32(16, w);
-  new DataView(b.buffer).setUint32(20, h);
-  b[24] = 8;
-  b[25] = 6;
-  return b;
-};
+const blankPng = (w, h) => png(w, h, { ctype: 0 });
 
 test('check warns on a DDS the mod list refuses, and still passes the mod (the game page does not read textures)', async () => {
   const r = await check(texMod({
@@ -106,8 +99,8 @@ test('check warns on a picture smaller than, or another shape from, the original
   const r = await check(texMod({
     [T(64, 64, 1)]: rgba(32, 32),
     [T(32, 32, 2)]: rgba(64, 32),
-    [T(64, 32, 3, 'png')]: pngHeader(32, 16),
-    [T(32, 32, 4, 'png')]: pngHeader(128, 128),
+    [T(64, 32, 3, 'png')]: blankPng(32, 16),
+    [T(32, 32, 4, 'png')]: blankPng(128, 128),
   }));
   assert.equal(r.ok, true);
   assert.ok(warned(r, `textures/${T(64, 64, 1)}`, /^is 32x32, smaller than the original 64x64\. The game stretches it over the original's place, so it looks blurrier/));
@@ -120,7 +113,7 @@ test('check warns on a picture smaller than, or another shape from, the original
 
 test('check warns when a .png and a .dds are the same texture (any case)', async () => {
   const dup = T(32, 32, 0xabc);
-  const r = await check(texMod({ [dup]: rgba(32, 32), [dup.replace('.dds', '.PNG').replace('abc', 'ABC')]: pngHeader(32, 32), [T(32, 32, 5)]: rgba(32, 32) }));
+  const r = await check(texMod({ [dup]: rgba(32, 32), [dup.replace('.dds', '.PNG').replace('abc', 'ABC')]: blankPng(32, 32), [T(32, 32, 5)]: rgba(32, 32) }));
   assert.equal(r.ok, true);
   const w = r.warnings.filter((x) => /are the same texture/.test(x.message));
   assert.equal(w.length, 1, JSON.stringify(r.warnings));
@@ -129,7 +122,7 @@ test('check warns when a .png and a .dds are the same texture (any case)', async
 
 /* a label before a texture name */
 test('check reads a label before a texture name: no warning, and the size warning reads the tex1_ part', async () => {
-  const r = await check(texMod({ [`bookshelf-top_${T(64, 64, 1)}`]: rgba(64, 64), [`small_${T(64, 64, 2, 'png')}`]: pngHeader(32, 32) }));
+  const r = await check(texMod({ [`bookshelf-top_${T(64, 64, 1)}`]: rgba(64, 64), [`small_${T(64, 64, 2, 'png')}`]: blankPng(32, 32) }));
   assert.equal(r.ok, true, JSON.stringify(r.problems));
   assert.ok(!r.warnings.some((w) => /not a texture name/.test(w.message)), JSON.stringify(r.warnings));
   assert.ok(warned(r, `textures/small_${T(64, 64, 2, 'png')}`, /^is 32x32, smaller than the original 64x64\./));
@@ -149,7 +142,7 @@ test('check refuses a label that breaks the rule, naming the label', async () =>
 
 test('check refuses a labelled file that is the same texture as another, and does not also warn', async () => {
   const dup = T(32, 32, 0xabc);
-  const r = await check(texMod({ [`top_${dup}`]: rgba(32, 32), [`sub/${dup.replace('.dds', '.png').replace('abc', 'ABC')}`]: pngHeader(32, 32) }));
+  const r = await check(texMod({ [`top_${dup}`]: rgba(32, 32), [`sub/${dup.replace('.dds', '.png').replace('abc', 'ABC')}`]: blankPng(32, 32) }));
   assert.equal(r.ok, false);
   const p = r.problems.filter((x) => /once labels are taken off/.test(x.message));
   assert.equal(p.length, 1, JSON.stringify(r.problems));

@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://playaconline.com/schemas/language-rewrites.schema.json",
+  "title": "Play AC Online language pack rewrites.json",
+  "description": "Word rules for the disc's own text (rule language_rewrites). Generated from the mod API spec (https://playaconline.com/schemas/api.json). Do not edit by hand. Reference: https://playaconline.com/modding/reference/files/#language-rewrites",
+  "type": "object",
+  "required": [
+    "rules"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "description": "1 to 256 rules, tried in this order: put a longer phrase before the words in it.",
+      "items": {
+        "type": "object",
+        "required": [
+          "match",
+          "with"
+        ],
+        "additionalProperties": false,
+        "description": "One rule.",
+        "properties": {
+          "match": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "The text to look for: 1 to 40 letters of the font."
+          },
+          "with": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "The text to put there, at most 40 letters. \"\" takes the match out."
+          },
+          "whole_word": {
+            "type": "boolean",
+            "description": "Optional. true: only where no letter or digit stands on either side. Default: false."
+          },
+          "case": {
+            "type": "string",
+            "enum": [
+              "keep"
+            ],
+            "description": "Optional. \"keep\": match any case, and write \"with\" in the case found. Default: the case must be the same."
+          }
+        }
+      }
+    },
+    "line_end": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "Optional. 1 to 16 texts, one of them put before the end of an entry's last sentence. Entry n takes number n modulo the list's length.",
+      "items": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "One text, at most 40 letters. \"\" adds nothing."
+      }
+    }
+  }
+}

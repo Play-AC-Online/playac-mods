@@ -30,9 +30,12 @@ import { luaSyntaxError } from './luasyntax.mjs';
 import { loadItems, lookup, shopItemWarnings } from './items.mjs';
 import { loadSounds } from './sounds.mjs';
 import { CLI_DOCS_URL } from './help.mjs';
+import { readPng } from './png.mjs';
+import { symbolWarnings, templateInside } from './lang-lint.mjs';
 import { glbToAcm, acmProblem } from './convert.mjs';
 import { ACM, readAcm } from './acm.mjs';
 import { materialTextureName, materialLabel } from './texkey.mjs';
+import { languageReport, formatLanguage, plainLanguage } from './lang.mjs';
 import path from 'node:path';
 
 /* Dolphin's custom texture names, as the game engine parses them; a
@@ -353,6 +356,8 @@ export function unusedFileWarnings(manifest, names, itemsDoc, sizeOf = () => nul
   defDocs.forEach(walk);
   if (typeof c.textures === 'string' && c.textures) dirs.push(c.textures.replace(/\/$/, '') + '/');
   if (typeof c.textures_hd === 'string' && c.textures_hd) dirs.push(c.textures_hd.replace(/\/$/, '') + '/');
+  /* a language pack's folder (the game refuses a file there it does not read) */
+  if (typeof c.language === 'string' && c.language) dirs.push(c.language.replace(/\/+$/, '') + '/');
   if (isObj(itemsDoc) && Array.isArray(itemsDoc.items)) {
     for (const it of itemsDoc.items) {
       if (isObj(it) && typeof it.textures === 'string' && it.textures) dirs.push(it.textures.replace(/\/+$/, '') + '/');
@@ -400,8 +405,11 @@ export function letterSenderWarnings(doc) {
   return out;
 }
 
-/* The texture warnings for the files under dir. */
-function textureWarnings(dir, names, ents, warn) {
+/* The texture warnings for the files under dir. A language pack's
+ * <dir>sym/<symbol>.png is a picture the game names by symbol (rule
+ * language_symbols; mods.js holds its name), not a tex1_ hash. */
+function textureWarnings(dir, names, ents, warn, language = false) {
+  if (language) for (const w of symbolWarnings(dir, names, (f) => pngSize(ents[f]))) warn(w.file, w.message);
   let pngBytes = 0;
   /* the texture a file replaces (mods.textureName: a label before the name
    * is read off) -> { files, labelled } */
@@ -411,6 +419,10 @@ function textureWarnings(dir, names, ents, warn) {
     const lower = base.toLowerCase();
     const png = lower.endsWith('.png');
     if (!lower.endsWith('.dds') && !png) continue;
+    if (language && name.startsWith(`${dir}sym/`)) {
+      if (png && pngSize(ents[name])) try { readPng(ents[name], PNG_MAX_SIDE); } catch (e) { warn(name, `cannot be read: ${e.message}. The game leaves it out. Save it again as a PNG.`); }
+      continue;
+    }
     const t = mods.textureName(base);
     if (!t) {
       warn(name, 'is not a texture name the game matches. A name looks like tex1_<w>x<h>_<hash>[_<palette>]_<format>.dds or .png, with an optional label in front such as bookshelf-top_tex1_.... Find names in the model viewer (playaconline.com/viewer/).');
@@ -430,6 +442,9 @@ function textureWarnings(dir, names, ents, warn) {
       if (size.w > PNG_MAX_SIDE || size.h > PNG_MAX_SIDE) {
         warn(name, `is ${size.w}x${size.h}. A PNG texture is at most ${PNG_MAX_SIDE}x${PNG_MAX_SIDE}, so the game leaves it out and the mod list refuses it.`);
         continue;
+      }
+      try { readPng(ents[name], PNG_MAX_SIDE); } catch (e) {
+        warn(name, `cannot be read: ${e.message}. The game leaves it out. Save it again as a PNG.`);
       }
       pngBytes += size.w * size.h * 4;
     } else {
@@ -469,11 +484,15 @@ function textureWarnings(dir, names, ents, warn) {
  * warnings: [{file, message}], manifest, result } where result is pack()'s
  * answer when ok. opts.lua: check Lua syntax with the game's parser (default true).
  * opts.items: the item table (items.mjs itemTable), null for none; default:
- * the generated items.json when there is one. */
+ * the generated items.json when there is one. opts.template: a language
+ * pack's template (lang.mjs readTemplate), for check --template;
+ * opts.textBudget: the text memory in bytes (tests); opts.packing: pack
+ * runs this, so the game's own text left in is a problem. */
 export async function checkEntries(entries, opts = {}) {
   const problems = [];
   const warnings = [];
   const unknownNames = []; /* event and command names the script uses that this tool does not know */
+  let language = null; /* languageReport, for a language pack */
   const said = new Set(); /* readMod's words for a problem already listed in check's own */
   const add = (list, file, message) => list.push({ file, message });
   const warn = (file, message) => add(warnings, file, message);
@@ -492,10 +511,16 @@ export async function checkEntries(entries, opts = {}) {
   /* A content file by its path, as readMod's doc() reads it: parsed whatever
    * its name, with the .json size cap. undefined when it is missing or bad. */
   const MAX_JSON = (mods.LIMITS && mods.LIMITS.MAX_JSON) || 256 * 1024;
+  /* a language pack's files have their own, larger cap, which
+   * normalizeEntries has already applied (mods.js langDirOf) */
+  const langMan = json['mod.json'];
+  const langDir = isObj(langMan) && isObj(langMan.content) && typeof langMan.content.language === 'string' && langMan.content.language
+    ? `${langMan.content.language.replace(/\/+$/, '')}/` : '';
   const docOf = (p) => {
-    if (typeof p !== 'string' || !Object.prototype.hasOwnProperty.call(ents, p)) return undefined;
+    if (typeof p !== 'string' || /\.png$/i.test(p) || /* a picture's problem, not a document's */
+      !Object.prototype.hasOwnProperty.call(ents, p)) return undefined;
     if (!parsed.has(p)) {
-      if (ents[p].length > MAX_JSON) {
+      if (ents[p].length > MAX_JSON && !(langDir && p.startsWith(langDir))) {
         const r = { error: `${JSON.stringify(p)} is over 256 KB` };
         r.said = r.error;
         parsed.set(p, r);
@@ -532,9 +557,24 @@ export async function checkEntries(entries, opts = {}) {
     /* the pictures and models a building or villager names are measured */
     read.bytes = (p) => (ents[p] instanceof Uint8Array ? ents[p] : null);
     read.inflate = (d) => fflate.unzlibSync(d);
+    const isLangMod = typeof mods.isLanguagePack === 'function' && mods.isLanguagePack(manifest) && typeof mods.languageProblems === 'function';
     for (const x of mods.contentProblems(manifest, names, read)) {
       const doc = typeof x.file === 'string' && parsed.has(x.file) ? parsed.get(x.file).value : undefined;
-      problems.push({ file: x.file, message: x.message, ...(doc !== undefined ? placeProblem(x.message, doc, textOf(x.file)) : {}) });
+      const message = isLangMod ? plainLanguage(manifest, docOf, x) : x.message;
+      if (message !== x.message) said.add(x.message);
+      problems.push({ file: x.file, message, ...(doc !== undefined ? placeProblem(x.message, doc, textOf(x.file)) : {}) });
+    }
+    /* a language pack: coverage, the entries too long as a table, the
+     * width linter, the template's codes and the text memory (lang.mjs) */
+    if (isLangMod) {
+      language = languageReport(manifest, names, docOf, { template: opts.template, budget: opts.textBudget, bytesOf: read.bytes, packing: opts.packing });
+      for (const p of templateInside(names)) problems.push(p);
+      for (const t of language.tooLong) {
+        for (const p of problems) if (p.file === t.file && p.message.includes(`entry ${JSON.stringify(t.key)} `) && /\bcap\b/.test(p.message)) p.tooLong = true;
+      }
+      for (const w of language.warnings) warnings.push(w);
+      /* the template shows what the game skips: a steering code not the disc's */
+      for (const e of language.errors) if (e.key !== undefined || !problems.some((p) => p.file === e.file && p.message.startsWith('the font '))) problems.push(e);
     }
     /* warnings: what the game takes but probably not as meant */
     const shopsDoc = c.shops ? docOf(c.shops) : undefined;
@@ -547,8 +587,9 @@ export async function checkEntries(entries, opts = {}) {
     if (typeof api === 'number' && api < mods.API_MAX) {
       warn('mod.json', `"api" is ${api}. The game's newest API level is ${mods.API_MAX}.`);
     }
-    if (typeof c.textures === 'string') textureWarnings(c.textures.replace(/\/$/, '') + '/', names, ents, warn);
-    if (typeof c.textures_hd === 'string') textureWarnings(c.textures_hd.replace(/\/$/, '') + '/', names, ents, warn);
+    const isLang = typeof c.language === 'string' && c.language.length > 0;
+    if (typeof c.textures === 'string') textureWarnings(c.textures.replace(/\/$/, '') + '/', names, ents, warn, isLang);
+    if (typeof c.textures_hd === 'string') textureWarnings(c.textures_hd.replace(/\/$/, '') + '/', names, ents, warn, isLang);
     for (const w of unusedFileWarnings(manifest, names, c.items ? docOf(c.items) : undefined, (f) => pngSize(ents[f]),
       [c.buildings ? docOf(c.buildings) : undefined, c.villagers ? docOf(c.villagers) : undefined])) warn(w.file, w.message);
     const scripts = isObj(manifest) && isObj(manifest.scripts) ? manifest.scripts : null;
@@ -664,7 +705,7 @@ export async function checkEntries(entries, opts = {}) {
    * script the game would run. A problem with `script: true` is one the game
    * installs but whose script it stops at load. */
   const installs = problems.every((p) => p.script);
-  return { ok: problems.length === 0, installs, guessesOnly: guessesOnly && !!result, problems, warnings, manifest, result, luaChecked };
+  return { ok: problems.length === 0, installs, guessesOnly: guessesOnly && !!result, problems, warnings, manifest, result, luaChecked, language };
 }
 
 /* Would a hand-made ZIP of the folder be refused for this left-out file? The
@@ -691,6 +732,14 @@ export async function checkFolder(dir, opts = {}) {
   const models = convertModels(dir, f);
   hdModelPictures(f, models); /* model/hd/<material>.png to its texture's name */
   const r = await checkEntries(f.entries, { ...opts, models });
+  /* the game's own text beside the pack's: pack would leave its ZIP out, but the author must not keep it there */
+  if (r.language) {
+    for (const p of templateInside(f.leftOut.map((l) => l.path))) {
+      if (r.problems.some((x) => x.file === p.file)) continue;
+      r.problems.push(p);
+      Object.assign(r, { ok: false, installs: false, guessesOnly: false, result: null });
+    }
+  }
   const handZip = f.leftOut.filter((l) => handZipRefuses(l.path));
   if (handZip.length && r.ok) {
     const list = handZip.slice(0, 3).map((l) => l.path).join(', ') + (handZip.length > 3 ? ` and ${handZip.length - 3} more` : '');
@@ -904,8 +953,10 @@ export function formatReport(r, { verbose = false } = {}) {
       }
     }
   };
-  group(r.problems, 'error');
+  /* an entry too long is listed once, in the language table */
+  group(r.language ? r.problems.filter((p) => !p.tooLong) : r.problems, 'error');
   group(r.warnings || [], 'warn ');
+  if (r.language) lines.push(formatLanguage(r.language));
   if (verbose && r.leftOut && r.leftOut.length) {
     for (const l of r.leftOut) lines.push(`skip  ${l.path}: ${l.why}`);
   }

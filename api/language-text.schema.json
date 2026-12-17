@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://playaconline.com/schemas/language-text.schema.json",
+  "title": "Play AC Online language pack text set",
+  "description": "One text set of a language pack: message.json, string.json, select.json, super.json, superz.json, ps.json, psz.json, mail.json, maila.json, mailb.json, mailc.json, npc_name.json or item.json. An object of entry number to text. Keys are decimal with no leading zeros, and in item.json the item number as 4 lowercase hex digits. The text follows rule language_text; an item or villager name may be an object of its forms (rule language_names). Generated from the mod API spec (https://playaconline.com/schemas/api.json). Do not edit by hand. Reference: https://playaconline.com/modding/reference/files/#language-text",
+  "type": "object",
+  "propertyNames": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,8}|[0-9a-f]{4})$",
+    "description": "The entry number, below the set's count (rule language_set_limits). In item.json the item id as 4 hex digits, inside one of the item records."
+  },
+  "additionalProperties": {
+    "oneOf": [
+      {
+        "type": "string",
+        "description": "The entry's text in the language pack's grammar (rule language_text)."
+      },
+      {
+        "type": "object",
+        "required": [
+          "nom"
+        ],
+        "additionalProperties": false,
+        "description": "item.json and npc_name.json only: the name's forms (rule language_names).",
+        "properties": {
+          "nom": {
+            "type": "string",
+            "description": "The nom form."
+          },
+          "gen": {
+            "type": "string",
+            "description": "The gen form."
+          },
+          "dat": {
+            "type": "string",
+            "description": "The dat form."
+          },
+          "acc": {
+            "type": "string",
+            "description": "The acc form."
+          },
+          "ins": {
+            "type": "string",
+            "description": "The ins form."
+          },
+          "pre": {
+            "type": "string",
+            "description": "The pre form."
+          },
+          "loc": {
+            "type": "string",
+            "description": "The loc form."
+          },
+          "voc": {
+            "type": "string",
+            "description": "The voc form."
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "m",
+              "f",
+              "n"
+            ],
+            "description": "The name's gender, for {GENDER}."
+          }
+        }
+      }
+    ],
+    "description": "One entry, keyed by its number: its text, or in item.json and npc_name.json the name's forms."
+  }
+}

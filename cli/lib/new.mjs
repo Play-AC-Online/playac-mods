@@ -11,6 +11,11 @@
  *                            main.lua for the keeper
  *   villagers.json ...       villager: the villager kit, Clover, her
  *                            look/ and a talk.json of her own lines
+ *   language/ ...            language: a language pack, language.json
+ *                            with no glyphs yet (--font cyrillic: the starter kit's
+ *                            font, letters and keyboard), an empty message.json,
+ *                            a README.md naming developer mode's Export button
+ *                            and a .gitignore for what that button saves
  *   .vscode/settings.json    the JSON schemas for every data file (as the kits'),
  *                            and for a script the Lua settings naming
  *   .playac/playac.lua       the API's LuaLS types (api-gen), from the
@@ -26,9 +31,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CHECKOUT } from './checkout.mjs';
 import { mods, VENDOR } from './contract.mjs';
+import { FONTS, KIT } from './lang-lint.mjs';
 import { BUILDING_ART, VILLAGER_ART } from './new-art.mjs';
 
-export const KINDS = ['lines', 'script', 'building', 'villager'];
+export const KINDS = ['lines', 'script', 'building', 'villager', 'language'];
 /* Kinds that change the town: "scope": "world", an id of at most 40 bytes
  * (mods.js DEF_MOD_ID_MAX, a building or villager key's mod part) */
 const WORLD_KINDS = ['building', 'villager'];
@@ -38,10 +44,16 @@ const SCRIPTED = ['script', 'building'];
 export const SITE_SCHEMAS = 'https://playaconline.com/schemas';
 /* The data files a mod may have, by their usual names, and their schemas
  * (the kits' .vscode/settings.json says the same) */
+/* A language pack's text sets (mods.js LANG_SETS) */
+const LANG_TEXT_SETS = ['message', 'string', 'select', 'super', 'superz', 'ps', 'psz', 'mail', 'maila', 'mailb', 'mailc', 'npc_name', 'item'];
 const SCHEMAS = [
   ['mod.json', 'mod.schema.json'], ['shops.json', 'shops.schema.json'], ['messages.json', 'messages.schema.json'],
   ['items.json', 'mod-items.schema.json'], ['letters.json', 'letters.schema.json'], ['calendar.json', 'calendar.schema.json'],
   ['talk.json', 'talk.schema.json'], ['buildings.json', 'buildings.schema.json'], ['villagers.json', 'villagers.schema.json'],
+  /* a language pack's folder, as `new language` names it */
+  ['language/language.json', 'language.schema.json'], ['language/ui.json', 'language-ui.schema.json'],
+  ['language/rewrites.json', 'language-rewrites.schema.json'],
+  [LANG_TEXT_SETS.map((set) => `language/${set}.json`), 'language-text.schema.json'],
 ];
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,31}\.[a-z0-9][a-z0-9-]{0,47}$/;
 
@@ -76,10 +88,62 @@ const DESCRIPTIONS = {
   script: 'My first script.',
   building: 'A sewing shop a player places in the map editor: the tailor\'s shell in my own colours and sign, a room of my own, and a keeper who greets you by name.',
   villager: 'A new villager: Clover, a cream dog with brown patches who says "woofles". Without the mod, the save shows Daisy in her place.',
+  language: 'The game\'s own text in another language.',
 };
 
-/* The files of a new mod: { path: text or Uint8Array }. kind: KINDS; id: author.name. */
-export function newModFiles(kind, id, luaTypes = null) {
+/* A path as a shell takes it */
+const q = (p) => (/[\s"'$`\\]/.test(p) ? JSON.stringify(p) : p);
+
+/* the language pack's README (a repository file: pack leaves it out).
+ * folder: the mod's folder as the commands name it; font: FONTS or '' */
+export const languageReadme = (folder, font) => [
+  '# My language pack',
+  '',
+  'This folder turns the game\'s text into your language. You do not need to',
+  'write code.',
+  '',
+  'The guide: https://playaconline.com/modding/guides/language-packs/',
+  '',
+  '## What is here',
+  '',
+  ...(font ? [
+    '- `language/language.json`: the language\'s name, the letters the font adds',
+    '  and the on-screen keyboard. It is set up for Russian. Change "locale" and',
+    '  "name" for Ukrainian, Belarusian or another language in Cyrillic.',
+    '- `language/font.png`: a Cyrillic font you may use and change.',
+  ] : [
+    '- `language/language.json`: the language\'s name. Change "locale" from `xx`',
+    '  to your language\'s code, and "name" to its name. It has no font yet. The',
+    '  game already draws many letters, like é, ü and ñ. If yours are missing,',
+    '  make a font: https://playaconline.com/modding/guides/language-packs/fonts/',
+  ]),
+  '- `language/message.json`: the dialogue, empty for now. Each line is an entry\'s',
+  '  number and your text. An entry you leave out keeps the game\'s own text.',
+  '- `mod.json`: the mod\'s name and id.',
+  '',
+  '## Get the game\'s text',
+  '',
+  '1. Open https://playaconline.com/play/?moddev=1 and load your town.',
+  '2. Go to Settings, Mods, Developer and press **Export the game\'s text**.',
+  '3. Put the `language-template.zip` it saves next to this folder, not inside it.',
+  '',
+  'That file is the game\'s own text. It belongs to Nintendo, so never put it in',
+  'your pack and never share it. Copy over only the entries you translate.',
+  '',
+  '## Check your work',
+  '',
+  'Open a terminal in the folder that holds both, and run:',
+  '',
+  `    playac-mod check ${q(folder)} --template language-template.zip`,
+  '',
+  'Text and font load when the game starts, so restart the game after an edit.',
+  '',
+].join('\n');
+
+/* The files of a new mod: { path: text or Uint8Array }. kind: KINDS; id:
+ * author.name. opts (a language pack): font, FONTS or ''; folder, the mod's
+ * folder as its README names it. */
+export function newModFiles(kind, id, luaTypes = null, opts = {}) {
   if (!KINDS.includes(kind)) throw new Error(`there is no kind ${JSON.stringify(kind)}: the kinds are ${list(KINDS)}.`);
   if (!ID_RE.test(id)) throw new Error(`--id ${JSON.stringify(id)} must look like author.mod-name: lowercase letters, digits and dashes, one dot.`);
   const world = WORLD_KINDS.includes(kind);
@@ -99,7 +163,7 @@ export function newModFiles(kind, id, luaTypes = null) {
   };
   const files = {};
   const settings = {
-    'json.schemas': SCHEMAS.map(([file, schema]) => ({ fileMatch: [`/${file}`], url: `${SITE_SCHEMAS}/${schema}` })),
+    'json.schemas': SCHEMAS.map(([file, schema]) => ({ fileMatch: [file].flat().map((f) => `/${f}`), url: `${SITE_SCHEMAS}/${schema}` })),
   };
   if (kind === 'lines') {
     manifest.content = { talk: 'talk.json' };
@@ -177,7 +241,7 @@ export function newModFiles(kind, id, luaTypes = null) {
       '',
     ].join('\n');
     for (const [rel, b64] of Object.entries(BUILDING_ART)) files[rel] = bytes(b64);
-  } else {
+  } else if (kind === 'villager') {
     /* The villager kit (playac-mods templates/villager-kit) */
     manifest.tags = ['villagers', 'dialogue'];
     manifest.content = { villagers: 'villagers.json', talk: 'talk.json' };
@@ -216,6 +280,18 @@ export function newModFiles(kind, id, luaTypes = null) {
       ],
     });
     for (const [rel, b64] of Object.entries(VILLAGER_ART)) files[rel] = bytes(b64);
+  } else if (kind === 'language') {
+    /* a language pack: client only, nothing but the language folder */
+    manifest.content = { language: 'language' };
+    if (opts.font) {
+      const kit = path.join(KIT, opts.font);
+      files['language/language.json'] = fs.readFileSync(path.join(kit, 'language.json'), 'utf8');
+      files['language/font.png'] = new Uint8Array(fs.readFileSync(path.join(kit, 'font.png')));
+    } else files['language/language.json'] = json({ locale: 'xx', name: name.slice(0, 40), glyphs: {} });
+    files['language/message.json'] = json({});
+    files['README.md'] = languageReadme(opts.folder || id.slice(id.indexOf('.') + 1), opts.font || '');
+    /* the export, should it land in here anyway */
+    files['.gitignore'] = 'language-template*\n';
   }
   if (SCRIPTED.includes(kind)) {
     Object.assign(settings, {
@@ -235,18 +311,15 @@ export function newModFiles(kind, id, luaTypes = null) {
   return files;
 }
 
-/* A path as a shell takes it */
-const q = (p) => (/[\s"'$`\\]/.test(p) ? JSON.stringify(p) : p);
-
 /* Write a new mod into dir (new or empty). shown: the folder as the steps
  * name it. Returns { files: [paths], noTypes, steps: [lines] }. */
-export function writeNewMod(dir, kind, id, shown = dir) {
+export function writeNewMod(dir, kind, id, shown = dir, font = '') {
   if (fs.existsSync(dir)) {
     if (!fs.statSync(dir).isDirectory()) throw new Error(`${shown} is a file. Name a new folder.`);
     if (fs.readdirSync(dir).length) throw new Error(`${shown} is not empty, and new never writes over files. Name a new folder.`);
   }
   const lua = SCRIPTED.includes(kind) ? findLuaTypes() : null;
-  const files = newModFiles(kind, id, lua ? fs.readFileSync(lua, 'utf8') : null);
+  const files = newModFiles(kind, id, lua ? fs.readFileSync(lua, 'utf8') : null, { font, folder: path.basename(dir) });
   for (const [rel, text] of Object.entries(files)) {
     const out = path.join(dir, ...rel.split('/'));
     fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -257,6 +330,7 @@ export function writeNewMod(dir, kind, id, shown = dir) {
     script: 'main.lua, the script',
     building: 'buildings.json, the building, its pictures in art/, and main.lua, what the keeper says',
     villager: 'villagers.json, who she is, her pictures in look/ (one set of at most 16 colours), and talk.json, her lines',
+    language: font ? 'language/message.json, the dialogue. README.md says how to get the game\'s own text' : 'language/language.json, your language\'s "locale" and "name". README.md says how to get the game\'s own text',
   }[kind];
   const rename = kind === 'building'
     ? ' Put your name in mod.json "id" and "authors", and in main.lua\'s SHOP line.'

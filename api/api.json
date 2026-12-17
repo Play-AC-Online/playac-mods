@@ -5,7 +5,7 @@
   "api": {
     "min": 1,
     "max": 1,
-    "minor": 2,
+    "minor": 3,
     "policy": {
       "level_support_months": 12,
       "deprecation_levels": 2,
@@ -27,6 +27,11 @@
             "minor": 2,
             "date": "2026-12-01",
             "summary": "Additions, nothing removed or changed: a mod made for 1.0 or 1.1 works unchanged and keeps saying \"api\": 1. The content keys buildings and villagers (each needs scope world and counts for visits), their files buildings.json and villagers.json, and the .acm model file. scene_entered and game.place() also say which mod building the player is in (building), and every villager table a script sees (villager_talked, villager_moved_in, villager_answered) carries key: a mod villager's \"<mod id>:<villager>\", nil for a retail one, and a talk pool may name a mod villager by it. Also the interior primitives, to script the keeper and the room of a mod building: the events keeper_talked, keeper_answered, furniture_used and picker_changed; the commands cmd.sell, cmd.set_camera, cmd.set_look and cmd.close_building, set at the call, and cmd.seat_player, cmd.keeper_say and cmd.show_picker, whose end comes back as command_finished or picker_changed; and the queries game.can_pay(), game.item_price(), game.shop() and game.event_active(). A playac-mod older than 1.2.0 does not know these names and says the tool may be out of date. content.textures_hd is a folder of HD-only textures, named as content.textures files, read only while an HD pack is on, where it beats the same name in content.textures and in the pack."
+          },
+          {
+            "minor": 3,
+            "date": "2026-12-13",
+            "summary": "Additions, nothing removed or changed: a mod made for 1.0, 1.1 or 1.2 works unchanged and keeps saying \"api\": 1. The command cmd.hold_tool, set at the call, takes a tool from the pockets into the player's hand, or puts the one in hand away, as the pocket menu does. game.pockets() also names a tool in a slot (tool). The content key language: a language pack, a folder that replaces the game's own text (dialogue, letters, choices, villager names, item names) with one other language and brings the font cells that language needs. It needs scope client, may carry only textures and textures_hd beside it, and only one runs at a time. Its files are language.json, the text sets, item.json, ui.json and rewrites.json, whose word rules change the disc's own text. The mod list does not take a language pack: players install one from a file or from a GitHub link. A playac-mod older than 1.3.0 does not know these names and says the tool may be out of date."
           }
         ]
       }
@@ -1902,6 +1907,285 @@
         "go": "maxAcmMod",
         "c": "PC_MOD_ACM_MOD_MAX"
       }
+    },
+    {
+      "name": "language.file_bytes",
+      "value": 16777216,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The largest JSON file in a language pack's folder: a full message set is several MB. Other JSON files keep their own cap.",
+      "sources": {
+        "js": "LANG_FILE_MAX",
+        "go": "maxLanguageFileBytes",
+        "c": "PC_LANG_FILE_MAX"
+      }
+    },
+    {
+      "name": "language.glyphs",
+      "value": 160,
+      "unit": "glyphs",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most glyphs language.json may name.",
+      "sources": {
+        "js": "LANG_GLYPHS_MAX",
+        "go": "maxLanguageGlyphs",
+        "c": "PC_LANG_GLYPHS_MAX"
+      }
+    },
+    {
+      "name": "language.name_chars",
+      "value": 40,
+      "unit": "characters",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The longest language name in language.json.",
+      "sources": {
+        "js": "LANG_NAME_CHARS",
+        "go": "maxLanguageNameChars"
+      }
+    },
+    {
+      "name": "language.glyph_width",
+      "value": 12,
+      "unit": "pixels",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The widest a glyph may advance: one font cell is 12 pixels wide.",
+      "sources": {
+        "js": "LANG_GLYPH_WIDTH_MAX",
+        "go": "maxLanguageGlyphWidth"
+      }
+    },
+    {
+      "name": "language.fallback_chars",
+      "value": 3,
+      "unit": "characters",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The longest fallback of a glyph: what another player's game, without the pack, shows for it.",
+      "sources": {
+        "js": "LANG_FALLBACK_MAX",
+        "go": "maxLanguageFallback"
+      }
+    },
+    {
+      "name": "language.rewrites",
+      "value": 256,
+      "unit": "rules",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most rules rewrites.json may list.",
+      "sources": {
+        "js": "LANG_REWRITES_MAX",
+        "c": "PC_LANG_REWRITES_MAX"
+      }
+    },
+    {
+      "name": "language.rewrite_bytes",
+      "value": 40,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The longest match, with or line_end text of rewrites.json, a byte a letter.",
+      "sources": {
+        "js": "LANG_REWRITE_BYTES",
+        "c": "PC_LANG_REWRITE_BYTES"
+      }
+    },
+    {
+      "name": "language.line_ends",
+      "value": 16,
+      "unit": "texts",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most line_end texts rewrites.json may list.",
+      "sources": {
+        "js": "LANG_LINE_ENDS_MAX",
+        "c": "PC_LANG_LINE_ENDS_MAX"
+      }
+    },
+    {
+      "name": "language.ui_bytes",
+      "value": 96,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most any ui.json entry may take in the game's code, whatever its key's own cap (rule language_ui, keys) says.",
+      "sources": {
+        "js": "LANG_UI_MAX",
+        "go": "maxLanguageUIBytes"
+      }
+    },
+    {
+      "name": "language.message_bytes",
+      "value": 1536,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most bytes one entry of message.json may encode to in the game's code. The dialogue, forest_2nd.arc message_data.",
+      "sources": {
+        "js": "LANG_CAP_MESSAGE",
+        "go": "langCapMessage"
+      },
+      "note": "The game keeps this cap for its msg.bin text archive; api-drift checks it against the game's own table."
+    },
+    {
+      "name": "language.string_bytes",
+      "value": 160,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most bytes one entry of string.json may encode to in the game's code. Strings.",
+      "sources": {
+        "js": "LANG_CAP_STRING",
+        "go": "langCapString"
+      },
+      "note": "The game keeps this cap for its string.bin text archive; api-drift checks it against the game's own table."
+    },
+    {
+      "name": "language.select_bytes",
+      "value": 16,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most bytes one entry of select.json may encode to in the game's code. Choices.",
+      "sources": {
+        "js": "LANG_CAP_SELECT",
+        "go": "langCapSelect"
+      },
+      "note": "The game keeps this cap for its select.bin text archive; api-drift checks it against the game's own table."
+    },
+    {
+      "name": "language.super_bytes",
+      "value": 25,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most bytes one entry of super.json may encode to in the game's code. Board and super texts.",
+      "sources": {
+        "js": "LANG_CAP_SUPER",
+        "go": "langCapSuper"
+      },
+      "note": "The game keeps this cap for its super.bin text archive; api-drift checks it against the game's own table."
+    },
+    {
+      "name": "language.superz_bytes",
+      "value": 27,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most bytes one entry of superz.json may encode to in the game's code. Short super texts.",
+      "sources": {
+        "js": "LANG_CAP_SUPERZ",
+        "go": "langCapSuperz"
+      },
+      "note": "The game keeps this cap for its superz.bin text archive; api-drift checks it against the game's own table."
+    },
+    {
+      "name": "language.ps_bytes",
+      "value": 32,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most bytes one entry of ps.json may encode to in the game's code. Letter P.S. lines.",
+      "sources": {
+        "js": "LANG_CAP_PS",
+        "go": "langCapPs"
+      },
+      "note": "The game keeps this cap for its ps.bin text archive; api-drift checks it against the game's own table."
+    },
+    {
+      "name": "language.psz_bytes",
+      "value": 34,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most bytes one entry of psz.json may encode to in the game's code. Short P.S. lines.",
+      "sources": {
+        "js": "LANG_CAP_PSZ",
+        "go": "langCapPsz"
+      },
+      "note": "The game keeps this cap for its psz.bin text archive; api-drift checks it against the game's own table."
+    },
+    {
+      "name": "language.mail_bytes",
+      "value": 192,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most bytes one entry of mail.json may encode to in the game's code. Letters.",
+      "sources": {
+        "js": "LANG_CAP_MAIL",
+        "go": "langCapMail"
+      },
+      "note": "The game keeps this cap for its mail.bin text archive; api-drift checks it against the game's own table."
+    },
+    {
+      "name": "language.maila_bytes",
+      "value": 192,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most bytes one entry of maila.json may encode to in the game's code. Letters, set a.",
+      "sources": {
+        "js": "LANG_CAP_MAILA",
+        "go": "langCapMaila"
+      },
+      "note": "The game keeps this cap for its maila.bin text archive; api-drift checks it against the game's own table."
+    },
+    {
+      "name": "language.mailb_bytes",
+      "value": 192,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most bytes one entry of mailb.json may encode to in the game's code. Letters, set b.",
+      "sources": {
+        "js": "LANG_CAP_MAILB",
+        "go": "langCapMailb"
+      },
+      "note": "The game keeps this cap for its mailb.bin text archive; api-drift checks it against the game's own table."
+    },
+    {
+      "name": "language.mailc_bytes",
+      "value": 192,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most bytes one entry of mailc.json may encode to in the game's code. Letters, set c.",
+      "sources": {
+        "js": "LANG_CAP_MAILC",
+        "go": "langCapMailc"
+      },
+      "note": "The game keeps this cap for its mailc.bin text archive; api-drift checks it against the game's own table."
+    },
+    {
+      "name": "language.npc_name_bytes",
+      "value": 8,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most bytes one entry of npc_name.json may encode to in the game's code. Villager names, npc_name_str_table.bin.",
+      "sources": {
+        "js": "LANG_CAP_NPC_NAME",
+        "go": "langCapNpcName"
+      },
+      "note": "The engine holds this window in its own record reader."
+    },
+    {
+      "name": "language.item_bytes",
+      "value": 16,
+      "unit": "bytes",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The most bytes one entry of item.json may encode to in the game's code. Item names, the 16-byte name records.",
+      "sources": {
+        "js": "LANG_CAP_ITEM",
+        "go": "langCapItem"
+      },
+      "note": "The engine holds this window in its own record reader."
     }
   ],
   "manifest": [
@@ -2050,7 +2334,7 @@
       "name": "content",
       "since": 1,
       "required": false,
-      "description": "What the mod adds, each a path inside the mod: textures, textures_hd, messages, shops, items, letters, calendar, talk, buildings and villagers. Anything else is refused. textures and textures_hd name a folder, and every other key names one file. Every text shows as written.",
+      "description": "What the mod adds, each a path inside the mod: textures, textures_hd, messages, shops, items, letters, calendar, talk, buildings, villagers and language. Anything else is refused. textures, textures_hd and language name a folder, and every other key names one file. Every text shows as written.",
       "example": {
         "messages": "messages.json"
       },
@@ -2107,6 +2391,11 @@
             "type": "string",
             "minLength": 1,
             "description": "The villagers file. Needs scope world, and a mod id of at most 40 characters."
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Since API 1.3. A language pack: a folder holding language.json, the text sets and the font. Needs scope client, and only textures and textures_hd beside it."
           }
         }
       },
@@ -2120,7 +2409,8 @@
         "calendar",
         "talk",
         "buildings",
-        "villagers"
+        "villagers",
+        "language"
       ]
     },
     {
@@ -2168,7 +2458,7 @@
       "name": "permissions",
       "since": 1,
       "required": false,
-      "description": "The commands the mod's script may queue, each once. The game refuses any command the list leaves out. The Mods tab and the moderators' review show what the list lets the mod do. take_item and take_bells let the mod ask the player for items or Bells. The game itself shows the question with the true item and amount, and nothing is taken unless the player says yes. save lets the mod save the town where the player could save at Gyroid. play_sound lets the mod play the game's own sound effects, heard only by its own player. set_weather sets the town's weather for the day, and set_shop_goods and set_shop_open change a shop for the day. The three need scope world. set_hat and set_shirt change only how the player's hat or shirt looks on their own screen and work in any mod. react plays one of the reactions on the player's own character and works in any mod. The interior commands script a mod building's keeper and room: sell and close_building need scope world; seat_player, set_camera, keeper_say, show_picker and set_look change only the player and their own screen. Needs scripts.",
+      "description": "The commands the mod's script may queue, each once. The game refuses any command the list leaves out. The Mods tab and the moderators' review show what the list lets the mod do. take_item and take_bells let the mod ask the player for items or Bells. The game itself shows the question with the true item and amount, and nothing is taken unless the player says yes. save lets the mod save the town where the player could save at Gyroid. play_sound lets the mod play the game's own sound effects, heard only by its own player. set_weather sets the town's weather for the day, and set_shop_goods and set_shop_open change a shop for the day. The three need scope world. set_hat and set_shirt change only how the player's hat or shirt looks on their own screen and work in any mod. react plays one of the reactions on the player's own character and works in any mod. hold_tool takes a tool from the player's own pockets into their hand, or puts it away, and works in any mod. The interior commands script a mod building's keeper and room: sell and close_building need scope world; seat_player, set_camera, keeper_say, show_picker and set_look change only the player and their own screen. Needs scripts.",
       "example": [
         "send_letter"
       ],
@@ -2192,6 +2482,7 @@
             "set_hat",
             "set_shirt",
             "react",
+            "hold_tool",
             "sell",
             "seat_player",
             "set_camera",
@@ -2217,6 +2508,7 @@
         "set_hat",
         "set_shirt",
         "react",
+        "hold_tool",
         "sell",
         "seat_player",
         "set_camera",
@@ -2657,7 +2949,7 @@
     {
       "name": "visit_scope",
       "since": 1,
-      "description": "Which mods a friend visit compares. A Just you mod never counts. A World mod counts if its content has textures, textures_hd, shops, items, buildings or villagers (visit_scope_content), if its permissions name set_shop_goods or set_shop_open (they change a shop), or if its permissions are not a list of strings. Every other World mod does not count. That covers a mod with only lines, letters, calendar days or talk pools. No command makes a mod count. send_letter, give_item, take_item, take_bells, save and set_weather are refused on a visit, show_line, ask and play_sound reach only their own player, set_hat and set_shirt change only how the player's hat or shirt looks on their own screen, and react moves only the player's own character, and seat_player, set_camera, keeper_say, show_picker and set_look change only the player and their own screen. A visitor sees the host's weather through the game itself, with or without the mod that set it. Only mods that count must match between the two towns. An optional dependency is a mod like any other here. When it is a World mod that counts, it is in the list, and installing it changes what a visit compares.",
+      "description": "Which mods a friend visit compares. A Just you mod never counts. A World mod counts if its content has textures, textures_hd, shops, items, buildings or villagers (visit_scope_content), if its permissions name set_shop_goods or set_shop_open (they change a shop), or if its permissions are not a list of strings. Every other World mod does not count. That covers a mod with only lines, letters, calendar days or talk pools. No command makes a mod count. send_letter, give_item, take_item, take_bells, save and set_weather are refused on a visit, show_line, ask and play_sound reach only their own player, set_hat and set_shirt change only how the player's hat or shirt looks on their own screen, react moves only the player's own character, hold_tool moves a tool between the player's own pockets and hand, and seat_player, set_camera, keeper_say, show_picker and set_look change only the player and their own screen. A visitor sees the host's weather through the game itself, with or without the mod that set it. Only mods that count must match between the two towns. An optional dependency is a mod like any other here. When it is a World mod that counts, it is in the list, and installing it changes what a visit compares.",
       "values": [
         "send_letter",
         "give_item",
@@ -2671,6 +2963,7 @@
         "set_hat",
         "set_shirt",
         "react",
+        "hold_tool",
         "seat_player",
         "set_camera",
         "keeper_say",
@@ -2743,11 +3036,12 @@
     {
       "name": "dev_reload_restart",
       "since": 1,
-      "description": "Developer mode loads a change to these only when the game restarts: mod.json and the content files named here. mod.json is read once at start, and so is a file added or removed. The buildings and villagers files are read once too: the game gives out building slots and villager ids at start. Each value is \"mod.json\" or a content key.",
+      "description": "Developer mode loads a change to these only when the game restarts: mod.json and the content files named here. mod.json is read once at start, and so is a file added or removed. The buildings and villagers files are read once too: the game gives out building slots and villager ids at start. So is a language folder: the game builds its text archives once, at start. Each value is \"mod.json\" or a content key.",
       "values": [
         "mod.json",
         "buildings",
-        "villagers"
+        "villagers",
+        "language"
       ]
     },
     {
@@ -2848,6 +3142,81 @@
         "»",
         "×",
         "÷"
+      ],
+      "cells": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        35,
+        36,
+        91,
+        93,
+        94,
+        96,
+        123,
+        124,
+        125,
+        126,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140,
+        142,
+        143,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        152,
+        153,
+        154,
+        156,
+        157,
+        158,
+        159,
+        162,
+        163,
+        165,
+        166,
+        192,
+        193
       ]
     },
     {
@@ -2873,7 +3242,7 @@
     {
       "name": "commands_host_only",
       "since": 1,
-      "description": "Every command but set_hat, set_shirt and react is refused in The City. On a visit to a friend's town, send_letter, give_item, take_item, take_bells, save, set_weather and close_building are refused, because only the town owner's game changes a town, its weather, its buildings or a player's save. show_line, ask, play_sound, set_hat, set_shirt and react still run, for the visitor only, and so do the interior commands sell (the visitor pays from their own wallet into their own pockets), seat_player, set_camera, keeper_say, show_picker and set_look, which change only the visitor and their own screen. set_hat, set_shirt and react change only the player's own character and nothing saved."
+      "description": "Every command but set_hat, set_shirt and react is refused in The City. On a visit to a friend's town, send_letter, give_item, take_item, take_bells, save, set_weather and close_building are refused, because only the town owner's game changes a town, its weather, its buildings or a player's save. show_line, ask, play_sound, set_hat, set_shirt, react and hold_tool still run, for the visitor only, and so do the interior commands sell (the visitor pays from their own wallet into their own pockets), seat_player, set_camera, keeper_say, show_picker and set_look, which change only the visitor and their own screen. set_hat, set_shirt and react change only the player's own character and nothing saved."
     },
     {
       "name": "command_items",
@@ -2924,6 +3293,1607 @@
       "since": 1,
       "since_minor": 2,
       "description": "The game holds 32 building kinds and 17 mod villagers across every enabled mod. Two of the building kinds are the shops built into the game, which load first, so players' mods share 30. A town stands at most 30 buildings, one per acre. They are given out in load order: a kind or villager past the last is left out, named on its mod's row, and a town that holds it keeps it, unused."
+    },
+    {
+      "name": "language_alone",
+      "since": 1,
+      "since_minor": 3,
+      "description": "A mod with content.language is a language pack. It needs scope client (it changes only the player's own screen and never counts for visits), and it may carry only textures and textures_hd beside it: no other content key and no scripts. At most one language pack runs: the game takes the first one switched on in load order and skips any other, saying why on its row."
+    },
+    {
+      "name": "language_hosting",
+      "since": 1,
+      "since_minor": 3,
+      "description": "A language pack holds the game's own text, translated, so the site never stores or serves its files. The mod list refuses an upload that names content.language, by any route. Its author keeps it on GitHub, and a player installs it from a file or a GitHub link, which the player's browser fetches from GitHub itself. Account sync remembers it as a file install, without its files, and a visit never lends one."
+    },
+    {
+      "name": "language_files",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The files a language folder may hold, and nothing else: language.json (required), the font PNG it names, ui.json (menus, warnings and labels), rewrites.json (word rules for the disc's own text), and the text sets, each optional.",
+      "values": [
+        "language.json",
+        "message.json",
+        "string.json",
+        "select.json",
+        "super.json",
+        "superz.json",
+        "ps.json",
+        "psz.json",
+        "mail.json",
+        "maila.json",
+        "mailb.json",
+        "mailc.json",
+        "npc_name.json",
+        "item.json",
+        "ui.json",
+        "rewrites.json"
+      ]
+    },
+    {
+      "name": "language_text",
+      "since": 1,
+      "since_minor": 3,
+      "description": "How a language pack's text is written. UTF-8, one character to one font byte. A line break is \\n. A glyph of language.json is drawn by its cell, before anything else. Otherwise a character is drawn only if the font draws it as itself: printable ASCII but $ * ^ | \\ ` [ ] { }, the font's own # + / ; and ~, and the letters of font_characters. Any other character is refused, never replaced with ?, so a translator sees it. {NAME} or {NAME xx xx} is a control code by its name in language_tokens, with exactly that many argument bytes in two-digit hex, either case. {cell N} is the font cell N (0 to 255, never 127, 128 or 205). {CASE form}, {GENDER who a|b} and {PLURAL slot a|b} are the grammar codes of rule language_grammar. Any other { or } is refused. A key is an entry number in decimal with no leading zeros, and in item.json the item number as 4 lowercase hex digits. A key the file leaves out keeps the disc's text. Each entry, encoded, must fit its set's limit (language.<set>_bytes). Only the game knows how many entries a set has: it skips an index past the end, and says so in the mod log."
+    },
+    {
+      "name": "language_tokens",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The control codes a language pack's text may name, read from the game's own font code: each name, its code and how many argument bytes it takes. A token {NAME xx ...} encodes as 0x7F, the code, then the arguments. \"insert\" is the most bytes a name, number or letter put in by the code can add to a message beside the code itself: a message.json entry that could pass language.message_bytes that way keeps the game's own text, unless the game's own entry is as long.",
+      "tokens": [
+        {
+          "name": "LAST",
+          "code": 0,
+          "args": 0
+        },
+        {
+          "name": "CONTINUE",
+          "code": 1,
+          "args": 0
+        },
+        {
+          "name": "CLEAR",
+          "code": 2,
+          "args": 0
+        },
+        {
+          "name": "CURSOR_SET_TIME",
+          "code": 3,
+          "args": 1
+        },
+        {
+          "name": "BUTTON",
+          "code": 4,
+          "args": 0
+        },
+        {
+          "name": "COLOR",
+          "code": 5,
+          "args": 3
+        },
+        {
+          "name": "ABLE_CANCEL",
+          "code": 6,
+          "args": 0
+        },
+        {
+          "name": "UNABLE_CANCEL",
+          "code": 7,
+          "args": 0
+        },
+        {
+          "name": "SET_DEMO_ORDER_PLAYER",
+          "code": 8,
+          "args": 3
+        },
+        {
+          "name": "SET_DEMO_ORDER_NPC0",
+          "code": 9,
+          "args": 3
+        },
+        {
+          "name": "SET_DEMO_ORDER_NPC1",
+          "code": 10,
+          "args": 3
+        },
+        {
+          "name": "SET_DEMO_ORDER_NPC2",
+          "code": 11,
+          "args": 3
+        },
+        {
+          "name": "SET_DEMO_ORDER_QUEST",
+          "code": 12,
+          "args": 3
+        },
+        {
+          "name": "SET_SELECT_WINDOW",
+          "code": 13,
+          "args": 0
+        },
+        {
+          "name": "SET_NEXT_MESSAGE_F",
+          "code": 14,
+          "args": 2
+        },
+        {
+          "name": "SET_NEXT_MESSAGE_0",
+          "code": 15,
+          "args": 2
+        },
+        {
+          "name": "SET_NEXT_MESSAGE_1",
+          "code": 16,
+          "args": 2
+        },
+        {
+          "name": "SET_NEXT_MESSAGE_2",
+          "code": 17,
+          "args": 2
+        },
+        {
+          "name": "SET_NEXT_MESSAGE_3",
+          "code": 18,
+          "args": 2
+        },
+        {
+          "name": "SET_NEXT_MESSAGE_RANDOM_2",
+          "code": 19,
+          "args": 4
+        },
+        {
+          "name": "SET_NEXT_MESSAGE_RANDOM_3",
+          "code": 20,
+          "args": 6
+        },
+        {
+          "name": "SET_NEXT_MESSAGE_RANDOM_4",
+          "code": 21,
+          "args": 8
+        },
+        {
+          "name": "SET_SELECT_STRING_2",
+          "code": 22,
+          "args": 4
+        },
+        {
+          "name": "SET_SELECT_STRING_3",
+          "code": 23,
+          "args": 6
+        },
+        {
+          "name": "SET_SELECT_STRING_4",
+          "code": 24,
+          "args": 8
+        },
+        {
+          "name": "SET_FORCE_NEXT",
+          "code": 25,
+          "args": 0
+        },
+        {
+          "name": "PUT_STRING_PLAYER_NAME",
+          "code": 26,
+          "args": 0,
+          "insert": 20
+        },
+        {
+          "name": "PUT_STRING_TALK_NAME",
+          "code": 27,
+          "args": 0,
+          "insert": 20
+        },
+        {
+          "name": "PUT_STRING_TAIL",
+          "code": 28,
+          "args": 0,
+          "insert": 20
+        },
+        {
+          "name": "PUT_STRING_YEAR",
+          "code": 29,
+          "args": 0,
+          "insert": 20
+        },
+        {
+          "name": "PUT_STRING_MONTH",
+          "code": 30,
+          "args": 0,
+          "insert": 20
+        },
+        {
+          "name": "PUT_STRING_WEEK",
+          "code": 31,
+          "args": 0,
+          "insert": 20
+        },
+        {
+          "name": "PUT_STRING_DAY",
+          "code": 32,
+          "args": 0,
+          "insert": 20
+        },
+        {
+          "name": "PUT_STRING_HOUR",
+          "code": 33,
+          "args": 0,
+          "insert": 20
+        },
+        {
+          "name": "PUT_STRING_MIN",
+          "code": 34,
+          "args": 0,
+          "insert": 20
+        },
+        {
+          "name": "PUT_STRING_SEC",
+          "code": 35,
+          "args": 0,
+          "insert": 20
+        },
+        {
+          "name": "PUT_STRING_FREE0",
+          "code": 36,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE1",
+          "code": 37,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE2",
+          "code": 38,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE3",
+          "code": 39,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE4",
+          "code": 40,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE5",
+          "code": 41,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE6",
+          "code": 42,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE7",
+          "code": 43,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE8",
+          "code": 44,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE9",
+          "code": 45,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_DETERMINATION",
+          "code": 46,
+          "args": 0,
+          "insert": 20
+        },
+        {
+          "name": "PUT_STRING_COUNTRY_NAME",
+          "code": 47,
+          "args": 0,
+          "insert": 20
+        },
+        {
+          "name": "PUT_STRING_RANDOM_NUMBER_2",
+          "code": 48,
+          "args": 0,
+          "insert": 20
+        },
+        {
+          "name": "PUT_STRING_ITEM0",
+          "code": 49,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_ITEM1",
+          "code": 50,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_ITEM2",
+          "code": 51,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_ITEM3",
+          "code": 52,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_ITEM4",
+          "code": 53,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE10",
+          "code": 54,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE11",
+          "code": 55,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE12",
+          "code": 56,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE13",
+          "code": 57,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE14",
+          "code": 58,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE15",
+          "code": 59,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE16",
+          "code": 60,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE17",
+          "code": 61,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE18",
+          "code": 62,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_FREE19",
+          "code": 63,
+          "args": 0,
+          "insert": 37
+        },
+        {
+          "name": "PUT_STRING_MAIL",
+          "code": 64,
+          "args": 0,
+          "insert": 130
+        },
+        {
+          "name": "SET_PLAYER_DESTINY0",
+          "code": 65,
+          "args": 0
+        },
+        {
+          "name": "SET_PLAYER_DESTINY1",
+          "code": 66,
+          "args": 0
+        },
+        {
+          "name": "SET_PLAYER_DESTINY2",
+          "code": 67,
+          "args": 0
+        },
+        {
+          "name": "SET_PLAYER_DESTINY3",
+          "code": 68,
+          "args": 0
+        },
+        {
+          "name": "SET_PLAYER_DESTINY4",
+          "code": 69,
+          "args": 0
+        },
+        {
+          "name": "SET_PLAYER_DESTINY5",
+          "code": 70,
+          "args": 0
+        },
+        {
+          "name": "SET_PLAYER_DESTINY6",
+          "code": 71,
+          "args": 0
+        },
+        {
+          "name": "SET_PLAYER_DESTINY7",
+          "code": 72,
+          "args": 0
+        },
+        {
+          "name": "SET_PLAYER_DESTINY8",
+          "code": 73,
+          "args": 0
+        },
+        {
+          "name": "SET_PLAYER_DESTINY9",
+          "code": 74,
+          "args": 0
+        },
+        {
+          "name": "SET_MESSAGE_CONTENTS_NORMAL",
+          "code": 75,
+          "args": 0
+        },
+        {
+          "name": "SET_MESSAGE_CONTENTS_ANGRY",
+          "code": 76,
+          "args": 0
+        },
+        {
+          "name": "SET_MESSAGE_CONTENTS_SAD",
+          "code": 77,
+          "args": 0
+        },
+        {
+          "name": "SET_MESSAGE_CONTENTS_FUN",
+          "code": 78,
+          "args": 0
+        },
+        {
+          "name": "SET_MESSAGE_CONTENTS_SLEEPY",
+          "code": 79,
+          "args": 0
+        },
+        {
+          "name": "SET_COLOR_CHAR",
+          "code": 80,
+          "args": 4
+        },
+        {
+          "name": "SOUND_CUT",
+          "code": 81,
+          "args": 1
+        },
+        {
+          "name": "SET_LINE_OFFSET",
+          "code": 82,
+          "args": 1
+        },
+        {
+          "name": "SET_LINE_TYPE",
+          "code": 83,
+          "args": 1
+        },
+        {
+          "name": "SET_CHAR_SCALE",
+          "code": 84,
+          "args": 1
+        },
+        {
+          "name": "BUTTON2",
+          "code": 85,
+          "args": 0
+        },
+        {
+          "name": "BGM_MAKE",
+          "code": 86,
+          "args": 2
+        },
+        {
+          "name": "BGM_DELETE",
+          "code": 87,
+          "args": 2
+        },
+        {
+          "name": "MSG_TIME_END",
+          "code": 88,
+          "args": 1
+        },
+        {
+          "name": "SOUND_TRG_SYS",
+          "code": 89,
+          "args": 1
+        },
+        {
+          "name": "SET_LINE_SCALE",
+          "code": 90,
+          "args": 1
+        },
+        {
+          "name": "SOUND_NO_PAGE",
+          "code": 91,
+          "args": 0
+        },
+        {
+          "name": "VOICE_TRUE",
+          "code": 92,
+          "args": 0
+        },
+        {
+          "name": "VOICE_FALSE",
+          "code": 93,
+          "args": 0
+        },
+        {
+          "name": "SELECT_NO_B",
+          "code": 94,
+          "args": 0
+        },
+        {
+          "name": "GIVE_OPEN",
+          "code": 95,
+          "args": 0
+        },
+        {
+          "name": "GIVE_CLOSE",
+          "code": 96,
+          "args": 0
+        },
+        {
+          "name": "SET_MESSAGE_CONTENTS_GLOOMY",
+          "code": 97,
+          "args": 0
+        },
+        {
+          "name": "SELECT_NO_B_CLOSE",
+          "code": 98,
+          "args": 0
+        },
+        {
+          "name": "SET_NEXT_MESSAGE_RANDOM_SECTION",
+          "code": 99,
+          "args": 4
+        },
+        {
+          "name": "AGB_DUMMY0",
+          "code": 100,
+          "args": 1
+        },
+        {
+          "name": "AGB_DUMMY1",
+          "code": 101,
+          "args": 1
+        },
+        {
+          "name": "AGB_DUMMY2",
+          "code": 102,
+          "args": 2
+        },
+        {
+          "name": "SPACE",
+          "code": 103,
+          "args": 1
+        },
+        {
+          "name": "AGB_DUMMY3",
+          "code": 104,
+          "args": 0
+        },
+        {
+          "name": "AGB_DUMMY4",
+          "code": 105,
+          "args": 0
+        },
+        {
+          "name": "AGB_MALE_FEMALE_CHECK",
+          "code": 106,
+          "args": 4
+        },
+        {
+          "name": "AGB_DUMMY5",
+          "code": 107,
+          "args": 0
+        },
+        {
+          "name": "AGB_DUMMY6",
+          "code": 108,
+          "args": 0
+        },
+        {
+          "name": "AGB_DUMMY7",
+          "code": 109,
+          "args": 1
+        },
+        {
+          "name": "AGB_DUMMY8",
+          "code": 110,
+          "args": 1
+        },
+        {
+          "name": "AGB_DUMMY9",
+          "code": 111,
+          "args": 1
+        },
+        {
+          "name": "AGB_DUMMY10",
+          "code": 112,
+          "args": 1
+        },
+        {
+          "name": "PUT_STRING_ISLAND_NAME",
+          "code": 113,
+          "args": 0,
+          "insert": 20
+        },
+        {
+          "name": "SET_CURSOR_JUST",
+          "code": 114,
+          "args": 0
+        },
+        {
+          "name": "CLR_CURSOR_JUST",
+          "code": 115,
+          "args": 0
+        },
+        {
+          "name": "CUT_ARTICLE",
+          "code": 116,
+          "args": 0
+        },
+        {
+          "name": "CAPITAL_LETTER",
+          "code": 117,
+          "args": 0
+        },
+        {
+          "name": "PUT_STRING_AM_PM",
+          "code": 118,
+          "args": 0,
+          "insert": 20
+        },
+        {
+          "name": "SET_NEXT_MESSAGE_4",
+          "code": 119,
+          "args": 2
+        },
+        {
+          "name": "SET_NEXT_MESSAGE_5",
+          "code": 120,
+          "args": 2
+        },
+        {
+          "name": "SET_SELECT_STRING_5",
+          "code": 121,
+          "args": 10
+        },
+        {
+          "name": "SET_SELECT_STRING_6",
+          "code": 122,
+          "args": 12
+        },
+        {
+          "name": "CASE",
+          "code": 123,
+          "args": 1
+        },
+        {
+          "name": "GENDER",
+          "code": 124,
+          "args": 2
+        },
+        {
+          "name": "PLURAL",
+          "code": 125,
+          "args": 2
+        },
+        {
+          "name": "ALT",
+          "code": 126,
+          "args": 0
+        }
+      ]
+    },
+    {
+      "name": "language_grammar",
+      "since": 1,
+      "since_minor": 3,
+      "description": "Grammar codes a language pack's text may use, read by the game, never by a disc without a pack. {CASE form} picks the form of the next inserted name: forms lists them, and an item or villager name gives them as an object (rule language_names); a missing form is the nom. {GENDER who masc|fem} or {GENDER who masc|fem|neut} picks text by gender: who is the player, the villager talking, or an inserted string (its name's \"gender\"). {PLURAL slot form|form...} picks text by the number in a string slot, with the plural forms of the pack's locale in plurals (CLDR order: zero one two few many other, only those the locale uses; a locale not listed has one|other). Text inside the choices follows rule language_text, with no CASE, GENDER or PLURAL inside and no code that rule language_steering lists. Encoded, CASE is 3 bytes and GENDER or PLURAL 4 bytes plus each choice and a byte for its length: the whole code counts against the cap. item.json, npc_name.json and ui.json take none of these, and no control code at all.",
+      "forms": [
+        "nom",
+        "gen",
+        "dat",
+        "acc",
+        "ins",
+        "pre",
+        "loc",
+        "voc"
+      ],
+      "genders": [
+        "m",
+        "f",
+        "n"
+      ],
+      "who": [
+        "PLAYER",
+        "TALK",
+        "ITEM0",
+        "ITEM1",
+        "ITEM2",
+        "ITEM3",
+        "ITEM4",
+        "FREE0",
+        "FREE1",
+        "FREE2",
+        "FREE3",
+        "FREE4",
+        "FREE5",
+        "FREE6",
+        "FREE7",
+        "FREE8",
+        "FREE9",
+        "FREE10",
+        "FREE11",
+        "FREE12",
+        "FREE13",
+        "FREE14",
+        "FREE15",
+        "FREE16",
+        "FREE17",
+        "FREE18",
+        "FREE19"
+      ],
+      "slots": [
+        "ITEM0",
+        "ITEM1",
+        "ITEM2",
+        "ITEM3",
+        "ITEM4",
+        "FREE0",
+        "FREE1",
+        "FREE2",
+        "FREE3",
+        "FREE4",
+        "FREE5",
+        "FREE6",
+        "FREE7",
+        "FREE8",
+        "FREE9",
+        "FREE10",
+        "FREE11",
+        "FREE12",
+        "FREE13",
+        "FREE14",
+        "FREE15",
+        "FREE16",
+        "FREE17",
+        "FREE18",
+        "FREE19"
+      ],
+      "plurals": {
+        "ru": [
+          "one",
+          "few",
+          "many",
+          "other"
+        ],
+        "uk": [
+          "one",
+          "few",
+          "many",
+          "other"
+        ],
+        "be": [
+          "one",
+          "few",
+          "many",
+          "other"
+        ],
+        "pl": [
+          "one",
+          "few",
+          "many",
+          "other"
+        ],
+        "cs": [
+          "one",
+          "few",
+          "many",
+          "other"
+        ],
+        "sk": [
+          "one",
+          "few",
+          "many",
+          "other"
+        ],
+        "sl": [
+          "one",
+          "two",
+          "few",
+          "other"
+        ],
+        "hr": [
+          "one",
+          "few",
+          "other"
+        ],
+        "sr": [
+          "one",
+          "few",
+          "other"
+        ],
+        "bs": [
+          "one",
+          "few",
+          "other"
+        ],
+        "lt": [
+          "one",
+          "few",
+          "many",
+          "other"
+        ],
+        "lv": [
+          "zero",
+          "one",
+          "other"
+        ],
+        "ro": [
+          "one",
+          "few",
+          "other"
+        ],
+        "ga": [
+          "one",
+          "two",
+          "few",
+          "many",
+          "other"
+        ],
+        "cy": [
+          "zero",
+          "one",
+          "two",
+          "few",
+          "many",
+          "other"
+        ],
+        "ar": [
+          "zero",
+          "one",
+          "two",
+          "few",
+          "many",
+          "other"
+        ],
+        "he": [
+          "one",
+          "two",
+          "other"
+        ],
+        "en": [
+          "one",
+          "other"
+        ],
+        "de": [
+          "one",
+          "other"
+        ],
+        "nl": [
+          "one",
+          "other"
+        ],
+        "sv": [
+          "one",
+          "other"
+        ],
+        "da": [
+          "one",
+          "other"
+        ],
+        "no": [
+          "one",
+          "other"
+        ],
+        "nb": [
+          "one",
+          "other"
+        ],
+        "nn": [
+          "one",
+          "other"
+        ],
+        "fi": [
+          "one",
+          "other"
+        ],
+        "et": [
+          "one",
+          "other"
+        ],
+        "hu": [
+          "one",
+          "other"
+        ],
+        "tr": [
+          "one",
+          "other"
+        ],
+        "el": [
+          "one",
+          "other"
+        ],
+        "it": [
+          "one",
+          "many",
+          "other"
+        ],
+        "es": [
+          "one",
+          "many",
+          "other"
+        ],
+        "ca": [
+          "one",
+          "many",
+          "other"
+        ],
+        "fr": [
+          "one",
+          "many",
+          "other"
+        ],
+        "pt": [
+          "one",
+          "many",
+          "other"
+        ],
+        "ja": [
+          "other"
+        ],
+        "zh": [
+          "other"
+        ],
+        "ko": [
+          "other"
+        ]
+      }
+    },
+    {
+      "name": "language_steering",
+      "since": 1,
+      "since_minor": 3,
+      "description": "The control codes that steer the game rather than shape the text: the end of the message, cancel, demo orders, a choice and its strings, the next message, the player's destiny, the speaker's mood, the music, the pocket, the GBA check, and the pair that stops the player from hurrying the text. Read from the game. A translated entry must hold the same steering codes, with the same argument bytes and in the same order, as the disc's entry it replaces: the game compares them and skips an entry that differs, keeping the disc's text. No GENDER or PLURAL form may hold one, since only one form runs, nor a code that ends or waits for a page (breaks): the game shortens some messages at their first {BUTTON}. values and breaks list them by their name in language_tokens.",
+      "values": [
+        "LAST",
+        "ABLE_CANCEL",
+        "UNABLE_CANCEL",
+        "SET_DEMO_ORDER_PLAYER",
+        "SET_DEMO_ORDER_NPC0",
+        "SET_DEMO_ORDER_NPC1",
+        "SET_DEMO_ORDER_NPC2",
+        "SET_DEMO_ORDER_QUEST",
+        "SET_SELECT_WINDOW",
+        "SET_NEXT_MESSAGE_F",
+        "SET_NEXT_MESSAGE_0",
+        "SET_NEXT_MESSAGE_1",
+        "SET_NEXT_MESSAGE_2",
+        "SET_NEXT_MESSAGE_3",
+        "SET_NEXT_MESSAGE_RANDOM_2",
+        "SET_NEXT_MESSAGE_RANDOM_3",
+        "SET_NEXT_MESSAGE_RANDOM_4",
+        "SET_SELECT_STRING_2",
+        "SET_SELECT_STRING_3",
+        "SET_SELECT_STRING_4",
+        "SET_FORCE_NEXT",
+        "SET_PLAYER_DESTINY0",
+        "SET_PLAYER_DESTINY1",
+        "SET_PLAYER_DESTINY2",
+        "SET_PLAYER_DESTINY3",
+        "SET_PLAYER_DESTINY4",
+        "SET_PLAYER_DESTINY5",
+        "SET_PLAYER_DESTINY6",
+        "SET_PLAYER_DESTINY7",
+        "SET_PLAYER_DESTINY8",
+        "SET_PLAYER_DESTINY9",
+        "SET_MESSAGE_CONTENTS_NORMAL",
+        "SET_MESSAGE_CONTENTS_ANGRY",
+        "SET_MESSAGE_CONTENTS_SAD",
+        "SET_MESSAGE_CONTENTS_FUN",
+        "SET_MESSAGE_CONTENTS_SLEEPY",
+        "BGM_MAKE",
+        "BGM_DELETE",
+        "MSG_TIME_END",
+        "SELECT_NO_B",
+        "GIVE_OPEN",
+        "GIVE_CLOSE",
+        "SET_MESSAGE_CONTENTS_GLOOMY",
+        "SELECT_NO_B_CLOSE",
+        "SET_NEXT_MESSAGE_RANDOM_SECTION",
+        "AGB_MALE_FEMALE_CHECK",
+        "SET_CURSOR_JUST",
+        "CLR_CURSOR_JUST",
+        "SET_NEXT_MESSAGE_4",
+        "SET_NEXT_MESSAGE_5",
+        "SET_SELECT_STRING_5",
+        "SET_SELECT_STRING_6"
+      ],
+      "breaks": [
+        "CONTINUE",
+        "CLEAR",
+        "BUTTON",
+        "BUTTON2"
+      ]
+    },
+    {
+      "name": "language_names",
+      "since": 1,
+      "since_minor": 3,
+      "description": "An item.json or npc_name.json value is text, or an object of the name's forms for {CASE}: nom (required) and any of the forms of rule language_grammar, each text with no control code, and optionally \"gender\" (m, f or n) for {GENDER}. Each form must fit the set's cap on its own."
+    },
+    {
+      "name": "language_set_limits",
+      "since": 1,
+      "since_minor": 3,
+      "description": "What each text set takes, as the game reads it. \"sets\": each set's entry count (a key must be below it) and which control codes its reader handles: all (message), letter (the letter and board readers: the codes of code_classes.letter), choice (the choice list: code_classes.choice) or none (plain text: string, npc_name, item). The grammar codes are allowed wherever any code is. A code outside its set's class is refused, since that reader never stops on a code it has no handler for. \"item_ranges\": the item numbers that name a record, [first, last, step]; an item.json key must be one. \"aram\": the bytes the two text archives share on the US disc (budget_us) and what the disc's own text uses (text_us), for a size estimate. \"locked\": the messages the game shows without taking A until the text is at its {CONTINUE}; a code of locked.codes there would wait for ever, so it is refused. Each set's longest entry is language.<set>_bytes. Read from the game itself.",
+      "sets": {
+        "mail": {
+          "count": 982,
+          "codes": "letter"
+        },
+        "maila": {
+          "count": 384,
+          "codes": "letter"
+        },
+        "mailb": {
+          "count": 384,
+          "codes": "letter"
+        },
+        "mailc": {
+          "count": 384,
+          "codes": "letter"
+        },
+        "ps": {
+          "count": 982,
+          "codes": "letter"
+        },
+        "psz": {
+          "count": 384,
+          "codes": "letter"
+        },
+        "select": {
+          "count": 607,
+          "codes": "choice"
+        },
+        "string": {
+          "count": 2047,
+          "codes": "none"
+        },
+        "super": {
+          "count": 982,
+          "codes": "letter"
+        },
+        "superz": {
+          "count": 384,
+          "codes": "letter"
+        },
+        "message": {
+          "count": 16273,
+          "codes": "all"
+        },
+        "npc_name": {
+          "count": 236,
+          "codes": "none"
+        },
+        "item": {
+          "count": 2333,
+          "codes": "none"
+        }
+      },
+      "code_classes": {
+        "letter": [
+          [
+            36,
+            45
+          ],
+          [
+            54,
+            63
+          ],
+          [
+            116,
+            116
+          ],
+          [
+            117,
+            117
+          ]
+        ],
+        "choice": [
+          [
+            26,
+            63
+          ],
+          [
+            113,
+            113
+          ],
+          [
+            118,
+            118
+          ]
+        ]
+      },
+      "item_ranges": [
+        [
+          4096,
+          8188,
+          4
+        ],
+        [
+          8192,
+          8447,
+          1
+        ],
+        [
+          8448,
+          8451,
+          1
+        ],
+        [
+          8704,
+          8795,
+          1
+        ],
+        [
+          8960,
+          8999,
+          1
+        ],
+        [
+          9216,
+          9470,
+          1
+        ],
+        [
+          9472,
+          9520,
+          1
+        ],
+        [
+          9728,
+          9794,
+          1
+        ],
+        [
+          9984,
+          10050,
+          1
+        ],
+        [
+          10240,
+          10247,
+          1
+        ],
+        [
+          10496,
+          10506,
+          1
+        ],
+        [
+          10752,
+          10806,
+          1
+        ],
+        [
+          11008,
+          11023,
+          1
+        ],
+        [
+          11264,
+          11359,
+          1
+        ],
+        [
+          11520,
+          11564,
+          1
+        ],
+        [
+          11776,
+          11777,
+          1
+        ],
+        [
+          12032,
+          12035,
+          1
+        ],
+        [
+          12288,
+          13252,
+          4
+        ]
+      ],
+      "aram": {
+        "graph": 6961024,
+        "budget_us": 5263136,
+        "text_us": 4982400
+      },
+      "locked": {
+        "messages": [
+          2638,
+          4937,
+          11115
+        ],
+        "codes": [
+          "BUTTON",
+          "BUTTON2"
+        ]
+      }
+    },
+    {
+      "name": "language_rewrites",
+      "since": 1,
+      "since_minor": 3,
+      "description": "rewrites.json: word rules the game applies to the disc's own text when it starts, so a pack can change how everyone talks without holding a line of the game's script. \"rules\" is a list. At each place in an entry the first rule that matches and fits is used, and its text is not read again by another rule. \"match\" and \"with\" are plain text in the font, with no {CODE} and no line break. \"whole_word\": true matches only where no letter or digit stands on either side. \"case\": \"keep\" matches any case and writes \"with\" in the case it found: You gives Ye, YOU gives YE. Without it the case must be the same. A rule sees only the letters between two control codes, and never changes a code. It does not apply where its text would pass the entry's limit (with the names the game puts in), or make a line wider than its window or than the disc had it. A message whose rewritten page would pass the letters the talk window draws at once keeps the disc's text whole, unless the disc's own page is as long. \"line_end\" is a list of texts put before the . ! or ? that ends an entry's last sentence, in message.json, mail.json and mailc.json: entry n takes the text n modulo the list's length, so it is the same every time, and an empty text adds nothing. Rules apply to dialogue, letters, choices and strings, where a string is never made longer. They never apply to villager or item names, or to ui.json. An entry a set file gives is the pack's own and is not rewritten."
+    },
+    {
+      "name": "language_ui",
+      "since": 1,
+      "since_minor": 3,
+      "description": "ui.json: the strings built into the game's code (menus, warnings, labels, the port's own menus). The key set is closed: a key is one of \"keys\", <object>/<symbol> as the game names it (m_warning_ovl.o/wr_You_cant_hold), <object>/<symbol>/<row> for one row of a list, or pc/<file>/<id> for the port's own menus, and developer mode's export writes every one with its current text. A value is one line of plain letters in the text grammar: no control or grammar code and no \\n, {cell N} allowed but not {cell 0} in a pc/ key. Encoded, it must fit its key's cap in \"keys\", never over language.ui_bytes. \"keys\" is read from the game's registry of these strings.",
+      "keys": {
+        "m_warning_ovl.o/wr_You_cant_hold": 40,
+        "m_warning_ovl.o/wr_any_more_letters_Want_to": 40,
+        "m_warning_ovl.o/wr_throw_away_some_old_ones": 40,
+        "m_warning_ovl.o/wr_Yes": 40,
+        "m_warning_ovl.o/wr_No": 40,
+        "m_warning_ovl.o/wr_You_cant_pull_out_a_present": 40,
+        "m_warning_ovl.o/wr_when_your_item_screen_is_full": 40,
+        "m_warning_ovl.o/wr_You_cant_carry": 40,
+        "m_warning_ovl.o/wr_more_than_99999_Bells": 40,
+        "m_warning_ovl.o/wr_You_cant_mail": 40,
+        "m_warning_ovl.o/wr_turnips_or_living_things": 40,
+        "m_warning_ovl.o/wr_someone_elses_belongings": 40,
+        "m_warning_ovl.o/wr_a_wrapped_present": 40,
+        "m_warning_ovl.o/wr_any_more_letters": 40,
+        "m_warning_ovl.o/wr_so_you_cant_write_a_new_one": 40,
+        "m_warning_ovl.o/wr_Your_item_screen_is_full": 40,
+        "m_warning_ovl.o/wr_so_you_cant_use_a_pattern": 40,
+        "m_warning_ovl.o/wr_an_exercise_card": 40,
+        "m_warning_ovl.o/wr_You_cant_put": 40,
+        "m_warning_ovl.o/wr_any_more_items_out": 40,
+        "m_warning_ovl.o/wr_any_more_items_there": 40,
+        "m_warning_ovl.o/wr_This_diary_is_locked": 40,
+        "m_warning_ovl.o/wr_You_cant_pull_anything_out": 40,
+        "m_warning_ovl.o/wr_Theres_already_music_in_there": 40,
+        "m_warning_ovl.o/wr_You_cant_drop": 40,
+        "m_warning_ovl.o/wr_any_more_items_here": 40,
+        "m_warning_ovl.o/wr_You_cant_open_a_bag": 40,
+        "m_warning_ovl.o/wr_unless_you_have_room": 40,
+        "m_warning_ovl.o/wr_for_three_more_items": 40,
+        "m_warning_ovl.o/wr_You_cant_plant_anything_here": 40,
+        "m_warning_ovl.o/wr_You_cant_put_a_sign_up_here": 40,
+        "m_warning_ovl.o/wr_You_can_put_signs_up_only": 40,
+        "m_warning_ovl.o/wr_in_your_own_village": 40,
+        "m_warning_ovl.o/wr_You_cant_put_signs_on_the_island": 40,
+        "m_warning_ovl.o/wr_You_cant_leave": 40,
+        "m_warning_ovl.o/wr_this_NES_on_the_island": 40,
+        "m_warning_ovl.o/wr_You_dont_have_room": 40,
+        "m_warning_ovl.o/wr_to_write_any_more": 40,
+        "m_warning_ovl.o/wr_You_entered_letters": 40,
+        "m_warning_ovl.o/wr_that_have_nothing_to_do": 40,
+        "m_warning_ovl.o/wr_with_secret_codes": 40,
+        "m_warning_ovl.o/wr_this_item": 40,
+        "m_warning_ovl.o/wr_Your_town_cant_hold": 40,
+        "m_warning_ovl.o/wr_any_more_design_paths": 40,
+        "m_warning_ovl.o/wr_This_still_has_things": 40,
+        "m_warning_ovl.o/wr_stored_inside_it": 40,
+        "m_warning_ovl.o/wr_You_cant_leave_that": 40,
+        "m_warning_ovl.o/wr_in_a_friends_town": 40,
+        "m_tag_ovl.o/mTG_tag_word_akeru": 16,
+        "m_tag_ovl.o/mTG_tag_word_ageru": 16,
+        "m_tag_ovl.o/mTG_tag_word_itadaku": 16,
+        "m_tag_ovl.o/mTG_tag_word_dump_item": 16,
+        "m_tag_ovl.o/mTG_tag_word_field_sign": 16,
+        "m_tag_ovl.o/mTG_tag_word_dump_mail": 16,
+        "m_tag_ovl.o/mTG_tag_word_sell": 16,
+        "m_tag_ovl.o/mTG_tag_word_sell_all": 16,
+        "m_tag_ovl.o/mTG_tag_word_okuru": 16,
+        "m_tag_ovl.o/mTG_tag_word_okuru_mark": 16,
+        "m_tag_ovl.o/mTG_tag_word_kakinaosu": 16,
+        "m_tag_ovl.o/mTG_tag_word_kabeniharu": 16,
+        "m_tag_ovl.o/mTG_tag_word_korewoireru": 16,
+        "m_tag_ovl.o/mTG_tag_word_zimenniueru": 16,
+        "m_tag_ovl.o/mTG_tag_word_zimennioku": 16,
+        "m_tag_ovl.o/mTG_tag_word_oku": 16,
+        "m_tag_ovl.o/mTG_tag_word_suteru": 16,
+        "m_tag_ovl.o/mTG_tag_word_tada": 16,
+        "m_tag_ovl.o/mTG_tag_word_tukamu": 16,
+        "m_tag_ovl.o/mTG_tag_word_tegamiwokaku": 16,
+        "m_tag_ovl.o/mTG_tag_word_nedanwotukeru": 16,
+        "m_tag_ovl.o/mTG_tag_word_present": 16,
+        "m_tag_ovl.o/mTG_tag_word_miserudake": 16,
+        "m_tag_ovl.o/mTG_tag_word_yameru": 16,
+        "m_tag_ovl.o/mTG_tag_word_heyanioku": 16,
+        "m_tag_ovl.o/mTG_tag_word_yukanisiku": 16,
+        "m_tag_ovl.o/mTG_tag_word_yomu": 16,
+        "m_tag_ovl.o/mTG_tag_word_watasu": 16,
+        "m_tag_ovl.o/mTG_tag_word_100": 16,
+        "m_tag_ovl.o/mTG_tag_word_1000": 16,
+        "m_tag_ovl.o/mTG_tag_word_10000": 16,
+        "m_tag_ovl.o/mTG_tag_word_30000": 16,
+        "m_tag_ovl.o/mTG_tag_word_okane": 16,
+        "m_tag_ovl.o/mTG_tag_word_beru": 16,
+        "m_tag_ovl.o/mTG_tag_word_osameru": 16,
+        "m_tag_ovl.o/mTG_tag_word_zenbutukamu": 16,
+        "m_tag_ovl.o/mTG_tag_word_1maitukamu": 16,
+        "m_tag_ovl.o/mTG_tag_word_1tamatukamu": 16,
+        "m_tag_ovl.o/mTG_tag_word_order": 16,
+        "m_tag_ovl.o/mTG_tag_word_zimenniumeru": 16,
+        "m_tag_ovl.o/mTG_tag_word_nigasu": 16,
+        "m_tag_ovl.o/mTG_tag_word_fly": 16,
+        "m_tag_ovl.o/mTG_tag_word_akeru2": 16,
+        "m_tag_ovl.o/mTG_tag_word_kesu": 16,
+        "m_tag_ovl.o/mTG_tag_word_hai": 16,
+        "m_tag_ovl.o/mTG_tag_word_iie": 16,
+        "m_tag_ovl.o/mTG_tag_word_dump_mail_mark_conf": 16,
+        "m_tag_ovl.o/mTG_tag_word_dump_mail_mark_exe": 16,
+        "m_tag_ovl.o/mTG_tag_word_mailbox_change_mail": 16,
+        "m_tag_ovl.o/mTG_tag_word_cpmail_change_mail": 16,
+        "m_tag_ovl.o/mTG_tag_word_music_listen": 16,
+        "m_tag_ovl.o/mTG_tag_word_music_takeout": 16,
+        "m_tag_ovl.o/mTG_tag_word_music_takeout_all": 16,
+        "m_tag_ovl.o/mTG_tag_word_hand_over_curator": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_select_this": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_select_put": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_select_change": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_st_wear": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_st_hat": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_st_umbrella": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_cover": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_carpet": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_catch": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_mr_sel_stick": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_or_sel_stick": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_sel_put": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_lay_path": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_put_umbrella": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_put_wear": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_stk_pat_nrml": 16,
+        "m_tag_ovl.o/mTG_tag_word_nw_stk_pat_turn": 16,
+        "m_tag_ovl.o/mTG_tag_word_remove": 16,
+        "m_tag_ovl.o/mTG_tag_word_put_all": 16,
+        "m_tag_ovl.o/mTG_tag_word_put_chk": 16,
+        "m_tag_ovl.o/mTG_tag_word_never_mind": 16,
+        "m_tag_ovl.o/mTG_tag_word_change_original": 16,
+        "m_tag_ovl.o/mTG_tag_word_password_item": 16,
+        "m_tag_ovl.o/mTG_tag_word_equip": 16,
+        "m_tag_ovl.o/mTG_tag_word_put_away": 16,
+        "m_tag_ovl.o/mTG_catalog_str/0": 10,
+        "m_tag_ovl.o/mTG_catalog_str/1": 10,
+        "m_tag_ovl.o/mTG_catalog_str/2": 10,
+        "m_tag_ovl.o/mTG_catalog_str/3": 10,
+        "m_tag_ovl.o/mTG_catalog_str/4": 10,
+        "m_tag_ovl.o/mTG_catalog_str/5": 10,
+        "m_tag_ovl.o/mTG_catalog_str/6": 10,
+        "m_tag_ovl.o/mTG_catalog_str/7": 10,
+        "m_tag_ovl.o/mTG_catalog_str/8": 10,
+        "m_tag_ovl.o/mTG_tag_str_suteruno": 16,
+        "m_tag_ovl.o/mTG_tag_str_hontoni": 16,
+        "m_tag_ovl.o/mTG_tag_str_iidesuka": 16,
+        "m_tag_ovl.o/mTG_tag_str_put_chk1": 16,
+        "m_tag_ovl.o/mTG_tag_str_put_chk2": 16,
+        "m_tag_ovl.o/str_omikuji": 16,
+        "m_tag_ovl.o/str_happy_room": 16,
+        "m_tag_ovl.o/str_otodokemono": 16,
+        "m_tag_ovl.o/str_otegami": 16,
+        "m_tag_ovl.o/present_str": 16,
+        "m_tag_ovl.o/packed_has_str": 8,
+        "m_tag_ovl.o/postoffice_str": 15,
+        "m_tag_ovl.o/mother_str": 4,
+        "m_tag_ovl.o/str_title1": 5,
+        "m_tag_ovl.o/str_title2": 5,
+        "m_tag_ovl.o/str_title4": 5,
+        "m_notice_ovl.o/num_str": 16,
+        "m_notice_ovl.o/january_str": 16,
+        "m_notice_ovl.o/february_str": 16,
+        "m_notice_ovl.o/march_str": 16,
+        "m_notice_ovl.o/april_str": 16,
+        "m_notice_ovl.o/may_str": 16,
+        "m_notice_ovl.o/june_str": 16,
+        "m_notice_ovl.o/july_str": 16,
+        "m_notice_ovl.o/august_str": 16,
+        "m_notice_ovl.o/september_str": 16,
+        "m_notice_ovl.o/october_str": 16,
+        "m_notice_ovl.o/november_str": 16,
+        "m_notice_ovl.o/december_str": 16,
+        "m_notice_ovl.o/comma_str": 4,
+        "m_notice.o/choume_str": 7,
+        "m_map_ovl.o/mMP_label_str_shop": 12,
+        "m_map_ovl.o/mMP_label_str_police": 12,
+        "m_map_ovl.o/mMP_label_str_police2": 12,
+        "m_map_ovl.o/mMP_label_str_post": 12,
+        "m_map_ovl.o/mMP_label_str_post2": 12,
+        "m_map_ovl.o/mMP_label_str_shrine": 12,
+        "m_map_ovl.o/mMP_label_str_shrine2": 12,
+        "m_map_ovl.o/mMP_label_str_station": 12,
+        "m_map_ovl.o/mMP_label_str_station2": 12,
+        "m_map_ovl.o/mMP_label_str_junk": 12,
+        "m_map_ovl.o/mMP_label_str_museum": 12,
+        "m_map_ovl.o/mMP_label_str_needle": 12,
+        "m_map_ovl.o/mMP_label_str_port": 12,
+        "m_map_ovl.o/mMP_label_str_dream": 12,
+        "m_map_ovl.o/mMP_label_str_suite": 12,
+        "m_map_ovl.o/akiya_str": 8,
+        "m_haniwa_ovl.o/mes_ikaga": 24,
+        "m_haniwa_ovl.o/mes_dono": 24,
+        "m_haniwa_ovl.o/mes_dono2": 24,
+        "m_haniwa_ovl.o/mes_oikura": 24,
+        "m_haniwa_ovl.o/mes_kasiko": 24,
+        "m_haniwa_ovl.o/mes_dorewo": 24,
+        "m_haniwa_ovl.o/mes_mou": 24,
+        "m_haniwa_ovl.o/mes_okane": 24,
+        "m_haniwa_ovl.o/mes_maido": 24,
+        "m_haniwa_ovl.o/mes_tada": 24,
+        "m_haniwa_ovl.o/mes_tada2": 24,
+        "m_haniwa_ovl.o/mes_mise": 24,
+        "m_haniwa_ovl.o/mes_beru": 10,
+        "m_haniwa_ovl.o/mes_beru2": 7,
+        "m_catalog_ovl.o/not_sell": 24,
+        "m_repay_ovl.o/kingaku_str": 24,
+        "m_repay_ovl.o/kettei_str": 8,
+        "m_bank_ovl.o/kingaku_str": 24,
+        "m_bank_ovl.o/end_str": 8,
+        "m_birthday_ovl.o/chr_table": 32,
+        "m_birthday_ovl.o/close_table": 8,
+        "m_timeIn_ovl.o/str_line_adjust": 32,
+        "m_timeIn_ovl.o/str_line_ok": 8,
+        "m_mscore_ovl.o/mMS_str_title": 24,
+        "m_mscore_ovl.o/mMS_str_ok": 8,
+        "m_mscore_ovl.o/mMS_str_cancel": 8,
+        "m_cpwarning_ovl.o/mCW_mes0": 32,
+        "m_cpwarning_ovl.o/mCW_mes1": 32,
+        "m_cpwarning_ovl.o/mCW_yes_mes": 8,
+        "m_cpwarning_ovl.o/mCW_no_mes": 8,
+        "m_editEndChk_ovl.o/mEE_str_table": 24,
+        "m_editEndChk_ovl.o/mEE_str_data0": 16,
+        "m_editEndChk_ovl.o/mEE_str_data1": 16,
+        "m_editEndChk_ovl.o/mEE_str_data2": 16,
+        "m_passwordMake_ovl.o/title_str": 32,
+        "m_passwordChk_ovl.o/title_str": 32,
+        "m_address_ovl.o/mAD_title_str": 32,
+        "m_address_ovl.o/mAD_title_str2": 32,
+        "m_ledit_ovl.o/mLE_player_title": 32,
+        "m_ledit_ovl.o/mLE_country_title": 32,
+        "m_ledit_ovl.o/mLE_ephrase_title": 32,
+        "m_ledit_ovl.o/mLE_reset_title": 32,
+        "m_ledit_ovl.o/mLE_request_title": 32,
+        "m_ledit_ovl.o/mLE_myoriginal_title": 32,
+        "m_ledit_ovl.o/mLE_island_title": 32,
+        "m_editor_ovl.o/str_typing": 40,
+        "m_editor_ovl.o/str_end_1": 40,
+        "m_editor_ovl.o/str_end_n": 40,
+        "m_editor_ovl.o/str_buttons": 40,
+        "m_editor_ovl.o/str_off": 40,
+        "m_board_ovl.o/header_str": 3,
+        "m_board_ovl.o/footer_str": 5,
+        "m_needlework.o/name": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/0": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/1": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/2": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/3": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/4": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/5": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/6": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/7": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/8": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/9": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/10": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/11": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/12": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/13": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/14": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/15": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/16": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/17": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/18": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/19": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/20": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/21": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/22": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/23": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/24": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/25": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/26": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/27": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/28": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/29": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/30": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/31": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/32": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/33": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/34": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/35": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/36": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/37": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/38": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/39": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/40": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/41": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/42": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/43": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/44": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/45": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/46": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/47": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/48": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/49": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/50": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/51": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/52": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/53": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/54": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/55": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/56": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/57": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/58": 16,
+        "m_mark_room_ovl.o/mMkRm_series_name/59": 16,
+        "ac_animal_logo.o/str_start": 24,
+        "ac_quest_talk_normal_init.o/uru_tuki": 10,
+        "ac_quest_talk_island.o/uru_tuki": 10,
+        "ac_quest_talk_island.o/l_aqmgr_sakubunn": 4,
+        "ac_shrine.o/choume_str": 7,
+        "ac_npc_police.o/choume_str": 7,
+        "ac_npc_rcn_guide.o/choume_str": 7,
+        "ac_npc_rcn_guide2.o/choume_str": 7,
+        "ac_npc_p_sel2.o/new_player_str": 7,
+        "ac_ev_yomise.o/new_player_str": 16,
+        "ac_ev_yomise.o/new_player_str2": 16,
+        "pc/pc_pause_menu/paused": 32,
+        "pc/pc_pause_menu/resume": 24,
+        "pc/pc_pause_menu/settings": 24,
+        "pc/pc_pause_menu/quit_game": 24,
+        "pc/pc_pause_menu/quit_title": 32,
+        "pc/pc_pause_menu/quit_sure": 48,
+        "pc/pc_pause_menu/no": 12,
+        "pc/pc_pause_menu/yes": 12
+      }
+    },
+    {
+      "name": "language_symbols",
+      "since": 1,
+      "since_minor": 3,
+      "description": "A language pack's textures folder may name a picture by its symbol in the game instead of its Dolphin hash name: sym/<symbol>.png, so one pack fits every disc revision. A symbol is letters, digits and underscores, not starting with a digit. Which symbols the game draws only the game knows: a name it does not have is left out at boot, and the mod log says so. The text textures worth redrawing are listed in the language kit's textures.json."
     }
   ],
   "files": [
@@ -3573,7 +5543,7 @@
                 "base": {
                   "type": "string",
                   "pattern": "^0x[0-9a-fA-F]{4}$",
-                  "description": "A south-facing furniture id: 0x1000 to 0x1FFC or 0x3000 to 0x33C4, a multiple of 4."
+                  "description": "A south-facing furniture id: 0x1000 to 0x1FFC or 0x3000 to 0x33C0, a multiple of 4."
                 },
                 "price": {
                   "type": "integer",
@@ -5034,6 +7004,417 @@
           }
         }
       }
+    },
+    {
+      "name": "language",
+      "since": 1,
+      "since_minor": 3,
+      "manifest_key": "content.language",
+      "format": "folder",
+      "title": "language folder",
+      "guides": [
+        {
+          "path": "/modding/guides/language-packs/",
+          "title": "Language packs"
+        }
+      ],
+      "error_areas": [
+        "language"
+      ],
+      "limits": [
+        "language.file_bytes",
+        "language.glyphs"
+      ],
+      "description": "A language pack: the game's own text in another language, and the font cells it needs. The folder holds language.json, optionally the font PNG it names, and any of the text sets: message.json (dialogue), string.json, select.json, super.json, superz.json, ps.json, psz.json, mail.json, maila.json, mailb.json, mailc.json, npc_name.json (villager names) and item.json (item names). rewrites.json, if present, gives word rules for the entries no set file names. Any other file is refused. A text set maps entry numbers to text, and a number the set leaves out keeps the disc's text. Developer mode exports the player's own disc text as a complete folder to start from. Needs scope client, and the site never hosts one.",
+      "example": "language/language.json"
+    },
+    {
+      "name": "language-json",
+      "since": 1,
+      "since_minor": 3,
+      "manifest_key": "content.language",
+      "format": "json",
+      "title": "language.json",
+      "guides": [
+        {
+          "path": "/modding/guides/language-packs/#language-json",
+          "title": "language.json"
+        }
+      ],
+      "error_areas": [
+        "language"
+      ],
+      "limits": [
+        "language.glyphs",
+        "language.name_chars",
+        "language.glyph_width",
+        "language.fallback_chars"
+      ],
+      "schema_file": "language.schema.json",
+      "description": "What the language is and the font cells it adds. glyphs maps one character to a font cell: no two glyphs share a cell. font names the whole font atlas, a PNG beside language.json: a 16 by 16 grid of 12 by 16 cells, 192 by 256 pixels or 2 or 4 times that, the glyphs drawn in its alpha. Cell n is row n / 16, column n % 16.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "locale",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "locale": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+            "description": "The language code, like ru or pt-BR."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "The language's own name for itself, 1 to 40 characters."
+          },
+          "font": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.png$",
+            "description": "Optional. The font atlas, a .png file in the language folder."
+          },
+          "glyphs": {
+            "type": "object",
+            "maxProperties": 160,
+            "description": "At most 160 glyphs. A key is one character, not ASCII and not a control character.",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "cell"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "cell": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 255,
+                  "not": {
+                    "enum": [
+                      127,
+                      128,
+                      205
+                    ],
+                    "description": "cells 127, 128 and 205 are the escapes and the line break"
+                  },
+                  "description": "The font cell, 1 to 255, never 127, 128 or 205."
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12,
+                  "description": "Optional. How far the glyph advances, in pixels. Default: the game's width for that cell."
+                },
+                "upper": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1,
+                  "description": "Optional. The capital the game's CAPITAL_LETTER code turns this letter into: a glyph key or a character the font draws."
+                },
+                "fallback": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 3,
+                  "description": "Optional. 1 to 3 characters the font draws on its own, shown for this glyph by a game without the pack (a friend's, in a visit). Default: the letter, digit or sign that cell has in the game's font, or ? when it has none."
+                }
+              }
+            }
+          },
+          "keyboard": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "lower",
+              "upper"
+            ],
+            "description": "Optional. The in-game keyboard's letter pages: lower and upper, each 4 rows, every row text that encodes to exactly 10 keys, each a glyph or a character the font draws (no control code). \"\\n\" is the Enter key: row 3's last key, and nowhere else.",
+            "properties": {
+              "lower": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "One row: text that encodes to exactly 10 keys."
+                },
+                "description": "The small letters page, 4 rows."
+              },
+              "upper": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "One row: text that encodes to exactly 10 keys."
+                },
+                "description": "The capital letters page, 4 rows."
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "locale": "ru",
+        "name": "Русский",
+        "font": "font.png",
+        "glyphs": {
+          "Б": {
+            "cell": 223,
+            "width": 9
+          },
+          "б": {
+            "cell": 224,
+            "width": 8,
+            "upper": "Б"
+          }
+        }
+      }
+    },
+    {
+      "name": "language-text",
+      "since": 1,
+      "since_minor": 3,
+      "manifest_key": "content.language",
+      "format": "json",
+      "title": "language text sets",
+      "guides": [
+        {
+          "path": "/modding/guides/language-packs/#text",
+          "title": "The text sets"
+        }
+      ],
+      "error_areas": [
+        "language"
+      ],
+      "limits": [
+        "language.file_bytes",
+        "language.message_bytes",
+        "language.string_bytes",
+        "language.select_bytes",
+        "language.super_bytes",
+        "language.superz_bytes",
+        "language.ps_bytes",
+        "language.psz_bytes",
+        "language.mail_bytes",
+        "language.maila_bytes",
+        "language.mailb_bytes",
+        "language.mailc_bytes",
+        "language.npc_name_bytes",
+        "language.item_bytes"
+      ],
+      "schema_file": "language-text.schema.json",
+      "description": "One text set of a language pack: message.json, string.json, select.json, super.json, superz.json, ps.json, psz.json, mail.json, maila.json, mailb.json, mailc.json, npc_name.json or item.json. An object of entry number to text. Keys are decimal with no leading zeros, and in item.json the item number as 4 lowercase hex digits. The text follows rule language_text; an item or villager name may be an object of its forms (rule language_names).",
+      "schema": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,8}|[0-9a-f]{4})$",
+          "description": "The entry number, below the set's count (rule language_set_limits). In item.json the item id as 4 hex digits, inside one of the item records."
+        },
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "type": "string",
+              "description": "The entry's text in the language pack's grammar (rule language_text)."
+            },
+            {
+              "type": "object",
+              "required": [
+                "nom"
+              ],
+              "additionalProperties": false,
+              "description": "item.json and npc_name.json only: the name's forms (rule language_names).",
+              "properties": {
+                "nom": {
+                  "type": "string",
+                  "description": "The nom form."
+                },
+                "gen": {
+                  "type": "string",
+                  "description": "The gen form."
+                },
+                "dat": {
+                  "type": "string",
+                  "description": "The dat form."
+                },
+                "acc": {
+                  "type": "string",
+                  "description": "The acc form."
+                },
+                "ins": {
+                  "type": "string",
+                  "description": "The ins form."
+                },
+                "pre": {
+                  "type": "string",
+                  "description": "The pre form."
+                },
+                "loc": {
+                  "type": "string",
+                  "description": "The loc form."
+                },
+                "voc": {
+                  "type": "string",
+                  "description": "The voc form."
+                },
+                "gender": {
+                  "type": "string",
+                  "enum": [
+                    "m",
+                    "f",
+                    "n"
+                  ],
+                  "description": "The name's gender, for {GENDER}."
+                }
+              }
+            }
+          ],
+          "description": "One entry, keyed by its number: its text, or in item.json and npc_name.json the name's forms."
+        }
+      },
+      "example": {
+        "0": "Привет, {PUT_STRING_PLAYER_NAME}!\nКак дела?",
+        "1": "{SET_NEXT_MESSAGE_F 00 2a}"
+      }
+    },
+    {
+      "name": "language-ui",
+      "since": 1,
+      "since_minor": 3,
+      "manifest_key": "content.language",
+      "format": "json",
+      "title": "ui.json",
+      "guides": [
+        {
+          "path": "/modding/guides/language-packs/menus/",
+          "title": "Menus and labels (ui.json)"
+        }
+      ],
+      "error_areas": [
+        "language"
+      ],
+      "limits": [
+        "language.ui_bytes"
+      ],
+      "schema_file": "language-ui.schema.json",
+      "description": "The strings built into the game's code, by the symbol the game names them with (rule language_ui).",
+      "schema": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9_]+\\.o/[A-Za-z_][A-Za-z0-9_]*(?:/(?:0|[1-9][0-9]{0,3}))?|pc/[A-Za-z0-9_]+/[A-Za-z0-9_.-]+)$",
+          "description": "A string the game names: <object>/<symbol>, <object>/<symbol>/<row> or pc/<file>/<id>. Only the keys developer mode's export writes are taken."
+        },
+        "additionalProperties": {
+          "type": "string",
+          "description": "The string, in the language pack's grammar with no control code."
+        }
+      },
+      "example": {
+        "m_warning_ovl.o/wr_You_cant_hold": "Больше не унести."
+      }
+    },
+    {
+      "name": "language-rewrites",
+      "since": 1,
+      "since_minor": 3,
+      "manifest_key": "content.language",
+      "format": "json",
+      "title": "rewrites.json",
+      "guides": [
+        {
+          "path": "/modding/guides/language-packs/#rewrites",
+          "title": "Word rules (rewrites.json)"
+        }
+      ],
+      "error_areas": [
+        "language"
+      ],
+      "limits": [
+        "language.rewrites",
+        "language.rewrite_bytes",
+        "language.line_ends"
+      ],
+      "schema_file": "language-rewrites.schema.json",
+      "description": "Word rules for the disc's own text (rule language_rewrites).",
+      "schema": {
+        "type": "object",
+        "required": [
+          "rules"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "rules": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 256,
+            "description": "1 to 256 rules, tried in this order: put a longer phrase before the words in it.",
+            "items": {
+              "type": "object",
+              "required": [
+                "match",
+                "with"
+              ],
+              "additionalProperties": false,
+              "description": "One rule.",
+              "properties": {
+                "match": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The text to look for: 1 to 40 letters of the font."
+                },
+                "with": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "The text to put there, at most 40 letters. \"\" takes the match out."
+                },
+                "whole_word": {
+                  "type": "boolean",
+                  "description": "Optional. true: only where no letter or digit stands on either side. Default: false."
+                },
+                "case": {
+                  "type": "string",
+                  "enum": [
+                    "keep"
+                  ],
+                  "description": "Optional. \"keep\": match any case, and write \"with\" in the case found. Default: the case must be the same."
+                }
+              }
+            }
+          },
+          "line_end": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "description": "Optional. 1 to 16 texts, one of them put before the end of an entry's last sentence. Entry n takes number n modulo the list's length.",
+            "items": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "One text, at most 40 letters. \"\" adds nothing."
+            }
+          }
+        }
+      },
+      "example": {
+        "rules": [
+          {
+            "match": "hello",
+            "with": "ahoy",
+            "whole_word": true,
+            "case": "keep"
+          }
+        ],
+        "line_end": [
+          ", arr",
+          "",
+          ", matey"
+        ]
+      }
     }
   ],
   "globals": [
@@ -5151,7 +7532,7 @@
           "name": "pockets",
           "kind": "function",
           "since": 1,
-          "description": "The items the player holds, in slot order: { { slot, item, mod_item }, ... }. Only held items are listed, so an empty slot has no entry. Returns {} when the pockets are empty or before a town is loaded.",
+          "description": "The items the player holds, in slot order: { { slot, item, mod_item, tool }, ... }. Only held items are listed, so an empty slot has no entry. Returns {} when the pockets are empty or before a town is loaded.",
           "params": [],
           "returns": {
             "type": "table",
@@ -5173,6 +7554,12 @@
                   "name": "mod_item",
                   "type": "string|nil",
                   "description": "The full id (\"author.mod:thing\") when the slot holds a mod item, else nil."
+                },
+                {
+                  "name": "tool",
+                  "type": "string|nil",
+                  "since_minor": 3,
+                  "description": "The tool in that slot, as game.player().tool names the one in hand: \"axe\", \"net\", \"rod\", \"shovel\" or \"umbrella\", a golden tool as its kind. nil for anything that is not a tool, and for a wrapped present or an item held for a villager's errand, which the player cannot take out. cmd.hold_tool takes one out by this word."
                 }
               ]
             }
@@ -5877,7 +8264,7 @@
       "name": "cmd",
       "kind": "table",
       "since": 1,
-      "description": "The commands, each named in mod.json permissions. Most queue an effect that the game applies at the end of a frame's update, before the frame is drawn: the call returns the command's id, and command_finished says how it ended. The rest are set at the call and return true: set_shop_goods, set_shop_open, set_hat, set_shirt and react, and the interior commands sell, set_camera, set_look and close_building. cmd.show_picker returns its panel's id, and its moves come back as picker_changed. When a command is refused at once, it returns nil, a message and a code (command_codes). In The City every command but set_hat, set_shirt and react is refused at once. On a visit send_letter, give_item, take_item, take_bells, save, set_weather and close_building are refused at once; the rest run, for the visitor only (rule commands_host_only). A command refused at once counts against no daily limit. A command queued at home and applied after the player left comes back as a failed command_finished, and its count is given back.",
+      "description": "The commands, each named in mod.json permissions. Most queue an effect that the game applies at the end of a frame's update, before the frame is drawn: the call returns the command's id, and command_finished says how it ended. The rest are set at the call and return true: set_shop_goods, set_shop_open, set_hat, set_shirt, react and hold_tool, and the interior commands sell, set_camera, set_look and close_building. cmd.show_picker returns its panel's id, and its moves come back as picker_changed. When a command is refused at once, it returns nil, a message and a code (command_codes). In The City every command but set_hat, set_shirt and react is refused at once. On a visit send_letter, give_item, take_item, take_bells, save, set_weather and close_building are refused at once; the rest run, for the visitor only (rule commands_host_only). A command refused at once counts against no daily limit. A command queued at home and applied after the player left comes back as a failed command_finished, and its count is given back.",
       "members": [
         {
           "name": "send_letter",
@@ -6302,6 +8689,44 @@
             "type": "boolean|nil",
             "name": "ok",
             "description": "true when the game took it. When it is refused: nil, then a message and a code.",
+            "more": [
+              {
+                "name": "message",
+                "type": "string|nil",
+                "description": "Why it was refused, in words."
+              },
+              {
+                "name": "code",
+                "type": "CommandCode|nil",
+                "description": "The refusal's stable code (command_codes)."
+              }
+            ]
+          }
+        },
+        {
+          "name": "hold_tool",
+          "kind": "function",
+          "since": 1,
+          "since_minor": 3,
+          "description": "Takes a tool from the player's own pockets into their hand, or puts the tool in hand away, as the pocket menu's Equip and Put Away do: the tool and the pocket slot trade places, and the player takes it out from the next frame, with its sparkle. tool is one of game.player().tool's words, \"axe\", \"net\", \"rod\", \"shovel\" or \"umbrella\", and a golden tool counts as its kind. The first pocket slot holding one is taken; a wrapped present or an item held for a villager's errand never is. nil puts the tool in hand into the first empty pocket. It is true at once when the hand already holds that kind, or nothing for nil. It is set at the call, with no queue, no daily cap and no command_finished. Only when the player could open the pockets now, standing, walking or running: refused (command-busy) during a menu, a talk, a message, a door, a cutscene or a scene change, and while swinging a tool, sitting or carrying something. Refused (command-indoors) where tools stay in the pockets, such as inside a building, (command-not-held) when the pockets hold no such tool, and (command-no-room) for nil with full pockets. The pockets are the player's own and are saved with them, so it works in a Just you mod and on a visit, and like every command it is refused in The City (command-city). A mod lent for a visit may use it only on that visit (command-lent-home).",
+          "params": [
+            {
+              "name": "tool",
+              "type": "string|nil",
+              "description": "Which tool: axe, net, rod, shovel or umbrella, or nil to put the tool in hand away.",
+              "values": [
+                "axe",
+                "net",
+                "rod",
+                "shovel",
+                "umbrella"
+              ]
+            }
+          ],
+          "returns": {
+            "type": "boolean|nil",
+            "name": "ok",
+            "description": "true when it is done, or the hand already held it. When it is refused: nil, then a message and a code.",
             "more": [
               {
                 "name": "message",
@@ -7252,7 +9677,7 @@
     {
       "name": "command_finished",
       "since": 1,
-      "description": "A command this mod queued was applied or refused. When applied, ok is true and via says how (mailbox, post_office, pockets, mail, shown, taken, saved, set, unchanged, played, seated or said). When refused, ok is false, with a code (command_codes) and a message. Sent only to that mod. The commands set at the call (set_shop_goods, set_shop_open, set_hat, set_shirt, react, sell, set_camera, set_look and close_building) answer at once and never come back here; cmd.show_picker's panel comes back as picker_changed.",
+      "description": "A command this mod queued was applied or refused. When applied, ok is true and via says how (mailbox, post_office, pockets, mail, shown, taken, saved, set, unchanged, played, seated or said). When refused, ok is false, with a code (command_codes) and a message. Sent only to that mod. The commands set at the call (set_shop_goods, set_shop_open, set_hat, set_shirt, react, hold_tool, sell, set_camera, set_look and close_building) answer at once and never come back here; cmd.show_picker's panel comes back as picker_changed.",
       "params": [
         {
           "name": "e",
@@ -8143,6 +10568,45 @@
       "permission": "react"
     },
     {
+      "name": "hold_tool",
+      "kind": "function",
+      "since": 1,
+      "since_minor": 3,
+      "description": "Takes a tool from the player's own pockets into their hand, or puts the tool in hand away, as the pocket menu's Equip and Put Away do: the tool and the pocket slot trade places, and the player takes it out from the next frame, with its sparkle. tool is one of game.player().tool's words, \"axe\", \"net\", \"rod\", \"shovel\" or \"umbrella\", and a golden tool counts as its kind. The first pocket slot holding one is taken; a wrapped present or an item held for a villager's errand never is. nil puts the tool in hand into the first empty pocket. It is true at once when the hand already holds that kind, or nothing for nil. It is set at the call, with no queue, no daily cap and no command_finished. Only when the player could open the pockets now, standing, walking or running: refused (command-busy) during a menu, a talk, a message, a door, a cutscene or a scene change, and while swinging a tool, sitting or carrying something. Refused (command-indoors) where tools stay in the pockets, such as inside a building, (command-not-held) when the pockets hold no such tool, and (command-no-room) for nil with full pockets. The pockets are the player's own and are saved with them, so it works in a Just you mod and on a visit, and like every command it is refused in The City (command-city). A mod lent for a visit may use it only on that visit (command-lent-home).",
+      "params": [
+        {
+          "name": "tool",
+          "type": "string|nil",
+          "description": "Which tool: axe, net, rod, shovel or umbrella, or nil to put the tool in hand away.",
+          "values": [
+            "axe",
+            "net",
+            "rod",
+            "shovel",
+            "umbrella"
+          ]
+        }
+      ],
+      "returns": {
+        "type": "boolean|nil",
+        "name": "ok",
+        "description": "true when it is done, or the hand already held it. When it is refused: nil, then a message and a code.",
+        "more": [
+          {
+            "name": "message",
+            "type": "string|nil",
+            "description": "Why it was refused, in words."
+          },
+          {
+            "name": "code",
+            "type": "CommandCode|nil",
+            "description": "The refusal's stable code (command_codes)."
+          }
+        ]
+      },
+      "permission": "hold_tool"
+    },
+    {
       "name": "sell",
       "kind": "function",
       "since": 1,
@@ -8413,12 +10877,12 @@
     {
       "code": "command-lent-home",
       "retry": "never",
-      "description": "A lent mod acting outside the host's town. It arrives in command_finished, never as the return of a cmd call."
+      "description": "A lent mod acting outside the host's town. It arrives in command_finished for a queued command. cmd.hold_tool returns it at the call."
     },
     {
       "code": "command-no-room",
       "retry": "later",
-      "description": "No room now. The mailbox and the post office are full, or the pockets are full for a mod item. The command still counts against the day's cap, so do not try again in a loop."
+      "description": "No room now. The mailbox and the post office are full, or the pockets are full for a mod item. The command still counts against the day's cap, so do not try again in a loop. cmd.hold_tool(nil) with full pockets too: it has no cap, and the tool stays in hand."
     },
     {
       "code": "command-not-shown",
@@ -8428,7 +10892,7 @@
     {
       "code": "command-not-held",
       "retry": "later",
-      "description": "A take the player cannot meet. The pockets do not hold that many of the item in plain slots, or the wallet holds fewer Bells."
+      "description": "A take the player cannot meet. The pockets do not hold that many of the item in plain slots, or the wallet holds fewer Bells. Also cmd.hold_tool when no plain pocket slot holds that tool."
     },
     {
       "code": "command-declined",
@@ -8448,7 +10912,7 @@
     {
       "code": "command-indoors",
       "retry": "later",
-      "description": "A save anywhere but the town outdoors: a house, a shop, a museum, the train. Inside a house the furniture still holds the items kept in it, so the game would save the house with its storage empty."
+      "description": "A save anywhere but the town outdoors: a house, a shop, a museum, the train. Inside a house the furniture still holds the items kept in it, so the game would save the house with its storage empty. Also cmd.hold_tool where tools stay in the pockets, such as inside a building."
     },
     {
       "code": "command-picture",

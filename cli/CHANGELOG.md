@@ -7,6 +7,66 @@ A version is MAJOR.MINOR.PATCH. The middle number goes up when the rules, the
 API level or a command changes. The last number goes up for fixes. A release
 never changes after it is listed.
 
+## 1.3.0
+
+- `check` reads mod API 1.3. A mod that uses the names below still says
+  `"api": 1`. `playac-mod --version` names it: `API level 1.3`.
+- `cmd.hold_tool(tool)` takes a tool from your pockets into your hand:
+  `"axe"`, `"net"`, `"rod"`, `"shovel"` or `"umbrella"`. With nothing, it puts
+  the tool away. It needs the `hold_tool` permission.
+- `game.pockets()` names each tool the player can take out, in a `tool` field.
+- A mod can be a language pack: `content.language` names a folder that
+  replaces the game's own text (dialogue, letters, choices, villager names,
+  item names) and brings the font cells its letters need. It needs scope
+  `client`, may carry only `textures` and `textures_hd` beside it, and only one
+  runs at a time. `check` holds its files to the game's own rules: the language
+  file, each text set's size, the grammar codes and the plural forms of its
+  locale.
+- `playac-mod new language my-language` starts one: `language/language.json`,
+  an empty `message.json`, and a README.md that says how to export the game's
+  own text from developer mode and check against it. With `--font cyrillic` it
+  starts from a Cyrillic font, its letters and the on-screen keyboard.
+- `new language` with no folder name is refused, as for every other kind.
+- A language pack can carry `language/rewrites.json`: word rules the game
+  applies to the disc's own text, so a pack can change how everyone talks and
+  hold none of the game's script. `check` holds the file to the game's rules.
+- For a language pack, `check` prints how many entries each text set gives,
+  lists the entries too long for the game in one table, and warns about a line
+  wider than its window (the talk window is 192 px and 4 lines a page, a
+  letter 192 px and 6 lines). The widths come from the game's font table, and
+  a letter the pack adds counts its own width.
+- For a language pack, `check` also warns about a page that draws more than 300
+  letters, a villager's reply too long for its letter, a letter the font has no
+  drawing for, a keyboard letter with no `fallback`, a picture in
+  `textures/sym/` with a wrong name or size, a word rule that never runs, and a
+  `locale` or id still to fill in.
+- `check` refuses a pack with a `language-template` folder or ZIP in it: that is
+  the game's own text.
+- `check` reads a PNG's image data, not only its header: a font the game cannot
+  read is an error, a texture a warning.
+- `check --template <export>` compares a pack with the game's own text, as
+  developer mode's Export button writes it (the folder or
+  `language-template.zip`). It fails where an entry's steering codes (choices,
+  next messages, demo codes and the rest) differ from the game's, or where the
+  entry ends another way than the game's: the game skips that entry and keeps
+  its own text. It names the entries that are still the game's own text, and
+  `pack --template` does not pack while there is one. The export is also found
+  beside the mod's folder.
+- `check` refuses a `{BUTTON}`, `{BUTTON2}`, `{CLEAR}` or `{CONTINUE}` inside a
+  `GENDER` or `PLURAL` form, and a `{BUTTON}` or `{BUTTON2}` in messages 2638,
+  4937 and 11115: the game takes no button press while it shows those, so the
+  player could never go on.
+- `check` counts how long a message can get once its names are put in. Past the
+  talk window's 1536 bytes the game skips the entry unless its own is as long:
+  an error with `--template`, a warning without it.
+- `check` estimates the game's text memory for the pack against the game's
+  budget, plural entries included. Without `--template` the estimate is a
+  floor.
+- A pack's pictures by symbol (`sym/<symbol>.png` in its textures) are not
+  warned about as misnamed textures.
+- `dev` says to restart the game when a language pack's file changes: a pack
+  loads at boot, so nothing reloads live.
+
 ## 1.2.1
 
 - `check` takes up to 32 building kinds across your mods, up from 8. The two

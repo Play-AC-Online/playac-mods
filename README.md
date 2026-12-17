@@ -9,7 +9,7 @@ matches mod API level 1.
 
 | Folder | What it is |
 |---|---|
-| [`templates/`](templates/) | Starter kits: textures, villager lines, a shop, a script, a [building](templates/building-kit/) and a [villager](templates/villager-kit/), and a building and a villager as 3D models in Blender ([building](templates/building-model-kit/), [villager](templates/villager-model-kit/)). Copy one and edit it. |
+| [`templates/`](templates/) | Starter kits: textures, villager lines, a shop, a script, a [building](templates/building-kit/) and a [villager](templates/villager-kit/), and a building and a villager as 3D models in Blender ([building](templates/building-model-kit/), [villager](templates/villager-model-kit/)). Copy one and edit it. A [language pack](https://playaconline.com/modding/guides/language-packs/) starts from the tool: `playac-mod new language`. |
 | [`api/`](api/) | The API spec, JSON schemas and Lua types. |
 | [`errors/`](errors/) | Every error a mod can get, with the fix. |
 | [`ai/`](ai/) | Instructions for AI coding assistants. |
@@ -41,14 +41,14 @@ it, or fork it to start from it.
 Every download is a file of a release of a public repository on GitHub. The
 site links them and serves none of them.
 
-- Starter kits, one ZIP each, ready to install: [playac-building-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-1e8909f47f54/playac-building-kit.zip), [playac-building-model-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-1e8909f47f54/playac-building-model-kit.zip), [playac-lines-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-1e8909f47f54/playac-lines-kit.zip), [playac-script-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-1e8909f47f54/playac-script-kit.zip), [playac-shop-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-1e8909f47f54/playac-shop-kit.zip), [playac-texture-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-1e8909f47f54/playac-texture-kit.zip), [playac-villager-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-1e8909f47f54/playac-villager-kit.zip), [playac-villager-model-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-1e8909f47f54/playac-villager-model-kit.zip). They are
+- Starter kits, one ZIP each, ready to install: [playac-building-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-599f5f2cf1e9/playac-building-kit.zip), [playac-building-model-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-599f5f2cf1e9/playac-building-model-kit.zip), [playac-lines-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-599f5f2cf1e9/playac-lines-kit.zip), [playac-script-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-599f5f2cf1e9/playac-script-kit.zip), [playac-shop-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-599f5f2cf1e9/playac-shop-kit.zip), [playac-texture-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-599f5f2cf1e9/playac-texture-kit.zip), [playac-villager-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-599f5f2cf1e9/playac-villager-kit.zip), [playac-villager-model-kit.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-599f5f2cf1e9/playac-villager-model-kit.zip). They are
   the folders in [`templates/`](templates/), zipped.
-- The AI pack: [playac-mod-ai.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-1e8909f47f54/playac-mod-ai.zip), for
+- The AI pack: [playac-mod-ai.zip](https://github.com/Play-AC-Online/playac-mods/releases/download/downloads-599f5f2cf1e9/playac-mod-ai.zip), for
   [an AI assistant](setup/ai-assistant.md).
-- Both are in the release [downloads-1e8909f47f54](https://github.com/Play-AC-Online/playac-mods/releases/tag/downloads-1e8909f47f54).
-- The `playac-mod` tool: release 1.2.1 is
-  [playac-mod-1.2.1.tgz](https://github.com/Play-AC-Online/playac-mods/releases/download/cli-v1.2.1/playac-mod-1.2.1.tgz), in the release
-  [cli-v1.2.1](https://github.com/Play-AC-Online/playac-mods/releases/tag/cli-v1.2.1).
+- Both are in the release [downloads-599f5f2cf1e9](https://github.com/Play-AC-Online/playac-mods/releases/tag/downloads-599f5f2cf1e9).
+- The `playac-mod` tool: release 1.3.0 is
+  [playac-mod-1.3.0.tgz](https://github.com/Play-AC-Online/playac-mods/releases/download/cli-v1.3.0/playac-mod-1.3.0.tgz), in the release
+  [cli-v1.3.0](https://github.com/Play-AC-Online/playac-mods/releases/tag/cli-v1.3.0).
   The list of every published release is [releases.json](https://github.com/Play-AC-Online/playac-mods/releases/download/cli-releases/releases.json).
 - Each example mod's ZIP is a file of the release of its tag, in its own
   repository (the table above).
@@ -59,7 +59,7 @@ You need Node.js 18.17 or newer, and the game running in your browser. The
 game runs from your own disc file: https://playaconline.com/your-disc/
 
 ```bash
-npm install -g https://github.com/Play-AC-Online/playac-mods/releases/download/cli-v1.2.1/playac-mod-1.2.1.tgz
+npm install -g https://github.com/Play-AC-Online/playac-mods/releases/download/cli-v1.3.0/playac-mod-1.3.0.tgz
 git clone https://github.com/Play-AC-Online/playac-example-after-hours.git
 cd playac-example-after-hours
 playac-mod check
@@ -69,8 +69,8 @@ playac-mod pack
 To start your own, copy an example repository or a starter kit in
 [`templates/`](templates/).
 
-That line installs release 1.2.1 from its GitHub release here. Its SHA-256 is
-`156856994d29b60c1b31b111da48a9789738b80af76c2b349f053a482ef26de1`, and [the setup guide](setup/node-and-cli.md#4-install-playac-mod)
+That line installs release 1.3.0 from its GitHub release here. Its SHA-256 is
+`1f716b61891874e2412cc0d2b3705ca31cfe9fdff4785fb0e11d01cfa4758fea`, and [the setup guide](setup/node-and-cli.md#4-install-playac-mod)
 shows how to check it. Install the tool only from that address. A package
 named `playac-mod` on the npm registry is not the game's.
 
@@ -92,7 +92,7 @@ New to this? Start with the [setup guides](setup/):
 
 ## Links
 
-- Start: [textures](https://playaconline.com/modding/start/artist/), [lines and letters](https://playaconline.com/modding/start/writer/), [scripts](https://playaconline.com/modding/start/scripter/), [power users](https://playaconline.com/modding/start/power-user/)
+- Start: [textures](https://playaconline.com/modding/start/artist/), [lines and letters](https://playaconline.com/modding/start/writer/), [scripts](https://playaconline.com/modding/start/scripter/), [language packs](https://playaconline.com/modding/guides/language-packs/), [power users](https://playaconline.com/modding/start/power-user/)
 - [Reference](https://playaconline.com/modding/reference/), [the playac-mod tool](https://playaconline.com/modding/cli/), [errors](https://playaconline.com/modding/errors/), [testing](https://playaconline.com/modding/testing/), [publishing](https://playaconline.com/modding/publishing/)
 - [FAQ](https://playaconline.com/modding/faq/), [changelog](https://playaconline.com/modding/changelog/), [mod rules](https://playaconline.com/wiki/mod-rules/), [playing with mods](https://playaconline.com/wiki/mods/)
 

@@ -38,6 +38,9 @@
  *               their base, a new id for them is a mod.json rename)
  *   "lua"      any .lua file                  (hot: restart that mod's script)
  *   "textures"  files under content.textures   (hot if the game can evict)
+ *   "language"  files under content.language   (needs a restart: the game
+ *               reads a language pack's text and font once, at boot, and
+ *               mods.js devTiers gives them no reload tier)
  *   "manifest"  mod.json, or a file added or removed (needs a restart)
  *   "fixed"     files: []: the folder passes `check` again with nothing the
  *               game reads changed (a broken save undone), so the page drops
@@ -80,6 +83,9 @@
  *   changed <file>            a save the server sends as a change event
  *   reloaded <file>           the page reports the game took it live
  *   Restart now to load: ...  the page reports a change that needs a restart
+ *   restart the game to load the language pack: ...   a language pack's file
+ *                             changed: the page reloads nothing for it,
+ *                             so the server says so itself
  *   disconnected: <origin>    the page's event stream closed and nothing came
  *                             from it for graceMs (default 5 s)
  *   not in the mod: <path>    a file the page asked for and could not get
@@ -127,6 +133,8 @@ export function kindOf(file, manifest) {
   if (typeof c.textures === 'string' && file.startsWith(c.textures.replace(/\/$/, '') + '/')) return 'textures';
   /* the HD-only folder reloads as textures do (the game reads it with an HD pack on) */
   if (typeof c.textures_hd === 'string' && file.startsWith(c.textures_hd.replace(/\/$/, '') + '/')) return 'textures';
+  /* a language pack's folder: read once at boot, so a restart */
+  if (typeof c.language === 'string' && c.language && file.startsWith(c.language.replace(/\/+$/, '') + '/')) return 'language';
   return '';
 }
 
@@ -171,7 +179,7 @@ export function changeEvents(prev, next, manifest) {
     else if (prev.get(file) !== sum) put(kindOf(file, manifest), file);
   }
   for (const file of prev.keys()) if (!next.has(file)) { put('manifest', file); put(kindOf(file, manifest), file); }
-  const order = ['manifest', 'items', 'lines', 'shop', 'talk', 'letters', 'calendar', 'lua', 'textures'];
+  const order = ['manifest', 'items', 'lines', 'shop', 'talk', 'letters', 'calendar', 'lua', 'textures', 'language'];
   return order.filter((k) => byKind.has(k)).map((k) => ({ kind: k, files: [...byKind.get(k)].sort() }));
 }
 
@@ -273,6 +281,10 @@ export async function startDev(dir, opts = {}) {
       good = state.snap;
       /* One line per file: an added file is in two events (manifest and its own kind). */
       for (const f of [...new Set(events.flatMap((e) => e.files))].sort()) log(`changed ${f}`);
+      /* the game reads a language pack once, at boot, and the page
+       * says nothing reloads, so the restart is said here */
+      const lang = events.find((e) => e.kind === 'language');
+      if (lang) log(`restart the game to load the language pack: ${lang.files.join(', ')} (the game reads its text and font once, at boot). Press Restart now in the Developer panel`);
       for (const e of events) send('change', { ...e, seq });
       /* A broken save undone: nothing to reload, but the page still shows
        * "fails check" until it hears the folder is good again. */
@@ -316,7 +328,9 @@ export async function startDev(dir, opts = {}) {
     else if (ev === 'stored') log(`sent to the game: ${what}. Press Restart now to run it`);
     else if (ev === 'reloaded') {
       /* Only files the game reads: a README saved with a script reloads nothing. */
-      for (const f of files) if (kindOf(f, state.manifest)) log(`reloaded ${f}`);
+      /* never a language pack's file: the page lists every changed
+       * file, and the game reloads none of those */
+      for (const f of files) { const k = kindOf(f, state.manifest); if (k && k !== 'language') log(`reloaded ${f}`); }
     } else if (ev === 'restart') log(`Restart now to load: ${files.join(', ') || 'the change'}`);
     else if (ev === 'failed') log(`in the game: ${plain(q.get('text'), 300)}`);
     else return false;

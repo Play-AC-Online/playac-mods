@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://playaconline.com/schemas/language.schema.json",
+  "title": "Play AC Online language pack language.json",
+  "description": "What the language is and the font cells it adds. glyphs maps one character to a font cell: no two glyphs share a cell. font names the whole font atlas, a PNG beside language.json: a 16 by 16 grid of 12 by 16 cells, 192 by 256 pixels or 2 or 4 times that, the glyphs drawn in its alpha. Cell n is row n / 16, column n % 16. Generated from the mod API spec (https://playaconline.com/schemas/api.json). Do not edit by hand. Reference: https://playaconline.com/modding/reference/files/#language-json",
+  "type": "object",
+  "required": [
+    "locale",
+    "name"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+      "description": "The language code, like ru or pt-BR."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "The language's own name for itself, 1 to 40 characters."
+    },
+    "font": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.png$",
+      "description": "Optional. The font atlas, a .png file in the language folder."
+    },
+    "glyphs": {
+      "type": "object",
+      "maxProperties": 160,
+      "description": "At most 160 glyphs. A key is one character, not ASCII and not a control character.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "cell"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "cell": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 255,
+            "not": {
+              "enum": [
+                127,
+                128,
+                205
+              ],
+              "description": "cells 127, 128 and 205 are the escapes and the line break"
+            },
+            "description": "The font cell, 1 to 255, never 127, 128 or 205."
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "Optional. How far the glyph advances, in pixels. Default: the game's width for that cell."
+          },
+          "upper": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1,
+            "description": "Optional. The capital the game's CAPITAL_LETTER code turns this letter into: a glyph key or a character the font draws."
+          },
+          "fallback": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3,
+            "description": "Optional. 1 to 3 characters the font draws on its own, shown for this glyph by a game without the pack (a friend's, in a visit). Default: the letter, digit or sign that cell has in the game's font, or ? when it has none."
+          }
+        }
+      }
+    },
+    "keyboard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "description": "Optional. The in-game keyboard's letter pages: lower and upper, each 4 rows, every row text that encodes to exactly 10 keys, each a glyph or a character the font draws (no control code). \"\\n\" is the Enter key: row 3's last key, and nowhere else.",
+      "properties": {
+        "lower": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One row: text that encodes to exactly 10 keys."
+          },
+          "description": "The small letters page, 4 rows."
+        },
+        "upper": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One row: text that encodes to exactly 10 keys."
+          },
+          "description": "The capital letters page, 4 rows."
+        }
+      }
+    }
+  }
+}

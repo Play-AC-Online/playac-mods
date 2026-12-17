@@ -23,6 +23,7 @@ import { pack, zipEntries } from '../lib/pack.mjs';
 import { KINDS, modFiles, writeFiles, GRASS_TEXTURE, dds } from './mod.mjs';
 import { commandText } from '../lib/help.mjs';
 import { devSteps, main, nodeTooOld, parseArgs, versionLine } from '../bin/playac-mod.mjs';
+import { png } from './png-make.mjs';
 
 /* A test that reads the game's source checkout (the contract cases, the examples,
  * the build scripts) is skipped in a copy that has none. */
@@ -115,39 +116,29 @@ test('check warns on a texture the loader would never match and a .png the game 
   assert.match(r.warnings.find((w) => w.file.endsWith('.png')).message, /not a PNG the game reads/);
 });
 
-/* A PNG header: signature + IHDR (w, h, 8-bit RGBA). The rest of the file does
- * not matter to check, which, like the engine's scan, reads the header only. */
-const pngHeader = (w, h) => {
-  const b = new Uint8Array(33);
-  b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
-  new DataView(b.buffer).setUint32(16, w);
-  new DataView(b.buffer).setUint32(20, h);
-  b[24] = 8;
-  b[25] = 6;
-  return b;
-};
+const blankPng = (w, h) => png(w, h, { ctype: 0 });
 
 test('check takes PNG textures by the engine\'s rules', async () => {
   const tex = (n) => `textures/tex1_32x32_${n.toString(16).padStart(16, '0')}_$_8.png`;
   const fine = await checkEntries({
     'mod.json': enc(JSON.stringify({ ...base, content: { textures: 'textures' } })),
-    [tex(1)]: pngHeader(128, 128),
-    [tex(2).replace('.png', '.PNG')]: pngHeader(2048, 2048),
+    [tex(1)]: blankPng(128, 128),
+    [tex(2).replace('.png', '.PNG')]: blankPng(2048, 2048),
   }, { lua: false });
   assert.equal(fine.ok, true, JSON.stringify(fine.problems));
   assert.deepEqual(fine.warnings, [], 'a good PNG texture, either case, is a texture like a DDS');
 
   const big = await checkEntries({
     'mod.json': enc(JSON.stringify({ ...base, content: { textures: 'textures' } })),
-    [tex(3)]: pngHeader(2049, 16),
+    [tex(3)]: blankPng(2049, 16),
   }, { lua: false });
   assert.match(big.warnings[0].message, /2049x16\. A PNG texture is at most 2048x2048/);
 
   const many = { 'mod.json': enc(JSON.stringify({ ...base, content: { textures: 'textures' } })) };
-  for (let i = 0; i < 2; i++) many[tex(10 + i)] = pngHeader(2048, 2048); /* 32 MiB */
+  for (let i = 0; i < 2; i++) many[tex(10 + i)] = blankPng(2048, 2048); /* 32 MiB */
   const phone = await checkEntries(many, { lua: false });
   assert.match(phone.warnings[0].message, /On a phone the game loads at most 24 MB/);
-  for (let i = 2; i < 7; i++) many[tex(10 + i)] = pngHeader(2048, 2048); /* 112 MiB */
+  for (let i = 2; i < 7; i++) many[tex(10 + i)] = blankPng(2048, 2048); /* 112 MiB */
   const over = await checkEntries(many, { lua: false });
   assert.match(over.warnings[0].message, /at most 96 MB of PNG pixels across all mods/);
   assert.equal(over.ok, true, 'the game still installs it: warnings, not problems');
@@ -328,8 +319,8 @@ test('check does not call a hat or shirt picture unused', async () => {
     const entries = {
       'mod.json': enc(JSON.stringify({ ...base, api: 1, scripts: { main: 'main.lua', events: ['scene_entered'] }, permissions: [perm] })),
       'main.lua': enc('on("scene_entered", function() cmd.' + perm + '("hats/stripes.png") end)'),
-      'hats/stripes.png': pngHeader(32, 32),
-      'hats/too_wide.png': pngHeader(33, 32),
+      'hats/stripes.png': blankPng(32, 32),
+      'hats/too_wide.png': blankPng(33, 32),
       'art/broken.png': enc('x'),
       'old/backup.json': enc('{}'),
     };

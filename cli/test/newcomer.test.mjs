@@ -208,7 +208,7 @@ test('4: jsonOffset finds a member by its path', () => {
 /* ── 5. playac-mod new ── */
 
 test('5: new writes a mod that passes check, of each kind, with the editor files', async () => {
-  assert.deepEqual(NEW_KINDS, ['lines', 'script', 'building', 'villager']);
+  assert.deepEqual(NEW_KINDS, ['lines', 'script', 'building', 'villager', 'language']);
   for (const kind of NEW_KINDS) {
     const dir = path.join(tmp(), `my-${kind}`);
     const r = await quiet(() => main(['new', kind, dir, '--id', `bean.my-${kind}`]));
@@ -216,10 +216,15 @@ test('5: new writes a mod that passes check, of each kind, with the editor files
     assert.match(r.out, /Next:\n {2}1\. .*\n {2}2\. Run playac-mod dev .*\n {2}3\. When it works, run playac-mod pack /);
     const c = await checkFolder(dir, { lua: true });
     assert.deepEqual(c.problems, [], kind);
-    assert.deepEqual(c.warnings, [], kind);
+    /* a language pack's locale is the author's to fill in, and check says so */
+    assert.deepEqual(c.warnings.map((w) => w.message.slice(0, 20)), kind === 'language' ? ['"locale" is still xx'] : [], kind);
     assert.equal(c.manifest.id, `bean.my-${kind}`);
     const settings = JSON.parse(fs.readFileSync(path.join(dir, '.vscode', 'settings.json'), 'utf8'));
     assert.ok(settings['json.schemas'].some((s) => s.fileMatch[0] === '/mod.json'));
+    /* a language pack's files are mapped, every text set the game reads */
+    const langText = settings['json.schemas'].find((s) => s.url.endsWith('/language-text.schema.json'));
+    assert.deepEqual(langText.fileMatch, Object.keys(mods.LANG_SETS).map((f) => `/language/${f}`));
+    for (const sc of ['language.schema.json', 'language-ui.schema.json', 'language-rewrites.schema.json']) assert.ok(settings['json.schemas'].some((s) => s.url.endsWith(`/${sc}`)), sc);
     /* a building or villager is a world mod, and the building's script
      * compares the key new made from the id */
     assert.equal(c.manifest.scope, ['building', 'villager'].includes(kind) ? 'world' : 'client', kind);
@@ -251,7 +256,7 @@ test('5: new: the kind defaults to lines, the id to yourname.<folder>, and it ne
   assert.match(r.out, /is not empty, and new never writes over files/);
   r = await quiet(() => main(['new', 'texture', path.join(root, 'x')]));
   assert.equal(r.code, 2);
-  assert.match(r.out, /there is no kind "texture": the kinds are lines, script, building and villager/);
+  assert.match(r.out, /there is no kind "texture": the kinds are lines, script, building, villager and language/);
   r = await quiet(() => main(['new', path.join(root, 'y'), '--id', 'Bad Id']));
   assert.equal(r.code, 2);
   assert.match(r.out, /--id "Bad Id" must look like author\.mod-name/);

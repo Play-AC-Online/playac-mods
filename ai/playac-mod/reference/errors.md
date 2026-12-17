@@ -1018,6 +1018,7 @@ In the game page (install, check tool):
 
     "content.messages" must be a path inside the mod
     "content.talk" must be a path inside the mod
+    content.language must be a path inside the mod
 
 From the mod list (upload):
 
@@ -1042,9 +1043,9 @@ In the game page (install, check tool):
     "content.messages" names messages.json, which is not in the mod
     "content.textures" names textures/, which is not a folder with files in the mod
     "content.items" names items.json, which is not in the mod
+    "content.language" names language, which is not a folder with language.json in the mod
     "content.letters" names letters.json, which is not in the mod
     "content.messages" names .msgs/messages.json, which is not in the mod
-    "content.messages" names Messages.json, which is not in the mod
 
 From the mod list (upload):
 
@@ -1274,18 +1275,18 @@ Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Sh
 
 In the game page (install, check tool):
 
-    "permissions" must list one or more commands, each once, from: send_letter, give_item, show_line, ask, take_item, take_bells, save, set_weather, play_sound, set_shop_goods, set_shop_open, set_hat, set_shirt, react, sell, seat_player, set_camera, keeper_say, show_picker, set_look, close_building
+    "permissions" must list one or more commands, each once, from: send_letter, give_item, show_line, ask, take_item, take_bells, save, set_weather, play_sound, set_shop_goods, set_shop_open, set_hat, set_shirt, react, hold_tool, sell, seat_player, set_camera, keeper_say, show_picker, set_look, close_building
     "permissions" must list one or more commands, each once: "ask" is listed twice
     "permissions" must list one or more commands, each once: "take_all" is not a command (did you mean "take_bells"?)
     "permissions" must list one or more commands, each once: "take_bells" is listed twice
 
 From the mod list (upload):
 
-    permissions must list at least one of send_letter, give_item, show_line, ask, take_item, take_bells, save, set_weather, play_sound, set_shop_goods, set_shop_open, set_hat, set_shirt, react, sell, seat_player, set_camera, keeper_say, show_picker, set_look, close_building.
-    permissions lists "teleport", which is not a command. Use send_letter, give_item, show_line, ask, take_item, take_bells, save, set_weather, play_sound, set_shop_goods, set_shop_open, set_hat, set_shirt, react, sell, seat_player, set_camera, keeper_say, show_picker, set_look, close_building.
+    permissions must list at least one of send_letter, give_item, show_line, ask, take_item, take_bells, save, set_weather, play_sound, set_shop_goods, set_shop_open, set_hat, set_shirt, react, hold_tool, sell, seat_player, set_camera, keeper_say, show_picker, set_look, close_building.
+    permissions lists "teleport", which is not a command. Use send_letter, give_item, show_line, ask, take_item, take_bells, save, set_weather, play_sound, set_shop_goods, set_shop_open, set_hat, set_shirt, react, hold_tool, sell, seat_player, set_camera, keeper_say, show_picker, set_look, close_building.
     permissions lists "ask" twice.
 
-What it means: "permissions" lists the commands your script may use, each once, from send_letter, give_item, show_line, ask, take_item, take_bells, save, set_weather, play_sound, set_shop_goods, set_shop_open, set_hat, set_shirt, react, sell, seat_player, set_camera, keeper_say, show_picker, set_look and close_building. Players see the list on the Mods tab.
+What it means: "permissions" lists the commands your script may use, each once, from send_letter, give_item, show_line, ask, take_item, take_bells, save, set_weather, play_sound, set_shop_goods, set_shop_open, set_hat, set_shirt, react, hold_tool, sell, seat_player, set_camera, keeper_say, show_picker, set_look and close_building. Players see the list on the Mods tab.
 
 How to fix it: List only the commands your script calls, for example "permissions": ["send_letter"]. A command your playac-mod does not know may be newer than the tool: update it.
 
@@ -2079,7 +2080,7 @@ Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check); Sh
 
 In the game page (install, check tool):
 
-    items: item 1 "base" must be a furniture id facing south: 0x1000 to 0x1FFC or 0x3000 to 0x33C4, a multiple of 4
+    items: item 1 "base" must be a furniture id facing south: 0x1000 to 0x1FFC or 0x3000 to 0x33C0, a multiple of 4
     items: item 1 "base" must be "0x" and 4 hex digits, a furniture id like "0x1234"
 
 What it means: A mod item borrows the model of a piece of the game's furniture. "base" is that furniture's id, written as a string, facing south.
@@ -4114,6 +4115,266 @@ What it means: The game ran out of memory while reading lines. This is very unli
 
 How to fix it: Switch some mods off and restart. If it keeps happening, report it.
 
+## Language packs
+
+### language-scope
+
+**A language pack needs "scope": "client"**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    a language pack changes only this player's game, so the mod needs "scope": "client"
+
+From the game (Mods tab row):
+
+    a language pack changes only this player's game, so the mod needs "scope": "client"
+
+What it means: A language pack changes the words on your own screen and nothing in the town, so it is a Just you mod. It never counts when two towns compare mods for a visit.
+
+How to fix it: Set "scope": "client" in mod.json.
+
+### language-alone
+
+**A language pack holds only its language and textures**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    a language pack may carry only textures beside it, not content: shops
+    a language pack may carry only textures beside it, not scripts
+    a language pack may carry only textures beside it, not content: messages
+
+From the mod list (upload):
+
+    a language pack may carry only textures beside it, not content: shops.
+
+From the game (Mods tab row):
+
+    a language pack may carry only textures beside it, not content: shops
+    a language pack may carry only textures beside it, not scripts
+
+What it means: A mod with content.language is a language pack. Beside its language folder it may carry only textures and textures_hd (signs and other text drawn into pictures). Anything else, a shop, items or a script, belongs in a mod of its own.
+
+How to fix it: Move the other content into a second mod, and keep the language pack to its language folder and textures.
+
+### language-file-unknown
+
+**A file the language folder does not take**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    language/notes.json is not a file a language pack has: its folder holds language.json, the font, ui.json, rewrites.json and the text sets
+    language/extra/message.json is not a file a language pack has: its folder holds language.json, the font, ui.json, rewrites.json and the text sets
+    language/messages.json is not a file a language pack has: its folder holds language.json, the font, ui.json, rewrites.json and the text sets
+
+What it means: The language folder holds language.json, message.json, string.json, select.json, super.json, superz.json, ps.json, psz.json, mail.json, maila.json, mailb.json, mailc.json, npc_name.json, item.json, ui.json and rewrites.json, the font PNG language.json names, and nothing else. A file under another name would never be read, so it is refused rather than left to look like a translation that does nothing.
+
+How to fix it: Check the file name against the list (message.json, not messages.json), or move the file out of the language folder.
+
+### language-json
+
+**language.json is not right**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    language/language.json is not right: "locale" must be a language code like ru or pt-BR
+    language/language.json is not right: "charmap" is not a key of language.json
+    language/language.json is not right: "glyphs" must be an object of at most 160 glyphs
+    language/language.json is not right: "keyboard" "lower": row 1 has 3 keys, a row has 10
+    language/language.json is not right: "keyboard" "lower": row 1: a key is one character, not a {CODE}
+    language/language.json is not right: "keyboard" "lower": row 3: "Ф" is not in the font, so add it to glyphs in language.json
+
+What it means: language.json says what the language is and which font cells it adds: "locale" (a code like ru or pt-BR), "name" (1 to 40 characters), an optional "font" (a .png file in the folder) and "glyphs", at most 160 of them, each one character that is not ASCII, with a "cell" from 1 to 255 (never 127, 128 or 205), an optional "width" from 1 to 12, an optional "upper" (the capital the game writes at the start of a sentence) and an optional "fallback" of 1 to 3 characters, what a player without the pack reads. "keyboard" is optional too: the in-game keyboard's "lower" and "upper" pages, 4 rows of 10 keys each.
+
+How to fix it: Fix the field the message names. The export in developer mode writes a language.json to start from.
+
+Bad (language/language.json):
+
+```
+{ "locale": "Russian", "name": "Русский" }
+```
+
+Fixed (language/language.json):
+
+```
+{ "locale": "ru", "name": "Русский" }
+```
+
+### language-cell-twice
+
+**Two glyphs name the same font cell**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    language/language.json gives cell 223 to two glyphs, "Б" and "В"
+
+What it means: A font cell draws one picture, so it can stand for one character only.
+
+How to fix it: Give one of the two glyphs another free cell, and draw its picture there in the font.
+
+### language-font
+
+**The font is not a whole font atlas**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    the font language/font.png must be a PNG of 192x256, 384x512 or 768x1024 pixels: a 16 by 16 grid of 12 by 16 cells
+    the font language/font.png is not in the mod
+    the font language/font.png must be a PNG the game can read: colour type 4 cannot have 4 bits a channel
+    the font language/font.png must be a PNG the game can read: its compression, filter or interlace method is not one a PNG has
+
+What it means: The font is the game's whole font, every cell, as one picture: a grid of 16 by 16 cells, each 12 pixels wide and 16 high, so 192 by 256 pixels, or twice or four times that for a sharper font. The glyphs are drawn in the picture's alpha. Cell n is row n / 16, column n % 16.
+
+How to fix it: Build the font from a free font with the font builder (/modding/tools/font-builder/), or draw your letters in their cells and leave every other cell clear: the game fills a clear cell from its own font. Save it at 192x256, 384x512 or 768x1024. Never ship letters copied from a game's font.
+
+### language-key
+
+**A key the game does not have**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    language/message.json: key "012" is not an entry number (decimal, no leading zeros)
+    language/item.json: key "21" is not an item number (4 lowercase hex digits)
+    language/message.json: key "16273" is out of range, the set has 16273 entries
+    language/item.json: key "1001" names no item record (an item name is a furniture, item, clothing or other item number the game has)
+    language/ui.json: key "m_warning_ovl.o/wr_Nope" is not a key the game has (developer mode's export writes every key ui.json takes)
+    language/item.json: key "21AB" is not an item number (4 lowercase hex digits)
+
+What it means: A text set maps the number of an entry to its text: "0", "1", "1234", never "012" or "one". item.json maps an item's number, 4 lowercase hex digits like "2100". Each set has a fixed number of entries, and a key must be below it; an item key must be a number that names an item, and furniture goes in steps of 4 (rule language_set_limits). ui.json's keys are the game's own string names, the ones developer mode's export writes.
+
+How to fix it: Write the key as developer mode's export writes it, and leave out a key the export does not have.
+
+### language-text
+
+**An entry the game cannot write**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    language/message.json entry "12" cannot be encoded: "Ж" is not in the font, so add it to glyphs in language.json
+    language/message.json entry "3" cannot be encoded: {COLOR} takes 3 argument bytes, not 0
+    language/message.json entry "4" cannot be encoded: {NEXT_PAGE} is not a control code
+    language/mail.json entry "1" cannot be encoded: {SET_NEXT_MESSAGE_F} is not a code the game reads in mail.json
+    language/item.json entry "2100" cannot be encoded: item.json takes plain text, no {codes}
+    language/message.json entry "1" cannot be encoded: {PLURAL} takes the 4 forms locale "ru" uses, in CLDR order (one|few|many|other), not 2
+
+What it means: The game writes one byte for each character, from its own font. A character the font does not draw is refused, never turned into a ?, so you see it. A control code is {NAME} or {NAME xx xx}: its name from the game (rule language_tokens) and exactly as many argument bytes, in two-digit hex, as it takes. {cell N} draws the font cell N. Any other { or } is refused. Each set's text is read by a different part of the game, and a part that meets a code it has no handler for never stops, so a set takes only its own codes: message.json every code, the letters (mail, ps, super and their parts) the name and article codes, select.json the codes the choice list has, and string.json, npc_name.json and item.json none (rule language_set_limits). The grammar codes {CASE}, {GENDER} and {PLURAL} go wherever any code does, never one inside another's alternative, and {PLURAL} takes exactly the forms its locale has. ui.json and the keyboard take plain letters on one line.
+
+How to fix it: Add the character to glyphs in language.json with a free cell and draw it in the font, write the control code as the export writes it, or leave out a code the set does not take.
+
+### language-too-long
+
+**An entry is too long for its set**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    language/npc_name.json entry "3" is 9 bytes in the game's code, over the set's cap of 8
+    language/npc_name.json entry "0" form "gen" is 9 bytes in the game's code, over the set's cap of 8
+    language/superz.json entry "1" is 29 bytes in the game's code, over the set's cap of 27
+    language/superz.json entry "1" is 34 bytes in the game's code, over the set's cap of 27
+    language/ui.json entry "m_warning_ovl.o/wr_Yes" is 41 bytes in the game's code, over the key's cap of 40
+
+What it means: Each set has a window the game reads an entry into: message.json 1536, string.json 160, select.json 16, super.json 25, superz.json 27, ps.json 32, psz.json 34, mail.json 192, maila.json 192, mailb.json 192, mailc.json 192, npc_name.json 8 and item.json 16 bytes. A character is one byte, a control code 2 bytes and its arguments, a {GENDER} or {PLURAL} 4 bytes and 2 after each form. A ui.json string has its own key's room, at most 96 bytes.
+
+How to fix it: Shorten the entry. playac-mod check lists every entry over its cap.
+
+### language-rewrites
+
+**rewrites.json is not right**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    language/rewrites.json is not right: rule 2: "case" must be "keep"
+    language/rewrites.json is not right: "line_end" must be a list of 1 to 16 texts
+    language/rewrites.json is not right: "rules" must be a list of 1 to 256 rules
+    language/rewrites.json is not right: a "line_end" text must be plain text of 0 to 40 letters the font draws, with no {CODE} and no line break: {BUTTON} is a code (text 1)
+    language/rewrites.json is not right: it takes only "rules" and "line_end"
+    language/rewrites.json is not right: rule 1: "case" must be "keep"
+
+What it means: rewrites.json holds "rules", 1 to 256 of them, and optionally "line_end", 1 to 16 texts. A rule is a "match" (1 to 40 letters) and a "with" (up to 40), both plain text the font draws, with no {CODE} and no line break, because a rule only ever sees the words between two codes. "whole_word" is true or false, and "case" can only be "keep".
+
+How to fix it: Fix the rule the message names. Rules are counted from 1.
+
+Bad (language/rewrites.json):
+
+```
+{ "rules": [{ "match": "hello", "with": "ahoy", "case": "lower" }] }
+```
+
+Fixed (language/rewrites.json):
+
+```
+{ "rules": [{ "match": "hello", "with": "ahoy", "whole_word": true, "case": "keep" }] }
+```
+
+### language-forms
+
+**A name's forms are not right**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    language/item.json entry "2100" needs "nom", the form the game shows on its own
+    language/item.json entry "2100": "abl" is not a form (nom, gen, dat, acc, ins, pre, loc or voc) or "gender"
+    language/item.json entry "2100": "gender" must be m, f or n
+    language/item.json entry "2100" form "gen" is empty
+
+What it means: An item or villager name may be an object of its forms, so {CASE} can pick one: "nom" is the name as the game shows it on its own, and is required. The other forms are optional, never empty, and a missing one falls back to "nom". "gender" (m, f or n) is what {GENDER} reads for that name.
+
+How to fix it: Give the object a "nom", spell the forms as the grammar guide lists them, and write "gender" as m, f or n.
+
+### language-texture-symbol
+
+**A picture in sym/ is not named by a symbol**
+
+Seen in: Mods tab, when you install a ZIP; the check tool (playac-mod check).
+
+In the game page (install, check tool):
+
+    textures/sym/money-tex.png is not a symbol name: a picture in sym/ is named <symbol>.png, the symbol letters, digits and underscores
+    textures/sym/mny_win_money_tex.dds is not a symbol name: a picture in sym/ is named <symbol>.png, the symbol letters, digits and underscores
+
+What it means: A language pack may name a picture by the symbol the game knows it by, in a sym/ folder of its textures, so one pack fits every disc revision. A name there must be a symbol and .png: letters, digits and underscores, not starting with a digit. A symbol the game does not draw is left out at boot, and the Mod log says so.
+
+How to fix it: Rename the file to its symbol, as the list of drawn text names it, or move it out of sym/ and give it its texture name.
+
+### language-second
+
+**A second language pack does not run**
+
+Seen in: Mods tab, on the mod's row after a restart.
+
+In the game page (install, check tool):
+
+    another language pack is already on, only one runs at a time: author.russian
+
+From the game (Mods tab row):
+
+    another language pack is already on, only one runs at a time: author.russian
+
+What it means: The game shows one language at a time. With two language packs switched on, the first in the load order runs and the other is skipped.
+
+How to fix it: Switch off the language pack you do not want, or move the one you want to the top.
+
 ## Textures and images
 
 ### def-file-type
@@ -4638,7 +4899,7 @@ On the site:
     The script cannot reload: it was not in mod.json at boot. Restart the game.
     Textures cannot reload: the mod had no textures folder at boot. Restart the game.
 
-What it means: Lines, the shop, talk, letters, the calendar, the items file, the script, textures and HD-only textures reload while you play. A change to mod.json, the buildings file or the villagers file waits for a restart, because the game reads mod.json once, when it starts.
+What it means: Lines, the shop, talk, letters, the calendar, the items file, the script, textures and HD-only textures reload while you play. A change to mod.json, the buildings file, the villagers file or the language pack waits for a restart, because the game reads mod.json once, when it starts.
 
 How to fix it: Choose Restart now in the Developer section. Save your town first.
 
@@ -5364,6 +5625,7 @@ Seen in: what cmd.<name> returns when a command is refused, the command_finished
 
 From the game (Mods tab row):
 
+    hold_tool: tool must be axe, net, rod, shovel or umbrella, or nil to put it away
     set_weather: kind must be "clear", "rain" or "snow", with intensity nil, "light" or "heavy" ("none" for clear)
     send_letter: text must be 1 to 192 characters
     send_letter: the text does not fit a letter (6 lines)
@@ -5504,8 +5766,9 @@ Seen in: what cmd.<name> returns when a command is refused, the command_finished
 From the game (Mods tab row):
 
     a friend's mod lent for a visit acts only in their town
+    hold_tool: a friend's mod lent for a visit acts only in their town
 
-What it means: This mod was lent to a visitor for one visit. At the visitor's home its commands are refused and its shop, Nook goods, board notices, items and renames do nothing, so it never changes the visitor's own town or save. The game refuses the command when it applies it, not at the call. So cmd.<name> returns an id, and this code arrives in command_finished.
+What it means: This mod was lent to a visitor for one visit. At the visitor's home its commands are refused and its shop, Nook goods, board notices, items and renames do nothing, so it never changes the visitor's own town or save. The game refuses a queued command when it applies it, not at the call. So cmd.<name> returns an id, and this code arrives in command_finished. cmd.hold_tool is refused at the call.
 
 How to fix it: Nothing to fix. Your mod runs normally for players who installed it.
 
@@ -5520,10 +5783,11 @@ From the game (Mods tab row):
     the mailbox and the post office are both full
     the pockets, the mailbox and the post office are all full
     the pockets are full (a new item cannot come by mail)
+    hold_tool: the pockets are full, so the tool cannot go back
 
-What it means: There was no room for the letter or the item. One of the game's items can go to the pockets or come by mail, and one of the mod's own new items can only go to the pockets.
+What it means: There was no room for the letter or the item. One of the game's items can go to the pockets or come by mail, and one of the mod's own new items can only go to the pockets. cmd.hold_tool(nil) puts the tool in hand into an empty pocket, so with full pockets it stays in hand.
 
-How to fix it: Try again later, from a later event and not in a loop. A command refused for no room still counts against the day's cap, because it reached the game. Three letters refused for a full mailbox use up the day's letters, and the next one is command-day-cap.
+How to fix it: Try again later, from a later event and not in a loop. A command refused for no room still counts against the day's cap, because it reached the game. Three letters refused for a full mailbox use up the day's letters, and the next one is command-day-cap. cmd.hold_tool has no cap, so its refusal uses nothing up.
 
 ### command-not-shown
 
@@ -5541,7 +5805,7 @@ How to fix it: Shorten the text. Trying the same command again does not help.
 
 ### command-not-held
 
-**The player does not hold what a take asks for**
+**The player does not hold what a command asks for**
 
 Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
 
@@ -5550,10 +5814,11 @@ From the game (Mods tab row):
     take_item: the pockets do not hold 3 of that item in plain slots
     take_bells: the wallet holds fewer than 500 Bells
     the wallet no longer holds that many Bells
+    hold_tool: there is no such tool in the pockets
 
-What it means: take_item counts only plain pocket slots. A wrapped present, an item held for a villager's errand and a mod item standing on the same piece do not count. take_bells reads the wallet only, never the bank or a money bag. When the player holds less than the take asks for, nothing is asked and nothing is taken. It does not count against the daily cap.
+What it means: take_item counts only plain pocket slots. A wrapped present, an item held for a villager's errand and a mod item standing on the same piece do not count. take_bells reads the wallet only, never the bank or a money bag. When the player holds less than the take asks for, nothing is asked and nothing is taken. It does not count against the daily cap. cmd.hold_tool gets it when no plain pocket slot holds a tool of that kind.
 
-How to fix it: Check game.pockets() or game.bells() first, and tell the player what to bring with cmd.show_line. Try again from a later event.
+How to fix it: Check game.pockets() or game.bells() first (each pocket entry names its tool), and tell the player what to bring with cmd.show_line. Try again from a later event.
 
 Bad (main.lua):
 
@@ -5597,17 +5862,18 @@ How to fix it: Nothing to fix. Try again from a later event, once the player is 
 
 ### command-indoors
 
-**A save only outdoors in the town**
+**Only outdoors**
 
 Seen in: what cmd.<name> returns when a command is refused, the command_finished event and the Mod log.
 
 From the game (Mods tab row):
 
     the game saves only outdoors in the town, where the player could save at Gyroid
+    hold_tool: tools stay in the pockets here
 
-What it means: cmd.save() writes the town where the player could save at Gyroid: outdoors in their own town. Inside a house the furniture still holds the items kept in its drawers and wardrobes, and the save would have that house with its storage empty, so a save in a house, a shop, the museum or the train is refused. It arrives in command_finished and does not count against the daily cap.
+What it means: cmd.save() writes the town where the player could save at Gyroid: outdoors in their own town. Inside a house the furniture still holds the items kept in its drawers and wardrobes, and the save would have that house with its storage empty, so a save in a house, a shop, the museum or the train is refused. It arrives in command_finished and does not count against the daily cap. cmd.hold_tool is refused at the call where the game keeps tools in the pockets, such as inside a building.
 
-How to fix it: Save from scene_entered when the player is back outdoors, or tell the player with cmd.show_line that the game saves outdoors.
+How to fix it: Save from scene_entered when the player is back outdoors, or tell the player with cmd.show_line that the game saves outdoors. Take a tool out once the player is outdoors.
 
 Fixed (main.lua):
 
@@ -5628,8 +5894,9 @@ From the game (Mods tab row):
     the player is not in free control (a menu, a talk, a cutscene, a door or a scene change)
     the game already settled this scene for a save; try after the next change of scene
     react: the player is not free (a menu, a talk, a message, a door, a cutscene or a scene change)
+    hold_tool: the player could not open the pockets now (only standing, walking or running)
 
-What it means: cmd.save() and cmd.react() run only while the player is free. cmd.save() writes only while the player walks or stands in free control, as Gyroid needs: in a menu, a talk, a cutscene, a door, a tool swing or a scene change it is refused, and right after the game itself settled this scene for a save that did not finish, it is refused until the next change of scene, so no item is written twice. That refusal arrives in command_finished and does not count against the daily cap. cmd.react asks the game at the call: no menu, no talk or message window, no door, no cutscene and no scene change. An action the player just started counts too, so cmd.react in a player_acted handler gets this code, and so does a second call while the first reaction plays. The command returns nil, this message and this code, and nothing plays. It does not count against the minute's reactions.
+What it means: cmd.save(), cmd.react() and cmd.hold_tool() run only while the player is free. cmd.hold_tool also needs the player standing, walking or running where they could open the pockets, so a tool swing, a sit or carrying something refuses it. cmd.save() writes only while the player walks or stands in free control, as Gyroid needs: in a menu, a talk, a cutscene, a door, a tool swing or a scene change it is refused, and right after the game itself settled this scene for a save that did not finish, it is refused until the next change of scene, so no item is written twice. That refusal arrives in command_finished and does not count against the daily cap. cmd.react asks the game at the call: no menu, no talk or message window, no door, no cutscene and no scene change. An action the player just started counts too, so cmd.react in a player_acted handler gets this code, and so does a second call while the first reaction plays. The command returns nil, this message and this code, and nothing plays. It does not count against the minute's reactions.
 
 How to fix it: Try again from a later moment, for example a timer or the next press of the button. Calling it in a loop does not help: the player stays busy until the game lets them go.
 
@@ -6091,6 +6358,20 @@ Registry codes: `unauthorized`
 What it means: Sharing a mod needs an account.
 
 How to fix it: Sign in, then upload again.
+
+### upload-language
+
+**The mod list does not take language packs**
+
+Seen in: Share a mod, when you upload.
+
+From the mod list (upload):
+
+    Language packs hold the game's own text, so the mod list does not take them. Keep yours on GitHub and submit it to Community language packs instead: players install it from there, straight from GitHub.
+
+What it means: A language pack is a translation of the game's own text, so the site never stores or serves its files, by upload, GitHub import or any other way. Its author keeps it on GitHub. The Community language packs listing links to it, and players install it from a file or a GitHub link, which their own browser fetches from GitHub.
+
+How to fix it: Push the pack to a public GitHub repository, tag a release, and submit github.com/<you>/<repo>@<tag> to Community language packs in the Mods tab.
 
 ### upload-publisher-terms
 

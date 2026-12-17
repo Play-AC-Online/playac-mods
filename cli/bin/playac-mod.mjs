@@ -9,6 +9,8 @@ import { DEFAULT_PORT, startDevFree } from '../lib/dev.mjs';
 import { mods } from '../lib/contract.mjs';
 import { commandHelp, commandText, optionSpec, overview } from '../lib/help.mjs';
 import { KINDS as NEW_KINDS, defaultId, writeNewMod } from '../lib/new.mjs';
+import { findTemplate, readTemplate } from '../lib/lang.mjs';
+import { FONTS } from '../lib/lang-lint.mjs';
 
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PKG_JSON = JSON.parse(fs.readFileSync(path.join(PKG, 'package.json'), 'utf8'));
@@ -77,26 +79,40 @@ async function cmdNew(a) {
   if (extra !== undefined) throw usage(`new takes a kind and a folder, not ${a._.length} words.`);
   let kind = 'lines';
   let folder = first;
+  if (second === undefined && NEW_KINDS.includes(first)) throw usage(`new ${first} needs a folder to make. Example: playac-mod new ${first} my-${first}.`);
   if (second !== undefined) {
     if (!NEW_KINDS.includes(first)) throw usage(`there is no kind ${JSON.stringify(first)}: the kinds are ${NEW_KINDS.slice(0, -1).join(', ')} and ${NEW_KINDS[NEW_KINDS.length - 1]}.`);
     kind = first;
     folder = second;
   }
+  const font = a.flags.font || '';
+  if (a.flags.font !== undefined) {
+    if (kind !== 'language') throw usage('--font is for a language pack: playac-mod new language my-pack --font cyrillic.');
+    if (!FONTS.includes(font)) throw usage(`there is no starter font ${JSON.stringify(font)}: the fonts are ${FONTS.join(', ')}. For other letters, make the pack without --font and draw them: https://playaconline.com/modding/guides/language-packs/fonts/`);
+  }
   const dir = path.resolve(folder);
   const id = a.flags.id !== undefined ? a.flags.id : defaultId(kind, path.basename(dir));
   let r;
   try {
-    r = writeNewMod(dir, kind, id, shown(dir));
+    r = writeNewMod(dir, kind, id, shown(dir), font);
   } catch (e) {
     throw usage(e.message);
   }
-  console.log(`made ${shown(dir)}: a ${kind} mod, ${id}`);
+  console.log(`made ${shown(dir)}: a ${kind} mod, ${id}${font ? `, with the starter ${font} font` : ''}`);
   for (const f of r.files) console.log(`  ${f}`);
   if (r.noTypes) console.log('This playac-mod has no Lua types to copy: get playac.lua from https://playaconline.com/schemas/playac.lua into .playac/.');
   console.log('Next:');
   for (const s of r.steps) console.log(`  ${s}`);
   return 0;
 }
+/* --template <folder | file.zip>: a language pack's, or undefined */
+function templateFlag(a, dir) {
+  if (a.flags.template === undefined) return undefined;
+  try { return readTemplate(findTemplate(a.flags.template, dir)); } catch (e) { throw usage(`--template: ${e.message}.`); }
+}
+const onlyLanguage = (r, template) => {
+  if (template && r.manifest && !mods.isLanguagePack(r.manifest)) throw usage('--template is for a language pack, and this mod is not one: its mod.json has no "content": { "language": ... }');
+};
 const isZipFile = (p) => /\.zip$/i.test(p) && fs.existsSync(p) && fs.statSync(p).isFile();
 
 async function cmdCheck(a) {
@@ -105,7 +121,10 @@ async function cmdCheck(a) {
   try {
     const why = isZipFile(dir) ? '' : notAModFolder(dir);
     if (why) throw usage(why);
-    r = await checkFolder(dir, { lua: !a.flags['no-lua'] });
+    /* the game's own text, from developer mode's Export button */
+    const template = templateFlag(a, dir);
+    r = await checkFolder(dir, { lua: !a.flags['no-lua'], template });
+    onlyLanguage(r, template);
   } catch (e) {
     /* --json promises JSON on stdout, even for a folder that is not there */
     if (!a.flags.json) throw e;
@@ -114,7 +133,7 @@ async function cmdCheck(a) {
   }
   if (a.flags.json) {
     console.log(JSON.stringify({ ok: r.ok, problems: r.problems, warnings: r.warnings, left_out: r.leftOut,
-      content_sha: r.result ? r.result.contentSha : null }, null, 2));
+      content_sha: r.result ? r.result.contentSha : null, ...(r.language ? { language: r.language } : {}) }, null, 2));
     return r.ok ? 0 : 1;
   }
   const report = formatReport(r, { verbose: !!a.flags.verbose });
@@ -155,7 +174,9 @@ async function cmdPack(a) {
   if (isZipFile(dir)) throw usage(`${path.basename(dir)} is already a ZIP.`);
   const why = notAModFolder(dir);
   if (why) throw usage(why);
-  const r = await checkFolder(dir, { lua: !a.flags['no-lua'] });
+  const template = templateFlag(a, dir);
+  const r = await checkFolder(dir, { lua: !a.flags['no-lua'], template, packing: true });
+  onlyLanguage(r, template);
   if (!r.ok) {
     console.error(formatReport(r));
     /* Every problem is a guess of the script scan: the game and the

@@ -41,6 +41,11 @@ test('a package carries no release list, no path into the game\'s source and no 
   assert.match(pkg.repository.url, /^git\+https:\/\/github\.com\/[A-Za-z0-9-]+\/playac-mods\.git$/);
   assert.equal(pkg.repository.directory, 'cli');
   assert.equal(pkg.bin['playac-mod'], 'bin/playac-mod.mjs');
+  /* the language starter kit, whose list of pictures is cut to what check
+   * reads. lang-lint.test.mjs starts a pack from it, in the public copy too */
+  assert.deepEqual(files['vendor/language-kit/cyrillic/font.png'], fs.readFileSync(path.join(CHECKOUT.languageKit, 'cyrillic/font.png')));
+  assert.ok(files['vendor/language-kit/cyrillic/language.json']);
+  assert.deepEqual(Object.keys(JSON.parse(files['vendor/language-kit/textures.json']).textures[0]), ['symbol', 'width', 'height']);
   for (const [rel, body] of Object.entries(files)) {
     if (!/\.(mjs|js|json|md|yml|lua|txt)$/.test(rel) && !/LICENSE$/.test(rel)) continue;
     const text = body.toString('utf8');

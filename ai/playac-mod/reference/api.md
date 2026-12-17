@@ -2,7 +2,7 @@
 
 Generated from https://playaconline.com/schemas/api.json, the mod API spec. Do not edit by hand.
 
-This game reads mod API level 1, at minor version 1.2 (a minor version only adds names, so a mod made for 1.0 still says 1). Put `"api": 1` in mod.json: a mod.json without "api" is refused.
+This game reads mod API level 1, at minor version 1.3 (a minor version only adds names, so a mod made for 1.0 still says 1). Put `"api": 1` in mod.json: a mod.json without "api" is refused.
 
 Versioning: A level is read for at least 12 months after the next level ships. A deprecated name keeps working for at least two more levels and at least 90 days, whichever is later.
 
@@ -22,9 +22,9 @@ Versioning: A level is read for at least 12 months after the next level ships. A
 | `description` | no | Optional text of at most 500 characters. null is refused. Leave the key out instead. since api 1 | `"The flower shop becomes a tea stall in the evening."` |
 | `tags` | no | Optional. The mod list's filters: at most 5 different tags from a fixed list, lower case. Players filter the mod list by them. The game never reads them. Anything else is refused (manifest-tags). since api 1 | `["textures","seasonal"]` |
 | `scope` | yes | client is a Just you mod, which only you see. world is a World mod, which changes what a visitor to your town would see. Only a World mod may hold a shop (content.shops) or a calendar file with a board notice. A friend visit needs the same World mods that count (see visit_scope) on both sides. since api 1 | `"client"` |
-| `content` | no | What the mod adds, each a path inside the mod: textures, textures_hd, messages, shops, items, letters, calendar, talk, buildings and villagers. Anything else is refused. textures and textures_hd name a folder, and every other key names one file. Every text shows as written. since api 1 | `{"messages":"messages.json"}` |
+| `content` | no | What the mod adds, each a path inside the mod: textures, textures_hd, messages, shops, items, letters, calendar, talk, buildings, villagers and language. Anything else is refused. textures, textures_hd and language name a folder, and every other key names one file. Every text shows as written. since api 1 | `{"messages":"messages.json"}` |
 | `scripts` | no | A Lua script and the events it listens to. events may list data_migrated only with a data_version. since api 1 | `{"main":"main.lua","events":["villager_talked","day_started"]}` |
-| `permissions` | no | The commands the mod's script may queue, each once. The game refuses any command the list leaves out. The Mods tab and the moderators' review show what the list lets the mod do. take_item and take_bells let the mod ask the player for items or Bells. The game itself shows the question with the true item and amount, and nothing is taken unless the player says yes. save lets the mod save the town where the player could save at Gyroid. play_sound lets the mod play the game's own sound effects, heard only by its own player. set_weather sets the town's weather for the day, and set_shop_goods and set_shop_open change a shop for the day. The three need scope world. set_hat and set_shirt change only how the player's hat or shirt looks on their own screen and work in any mod. react plays one of the reactions on the player's own character and works in any mod. The interior commands script a mod building's keeper and room: sell and close_building need scope world; seat_player, set_camera, keeper_say, show_picker and set_look change only the player and their own screen. Needs scripts. since api 1 | `["send_letter"]` |
+| `permissions` | no | The commands the mod's script may queue, each once. The game refuses any command the list leaves out. The Mods tab and the moderators' review show what the list lets the mod do. take_item and take_bells let the mod ask the player for items or Bells. The game itself shows the question with the true item and amount, and nothing is taken unless the player says yes. save lets the mod save the town where the player could save at Gyroid. play_sound lets the mod play the game's own sound effects, heard only by its own player. set_weather sets the town's weather for the day, and set_shop_goods and set_shop_open change a shop for the day. The three need scope world. set_hat and set_shirt change only how the player's hat or shirt looks on their own screen and work in any mod. react plays one of the reactions on the player's own character and works in any mod. hold_tool takes a tool from the player's own pockets into their hand, or puts it away, and works in any mod. The interior commands script a mod building's keeper and room: sell and close_building need scope world; seat_player, set_camera, keeper_say, show_picker and set_look change only the player and their own screen. Needs scripts. since api 1 | `["send_letter"]` |
 | `exports` | no | A library's remote functions by name, each with a one-line description. These are what other mods may remote.call. At most 32 names, each 1 to 32 of a-z 0-9 _. Each description is 1 to 120 characters on one line. When exports is declared, the game lets remote.add offer only these names. The Mod log says when a listed name was never offered. Needs scripts. since api 1 | `{"count_pieces":"How many workshop pieces the player bought, as a whole number."}` |
 | `assets_original` | yes | Must be true. It is your promise that the mod holds only work its authors made, never files taken from the game. since api 1 | `true` |
 | `renames` | no | Maps an old full item id of this mod to the full id of an item in this mod's items file. At most 64. Needs content.items. Each rename runs once per save, and mod-items.json records it. A renamed item already in a house therefore keeps working. since api 1 | `{"yourname.tea-stall:old-cup":"yourname.tea-stall:cup"}` |
@@ -48,13 +48,13 @@ Reserved keys, refused: `game`, `save`. Top-level keys reserved for planned feat
 - scripts.events may list data_migrated only with a data_version.
 - A mod id may be in only one of depends, optional_depends and conflicts. None of them may name the mod itself.
 - A World mod that declares world settings adds a hash of their values to its entry in the list of mods a friend visit compares. The entry gains +<sha256 of "name=value\n" per world setting, sorted>. The visit's list of mods carries that hash and the values too, so two towns on one mod with different settings are told "same mod, different settings". A setting whose scope is client is not in the hash, and its value is never in the list. A mod with only client settings adds no hash. A mod with no client setting hashes as it did before scopes existed.
-- Which mods a friend visit compares. A Just you mod never counts. A World mod counts if its content has textures, textures_hd, shops, items, buildings or villagers (visit_scope_content), if its permissions name set_shop_goods or set_shop_open (they change a shop), or if its permissions are not a list of strings. Every other World mod does not count. That covers a mod with only lines, letters, calendar days or talk pools. No command makes a mod count. send_letter, give_item, take_item, take_bells, save and set_weather are refused on a visit, show_line, ask and play_sound reach only their own player, set_hat and set_shirt change only how the player's hat or shirt looks on their own screen, and react moves only the player's own character, and seat_player, set_camera, keeper_say, show_picker and set_look change only the player and their own screen. A visitor sees the host's weather through the game itself, with or without the mod that set it. Only mods that count must match between the two towns. An optional dependency is a mod like any other here. When it is a World mod that counts, it is in the list, and installing it changes what a visit compares.
+- Which mods a friend visit compares. A Just you mod never counts. A World mod counts if its content has textures, textures_hd, shops, items, buildings or villagers (visit_scope_content), if its permissions name set_shop_goods or set_shop_open (they change a shop), or if its permissions are not a list of strings. Every other World mod does not count. That covers a mod with only lines, letters, calendar days or talk pools. No command makes a mod count. send_letter, give_item, take_item, take_bells, save and set_weather are refused on a visit, show_line, ask and play_sound reach only their own player, set_hat and set_shirt change only how the player's hat or shirt looks on their own screen, react moves only the player's own character, hold_tool moves a tool between the player's own pockets and hand, and seat_player, set_camera, keeper_say, show_picker and set_look change only the player and their own screen. A visitor sees the host's weather through the game itself, with or without the mod that set it. Only mods that count must match between the two towns. An optional dependency is a mod like any other here. When it is a World mod that counts, it is in the list, and installing it changes what a visit compares.
 - The content keys that make a World mod count for visits, whatever its permissions. They are what a visitor must draw or meet in the town.
 - What needs scope world, because it changes the town a visitor sees: a shops file (content.shops), a buildings file (content.buildings), a villagers file (content.villagers), a calendar file with a board notice, and the permissions set_weather, set_shop_goods, set_shop_open, sell and close_building. Everything else may be client (only you see it) or world.
 - When two mods change the same thing, the last in load order wins it whole. For a shop that is per shop id: the later mod's blocks are that shop, and the earlier mod's change to it is not used. Two mods that change different shops both apply. The earlier mod's row in the Mods tab names the shop and the mod that has it. Inside the mod that has a shop, all its blocks for it apply. For a texture, the kind of file comes first. A file for one exact palette (tex1_..._<tlut>_<fmt>) beats any mod's every-palette file (tex1_..._$_<fmt>) for the same texture, whatever the order. Between two files of the same kind, the later mod's is drawn. A mod's texture of either kind beats the HD pack's.
 - A villager's talk has five places for a mod's words: before, hello, topic, after and conversation. Each takes one line per talk, and every line names its place. Every mod's villager_talked handler runs, in load order, and the first line a handler returns for a place takes it. A conversation takes the whole talk, so it needs every place free; once one is taken, the event stops. Lines a script did not take a place with come from talk files, which are not first-wins: every mod's fitting pools of that place are put together and one line is picked from all of them, fresh on every talk.
 - Developer mode reloads these while you play, with no restart: the content files named here, any .lua script ("scripts") and the files under content.textures and content.textures_hd (the second only while an HD pack is on). Developer mode means a mod loaded from a folder or from playac-mod dev. Each value is a content key, or "scripts".
-- Developer mode loads a change to these only when the game restarts: mod.json and the content files named here. mod.json is read once at start, and so is a file added or removed. The buildings and villagers files are read once too: the game gives out building slots and villager ids at start. Each value is "mod.json" or a content key.
+- Developer mode loads a change to these only when the game restarts: mod.json and the content files named here. mod.json is read once at start, and so is a file added or removed. The buildings and villagers files are read once too: the game gives out building slots and villager ids at start. So is a language folder: the game builds its text archives once, at start. Each value is "mod.json" or a content key.
 - Visiting with the host's mods. When every World mod of the host that counts is a reviewed version from the mod list, a visitor can load them for that visit only, after agreeing. They run with the host's world settings. Each mod's world values travel with the visit, are checked against what its mod.json allows, and are never kept on the visitor's game. A text setting the host changed from its default must pass the site's word checks (no rude words, contact details or risky phrases). If it does not, the visit is refused instead of lent. A client setting is the visitor's own. It keeps the value the visitor set on their installed copy of the mod, and it is the default when the visitor does not have the mod. Nothing is installed. The game restarts with the lent mods, and their scripts start with an empty store that is never saved. A lent mod acts only in the host's town. At home, in the restart before the trip and the one after it, its shop, Nook goods, board notices, items, renames and commands do nothing. It therefore never changes the visitor's own town or save. A mod installed from a file cannot be lent. Nothing is lent while mods are switched off for everyone. A set that would not load whole on the visitor's game, in the host's order, with the visitor's own Just you mods and under the same limits, is refused before the restart.
 - The City's own mod set is a short list chosen by the site and changed only with a release. A City mod may hold only textures and messages. It has no shops, no scripts and no permissions.
 - A calendar file with a board notice requires scope world. The board is the town's, and a visitor reads it.
@@ -64,7 +64,7 @@ Reserved keys, refused: `game`, `save`. Top-level keys reserved for planned feat
 - exports requires scripts, because only a script offers functions.
 - Nothing of a mod runs outside the player's own game. At the title screen, at player select and in the intro no event fires, no timer fires, no command is applied, no calendar letter goes out and no town data is loaded, so data_migrated does not run there either. The title screen plays a demo in the player's own save with the clock set to a date in 2001. A script never sees that date. Whatever was waiting keeps waiting and carries on when play starts: a timer that came due fires then, and a command queued before a save and quit is applied then. The one part of a script that runs outside the game is its main chunk, at start, before a town loads.
 - An event handler never changes the game. Each cmd.* call queues a command. The game applies the queue at one point in each frame: at the end of the game's update, after the world moves and before that frame is drawn. It applies commands only while the player is free, which means not in a talk, menu, cutscene, door or scene change. A sound (play_sound) is the one exception: it changes nothing, so it plays at the next point in a frame wherever the player is, and never waits behind a line. A command's result comes back as a command_finished event to the mod that queued it.
-- Every command but set_hat, set_shirt and react is refused in The City. On a visit to a friend's town, send_letter, give_item, take_item, take_bells, save, set_weather and close_building are refused, because only the town owner's game changes a town, its weather, its buildings or a player's save. show_line, ask, play_sound, set_hat, set_shirt and react still run, for the visitor only, and so do the interior commands sell (the visitor pays from their own wallet into their own pockets), seat_player, set_camera, keeper_say, show_picker and set_look, which change only the visitor and their own screen. set_hat, set_shirt and react change only the player's own character and nothing saved.
+- Every command but set_hat, set_shirt and react is refused in The City. On a visit to a friend's town, send_letter, give_item, take_item, take_bells, save, set_weather and close_building are refused, because only the town owner's game changes a town, its weather, its buildings or a player's save. show_line, ask, play_sound, set_hat, set_shirt, react and hold_tool still run, for the visitor only, and so do the interior commands sell (the visitor pays from their own wallet into their own pockets), seat_player, set_camera, keeper_say, show_picker and set_look, which change only the visitor and their own screen. set_hat, set_shirt and react change only the player's own character and nothing saved.
 - A letter's present and a given item follow the shop's item rules: no money, turnips, tickets, grab bags, fossils or reserve ids. give_item also takes this mod's own new item by its full id. Full pockets refuse a mod item, because a letter cannot carry its identity. A plain item comes by letter instead.
 - In Lua an id is always a number, never a hex string. That holds for an item, a villager and a scene. JSON data files write an item as a string, "0x2800". The commands take an item as a number, as "0x2800", or as the mod's own "author.mod:thing".
 - A setting is world or client. A world setting is part of the town. A friend visit compares it, and a visitor lent the mod runs the host's value. A client setting is the player's own. It is never compared and never sent, and on a visit each player runs their own value. A client setting may decide only what its own player sees or hears: a line, a question, a display choice. It may not decide what the town gets or gives up. The game checks this where it can. In an event that read a client setting with settings.get, a command that changes the town is refused with the code command-client-setting. Those commands are the values of this rule. The check covers one event. A value kept in a variable, in store or in a timer's data and used in a later event is not caught, and neither is a value passed through remote.call. timer.after is not refused after a client setting was read, because a timer that only shows its player a line later is a proper use. Those cases are the modder's to avoid. Their failure is silent: the host's town gets what the host's value says, while a visitor's copy of the mod runs the visitor's value and can show a line that does not match.
@@ -73,6 +73,18 @@ Reserved keys, refused: `game`, `save`. Top-level keys reserved for planned feat
 - content.buildings and content.villagers require scope world, and a mod id of at most 40 characters (defs.mod_id_bytes).
 - A building kind or a villager is named by its key, <mod id>:<name>, which is what the save holds. The name is lowercase letters, digits and dashes, starting with a letter or digit, at most 23 characters, unique in its file. Renaming one is removing it and adding another: a town that held the old key keeps it, unused, until the mod with that key is back.
 - The game holds 32 building kinds and 17 mod villagers across every enabled mod. Two of the building kinds are the shops built into the game, which load first, so players' mods share 30. A town stands at most 30 buildings, one per acre. They are given out in load order: a kind or villager past the last is left out, named on its mod's row, and a town that holds it keeps it, unused.
+- A mod with content.language is a language pack. It needs scope client (it changes only the player's own screen and never counts for visits), and it may carry only textures and textures_hd beside it: no other content key and no scripts. At most one language pack runs: the game takes the first one switched on in load order and skips any other, saying why on its row.
+- A language pack holds the game's own text, translated, so the site never stores or serves its files. The mod list refuses an upload that names content.language, by any route. Its author keeps it on GitHub, and a player installs it from a file or a GitHub link, which the player's browser fetches from GitHub itself. Account sync remembers it as a file install, without its files, and a visit never lends one.
+- The files a language folder may hold, and nothing else: language.json (required), the font PNG it names, ui.json (menus, warnings and labels), rewrites.json (word rules for the disc's own text), and the text sets, each optional.
+- How a language pack's text is written. UTF-8, one character to one font byte. A line break is \n. A glyph of language.json is drawn by its cell, before anything else. Otherwise a character is drawn only if the font draws it as itself: printable ASCII but $ * ^ | \ ` [ ] { }, the font's own # + / ; and ~, and the letters of font_characters. Any other character is refused, never replaced with ?, so a translator sees it. {NAME} or {NAME xx xx} is a control code by its name in language_tokens, with exactly that many argument bytes in two-digit hex, either case. {cell N} is the font cell N (0 to 255, never 127, 128 or 205). {CASE form}, {GENDER who a|b} and {PLURAL slot a|b} are the grammar codes of rule language_grammar. Any other { or } is refused. A key is an entry number in decimal with no leading zeros, and in item.json the item number as 4 lowercase hex digits. A key the file leaves out keeps the disc's text. Each entry, encoded, must fit its set's limit (language.<set>_bytes). Only the game knows how many entries a set has: it skips an index past the end, and says so in the mod log.
+- The control codes a language pack's text may name, read from the game's own font code: each name, its code and how many argument bytes it takes. A token {NAME xx ...} encodes as 0x7F, the code, then the arguments. "insert" is the most bytes a name, number or letter put in by the code can add to a message beside the code itself: a message.json entry that could pass language.message_bytes that way keeps the game's own text, unless the game's own entry is as long.
+- Grammar codes a language pack's text may use, read by the game, never by a disc without a pack. {CASE form} picks the form of the next inserted name: forms lists them, and an item or villager name gives them as an object (rule language_names); a missing form is the nom. {GENDER who masc|fem} or {GENDER who masc|fem|neut} picks text by gender: who is the player, the villager talking, or an inserted string (its name's "gender"). {PLURAL slot form|form...} picks text by the number in a string slot, with the plural forms of the pack's locale in plurals (CLDR order: zero one two few many other, only those the locale uses; a locale not listed has one|other). Text inside the choices follows rule language_text, with no CASE, GENDER or PLURAL inside and no code that rule language_steering lists. Encoded, CASE is 3 bytes and GENDER or PLURAL 4 bytes plus each choice and a byte for its length: the whole code counts against the cap. item.json, npc_name.json and ui.json take none of these, and no control code at all.
+- The control codes that steer the game rather than shape the text: the end of the message, cancel, demo orders, a choice and its strings, the next message, the player's destiny, the speaker's mood, the music, the pocket, the GBA check, and the pair that stops the player from hurrying the text. Read from the game. A translated entry must hold the same steering codes, with the same argument bytes and in the same order, as the disc's entry it replaces: the game compares them and skips an entry that differs, keeping the disc's text. No GENDER or PLURAL form may hold one, since only one form runs, nor a code that ends or waits for a page (breaks): the game shortens some messages at their first {BUTTON}. values and breaks list them by their name in language_tokens.
+- An item.json or npc_name.json value is text, or an object of the name's forms for {CASE}: nom (required) and any of the forms of rule language_grammar, each text with no control code, and optionally "gender" (m, f or n) for {GENDER}. Each form must fit the set's cap on its own.
+- What each text set takes, as the game reads it. "sets": each set's entry count (a key must be below it) and which control codes its reader handles: all (message), letter (the letter and board readers: the codes of code_classes.letter), choice (the choice list: code_classes.choice) or none (plain text: string, npc_name, item). The grammar codes are allowed wherever any code is. A code outside its set's class is refused, since that reader never stops on a code it has no handler for. "item_ranges": the item numbers that name a record, [first, last, step]; an item.json key must be one. "aram": the bytes the two text archives share on the US disc (budget_us) and what the disc's own text uses (text_us), for a size estimate. "locked": the messages the game shows without taking A until the text is at its {CONTINUE}; a code of locked.codes there would wait for ever, so it is refused. Each set's longest entry is language.<set>_bytes. Read from the game itself.
+- rewrites.json: word rules the game applies to the disc's own text when it starts, so a pack can change how everyone talks without holding a line of the game's script. "rules" is a list. At each place in an entry the first rule that matches and fits is used, and its text is not read again by another rule. "match" and "with" are plain text in the font, with no {CODE} and no line break. "whole_word": true matches only where no letter or digit stands on either side. "case": "keep" matches any case and writes "with" in the case it found: You gives Ye, YOU gives YE. Without it the case must be the same. A rule sees only the letters between two control codes, and never changes a code. It does not apply where its text would pass the entry's limit (with the names the game puts in), or make a line wider than its window or than the disc had it. A message whose rewritten page would pass the letters the talk window draws at once keeps the disc's text whole, unless the disc's own page is as long. "line_end" is a list of texts put before the . ! or ? that ends an entry's last sentence, in message.json, mail.json and mailc.json: entry n takes the text n modulo the list's length, so it is the same every time, and an empty text adds nothing. Rules apply to dialogue, letters, choices and strings, where a string is never made longer. They never apply to villager or item names, or to ui.json. An entry a set file gives is the pack's own and is not rewritten.
+- ui.json: the strings built into the game's code (menus, warnings, labels, the port's own menus). The key set is closed: a key is one of "keys", <object>/<symbol> as the game names it (m_warning_ovl.o/wr_You_cant_hold), <object>/<symbol>/<row> for one row of a list, or pc/<file>/<id> for the port's own menus, and developer mode's export writes every one with its current text. A value is one line of plain letters in the text grammar: no control or grammar code and no \n, {cell N} allowed but not {cell 0} in a pc/ key. Encoded, it must fit its key's cap in "keys", never over language.ui_bytes. "keys" is read from the game's registry of these strings.
+- A language pack's textures folder may name a picture by its symbol in the game instead of its Dolphin hash name: sym/<symbol>.png, so one pack fits every disc revision. A symbol is letters, digits and underscores, not starting with a digit. Which symbols the game draws only the game knows: a name it does not have is left out at boot, and the mod log says so. The text textures worth redrawing are listed in the language kit's textures.json.
 
 ## Files
 
@@ -393,7 +405,7 @@ Schema:
           "base": {
             "type": "string",
             "pattern": "^0x[0-9a-fA-F]{4}$",
-            "description": "A south-facing furniture id: 0x1000 to 0x1FFC or 0x3000 to 0x33C4, a multiple of 4."
+            "description": "A south-facing furniture id: 0x1000 to 0x1FFC or 0x3000 to 0x33C0, a multiple of 4."
           },
           "price": {
             "type": "integer",
@@ -1523,6 +1535,290 @@ Schema:
 }
 ```
 
+### language (`content.language`)
+
+A language pack: the game's own text in another language, and the font cells it needs. The folder holds language.json, optionally the font PNG it names, and any of the text sets: message.json (dialogue), string.json, select.json, super.json, superz.json, ps.json, psz.json, mail.json, maila.json, mailb.json, mailc.json, npc_name.json (villager names) and item.json (item names). rewrites.json, if present, gives word rules for the entries no set file names. Any other file is refused. A text set maps entry numbers to text, and a number the set leaves out keeps the disc's text. Developer mode exports the player's own disc text as a complete folder to start from. Needs scope client, and the site never hosts one. (since api 1)
+
+### language-json (`content.language`)
+
+What the language is and the font cells it adds. glyphs maps one character to a font cell: no two glyphs share a cell. font names the whole font atlas, a PNG beside language.json: a 16 by 16 grid of 12 by 16 cells, 192 by 256 pixels or 2 or 4 times that, the glyphs drawn in its alpha. Cell n is row n / 16, column n % 16. (since api 1)
+
+Schema:
+
+```json
+{
+  "type": "object",
+  "required": [
+    "locale",
+    "name"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+      "description": "The language code, like ru or pt-BR."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "The language's own name for itself, 1 to 40 characters."
+    },
+    "font": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.png$",
+      "description": "Optional. The font atlas, a .png file in the language folder."
+    },
+    "glyphs": {
+      "type": "object",
+      "maxProperties": 160,
+      "description": "At most 160 glyphs. A key is one character, not ASCII and not a control character.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "cell"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "cell": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 255,
+            "not": {
+              "enum": [
+                127,
+                128,
+                205
+              ],
+              "description": "cells 127, 128 and 205 are the escapes and the line break"
+            },
+            "description": "The font cell, 1 to 255, never 127, 128 or 205."
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "Optional. How far the glyph advances, in pixels. Default: the game's width for that cell."
+          },
+          "upper": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1,
+            "description": "Optional. The capital the game's CAPITAL_LETTER code turns this letter into: a glyph key or a character the font draws."
+          },
+          "fallback": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3,
+            "description": "Optional. 1 to 3 characters the font draws on its own, shown for this glyph by a game without the pack (a friend's, in a visit). Default: the letter, digit or sign that cell has in the game's font, or ? when it has none."
+          }
+        }
+      }
+    },
+    "keyboard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "description": "Optional. The in-game keyboard's letter pages: lower and upper, each 4 rows, every row text that encodes to exactly 10 keys, each a glyph or a character the font draws (no control code). \"\\n\" is the Enter key: row 3's last key, and nowhere else.",
+      "properties": {
+        "lower": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One row: text that encodes to exactly 10 keys."
+          },
+          "description": "The small letters page, 4 rows."
+        },
+        "upper": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One row: text that encodes to exactly 10 keys."
+          },
+          "description": "The capital letters page, 4 rows."
+        }
+      }
+    }
+  }
+}
+```
+
+### language-text (`content.language`)
+
+One text set of a language pack: message.json, string.json, select.json, super.json, superz.json, ps.json, psz.json, mail.json, maila.json, mailb.json, mailc.json, npc_name.json or item.json. An object of entry number to text. Keys are decimal with no leading zeros, and in item.json the item number as 4 lowercase hex digits. The text follows rule language_text; an item or villager name may be an object of its forms (rule language_names). (since api 1)
+
+Schema:
+
+```json
+{
+  "type": "object",
+  "propertyNames": {
+    "type": "string",
+    "pattern": "^(0|[1-9][0-9]{0,8}|[0-9a-f]{4})$",
+    "description": "The entry number, below the set's count (rule language_set_limits). In item.json the item id as 4 hex digits, inside one of the item records."
+  },
+  "additionalProperties": {
+    "oneOf": [
+      {
+        "type": "string",
+        "description": "The entry's text in the language pack's grammar (rule language_text)."
+      },
+      {
+        "type": "object",
+        "required": [
+          "nom"
+        ],
+        "additionalProperties": false,
+        "description": "item.json and npc_name.json only: the name's forms (rule language_names).",
+        "properties": {
+          "nom": {
+            "type": "string",
+            "description": "The nom form."
+          },
+          "gen": {
+            "type": "string",
+            "description": "The gen form."
+          },
+          "dat": {
+            "type": "string",
+            "description": "The dat form."
+          },
+          "acc": {
+            "type": "string",
+            "description": "The acc form."
+          },
+          "ins": {
+            "type": "string",
+            "description": "The ins form."
+          },
+          "pre": {
+            "type": "string",
+            "description": "The pre form."
+          },
+          "loc": {
+            "type": "string",
+            "description": "The loc form."
+          },
+          "voc": {
+            "type": "string",
+            "description": "The voc form."
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "m",
+              "f",
+              "n"
+            ],
+            "description": "The name's gender, for {GENDER}."
+          }
+        }
+      }
+    ],
+    "description": "One entry, keyed by its number: its text, or in item.json and npc_name.json the name's forms."
+  }
+}
+```
+
+### language-ui (`content.language`)
+
+The strings built into the game's code, by the symbol the game names them with (rule language_ui). (since api 1)
+
+Schema:
+
+```json
+{
+  "type": "object",
+  "propertyNames": {
+    "type": "string",
+    "pattern": "^(?:[A-Za-z0-9_]+\\.o/[A-Za-z_][A-Za-z0-9_]*(?:/(?:0|[1-9][0-9]{0,3}))?|pc/[A-Za-z0-9_]+/[A-Za-z0-9_.-]+)$",
+    "description": "A string the game names: <object>/<symbol>, <object>/<symbol>/<row> or pc/<file>/<id>. Only the keys developer mode's export writes are taken."
+  },
+  "additionalProperties": {
+    "type": "string",
+    "description": "The string, in the language pack's grammar with no control code."
+  }
+}
+```
+
+### language-rewrites (`content.language`)
+
+Word rules for the disc's own text (rule language_rewrites). (since api 1)
+
+Schema:
+
+```json
+{
+  "type": "object",
+  "required": [
+    "rules"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "description": "1 to 256 rules, tried in this order: put a longer phrase before the words in it.",
+      "items": {
+        "type": "object",
+        "required": [
+          "match",
+          "with"
+        ],
+        "additionalProperties": false,
+        "description": "One rule.",
+        "properties": {
+          "match": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "The text to look for: 1 to 40 letters of the font."
+          },
+          "with": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "The text to put there, at most 40 letters. \"\" takes the match out."
+          },
+          "whole_word": {
+            "type": "boolean",
+            "description": "Optional. true: only where no letter or digit stands on either side. Default: false."
+          },
+          "case": {
+            "type": "string",
+            "enum": [
+              "keep"
+            ],
+            "description": "Optional. \"keep\": match any case, and write \"with\" in the case found. Default: the case must be the same."
+          }
+        }
+      }
+    },
+    "line_end": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "Optional. 1 to 16 texts, one of them put before the end of an entry's last sentence. Entry n takes number n modulo the list's length.",
+      "items": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "One text, at most 40 letters. \"\" adds nothing."
+      }
+    }
+  }
+}
+```
+
 ## Lua globals
 
 | name | params | returns | what |
@@ -1534,13 +1830,13 @@ Schema:
 | `store` |  |  | A small saved table per mod, per town. It holds strings, numbers and booleans, up to 8 KB per mod per town. It travels with the town (cloud save, backups, Export with mod data). No town is loaded while the main chunk runs, so get answers nil and set raises an error there. On a visit or in The City it lives in memory only. store.player is this player's part of it. store.client is a separate store per browser. A key cannot start with a control character (a byte under 0x20). Every store.set, store.player.set and store.client.set writes the mod's file in the save folder before it returns. The browser keeps the save folder in IndexedDB at the game's next save sync. That sync happens at a game save, and for the cloud at a mod-data upload at most every 2 minutes. A tab closed before that sync loses the last sets. Daily command counts and the rng counter are written the same way. since api 1 |
 | `settings` |  |  | The mod's settings from mod.json "settings", as the player set them on the Mods tab. They are read when the game starts. since api 1 |
 | `remote` |  |  | Calls between mods. One mod offers named functions and another calls them. Values are deep copies of nil, booleans, numbers, strings and tables of them, within 64 KB, 16 levels, 4096 values and 8 results. The called function runs on the caller's budget and clock, and going over stops the caller. Its commands count toward the caller's per-event limit. Its rng draws from its own counter. A call into a mod that is already running is refused. since api 1 |
-| `cmd` |  |  | The commands, each named in mod.json permissions. Most queue an effect that the game applies at the end of a frame's update, before the frame is drawn: the call returns the command's id, and command_finished says how it ended. The rest are set at the call and return true: set_shop_goods, set_shop_open, set_hat, set_shirt and react, and the interior commands sell, set_camera, set_look and close_building. cmd.show_picker returns its panel's id, and its moves come back as picker_changed. When a command is refused at once, it returns nil, a message and a code (command_codes). In The City every command but set_hat, set_shirt and react is refused at once. On a visit send_letter, give_item, take_item, take_bells, save, set_weather and close_building are refused at once; the rest run, for the visitor only (rule commands_host_only). A command refused at once counts against no daily limit. A command queued at home and applied after the player left comes back as a failed command_finished, and its count is given back. since api 1 |
+| `cmd` |  |  | The commands, each named in mod.json permissions. Most queue an effect that the game applies at the end of a frame's update, before the frame is drawn: the call returns the command's id, and command_finished says how it ended. The rest are set at the call and return true: set_shop_goods, set_shop_open, set_hat, set_shirt, react and hold_tool, and the interior commands sell, set_camera, set_look and close_building. cmd.show_picker returns its panel's id, and its moves come back as picker_changed. When a command is refused at once, it returns nil, a message and a code (command_codes). In The City every command but set_hat, set_shirt and react is refused at once. On a visit send_letter, give_item, take_item, take_bells, save, set_weather and close_building are refused at once; the rest run, for the visitor only (rule commands_host_only). A command refused at once counts against no daily limit. A command queued at home and applied after the player left comes back as a failed command_finished, and its count is given back. since api 1 |
 | `rng` | m: integer\|nil, n: integer\|nil | number\|integer | Seeded random numbers. rng() gives a number in [0,1), rng(n) a whole number 1..n and rng(m, n) a whole number m..n. The seed is the mod, the town, the game day and how many numbers this mod has drawn in this town on this game day. Each call in a day therefore gives another number, and a reload cannot reroll. The count is saved with the town store at the end of a run that drew numbers, and a reload carries on from it. If the tab closes before that write, the same numbers come again, never new ones. A new game day starts the count at 0, and changing the game's clock gives other numbers. The count is kept in memory only away from home, for a lent mod and before a town loads. Inside a remote.call, the called mod draws from its own counter. math.random and math.randomseed are not available. Use rng(). since api 1 |
 | `timer` |  |  | Timers. A script asks to be called later, and the game sends it a timer_fired event. Time is counted on the game's clock in whole game minutes, so a timer keeps counting while the game is closed and fires at the first chance after it is due. A timer never fires at the title screen or at player select. It fires once play has started (the rule own_game_only). Timers belong to the town. They are kept in this mod's town store, count toward its store.bytes and survive a save and a reload. On a visit, in The City and for a lent mod they live in memory only and are gone when the town changes. Scene changes do not touch them. A mod may have timers.per_mod waiting in one town. since api 1 |
 
 - `game.time`(): The game's clock now.
 - `game.day_number`(): The game clock's day as one whole number: days since 2000-01-01. It goes up by one each game day, so it tells one day from the next without date maths.
-- `game.pockets`(): The items the player holds, in slot order: { { slot, item, mod_item }, ... }. Only held items are listed, so an empty slot has no entry. Returns {} when the pockets are empty or before a town is loaded.
+- `game.pockets`(): The items the player holds, in slot order: { { slot, item, mod_item, tool }, ... }. Only held items are listed, so an empty slot has no entry. Returns {} when the pockets are empty or before a town is loaded.
 - `game.bells`(): The wallet, or nil before a town is loaded.
 - `game.town`(): The town: { name, id, year, month, day, hour, minute, weekday, season }, or nil before a town is loaded. season is spring, summer, fall or winter, the word talk pools and shops use.
 - `game.villagers`(): The town's villagers: { { id, name, species, personality, key }, ... }. Returns {} before a town is loaded.
@@ -1577,6 +1873,7 @@ Schema:
 - `cmd.set_hat`(picture: string|nil): Puts a picture from the mod's own files on the hat of the player playing this game, in place of the design or the shirt the hat wears. nil takes it off. It is set at the call, with no queue, no daily cap and no command_finished, and shows from the next frame. The picture is the path of a PNG inside the mod, like "hats/stripes.png": exactly 32 x 32 pixels, every pixel opaque, at most 16 colours, as an Able Sisters design. Keep it outside the mod's textures folder. A mod's hat beats a design on the hat. When two mods set one, the mod later in the load order wins. The hat is this player's own, by who they are and their home town, so a hat set at home stays on when they visit a friend or go to The City. Only this player's own screen draws it: friends on a visit and players in The City see the hat as the game would draw it. Nothing is saved: the hat is gone when the game restarts. A reload of the mod's script in developer mode keeps it. Keep the player's pick in store.player and set it again from scene_entered. Away from home store.player starts empty, so set the hat only when the store holds a pick: a nil there is no reason to take it off. It changes only how the player looks, so it works in a Just you mod, on a visit and in The City.
 - `cmd.set_shirt`(picture: string|nil): Puts a picture from the mod's own files on the shirt of the player playing this game, in place of the clothes they wear. nil takes it off. It is set at the call, with no queue, no daily cap and no command_finished, and shows from the next frame. The picture is the path of a PNG inside the mod, like "shirts/stripes.png": exactly 32 x 32 pixels, every pixel opaque, at most 16 colours, as an Able Sisters design, and it wraps the body and the sleeves the way a design does. Keep it outside the mod's textures folder. It beats the clothes the player wears: putting on other clothes changes what is underneath, and the picture stays on top until the mod takes it off. The hat matches the shirt, as in the game, so with no design or mod hat on the hat it wears the picture too. When two mods set one, the mod later in the load order wins. The shirt is this player's own, by who they are and their home town, so a shirt set at home stays on when they visit a friend or go to The City. Only this player's own screen draws it: friends on a visit and players in The City see the clothes the player wears. Nothing is saved: the shirt is gone when the game restarts, and the save keeps the clothes the player wears. A reload of the mod's script in developer mode keeps it. Keep the player's pick in store.player and set it again from scene_entered. Away from home store.player starts empty, so set the shirt only when the store holds a pick: a nil there is no reason to take it off. It changes only how the player looks, so it works in a Just you mod, on a visit and in The City.
 - `cmd.react`(name: string): Plays one of the reactions from the reactions bar on the player's own character: "hooray", "dance", "hug", "thanks", "ouch", "trip", "spin", "hide" or "pose". It is the same reaction the bar plays, so friends on a visit and players in The City see it as they see one from the bar. It is set at the call, with no queue, no daily cap and no command_finished: the game is asked there and then, and the reaction plays from the next frame for at most 1.5 seconds; any move from 0.3 seconds on walks out of it. Only from standing, walking or running, and only while the player is free: refused (command-busy) during a menu, a talk, a message, a door, a cutscene or a scene change, and refused (command-cannot-react) when the game says no, such as while sitting, swinging a tool or holding furniture. One reaction at a time: once one is taken the player is in it, so another call in the same moment, or in a player_acted handler (the player is in the action that just started), is refused with command-busy. React from a later moment, such as a timer. At most commands.reacts_per_minute a minute for each mod (command-minute-cap). It moves only the player's own body and changes nothing saved, so it works in a Just you mod, on a visit and in The City. When it plays, player_acted fires with reacted.
+- `cmd.hold_tool`(tool: string|nil): Takes a tool from the player's own pockets into their hand, or puts the tool in hand away, as the pocket menu's Equip and Put Away do: the tool and the pocket slot trade places, and the player takes it out from the next frame, with its sparkle. tool is one of game.player().tool's words, "axe", "net", "rod", "shovel" or "umbrella", and a golden tool counts as its kind. The first pocket slot holding one is taken; a wrapped present or an item held for a villager's errand never is. nil puts the tool in hand into the first empty pocket. It is true at once when the hand already holds that kind, or nothing for nil. It is set at the call, with no queue, no daily cap and no command_finished. Only when the player could open the pockets now, standing, walking or running: refused (command-busy) during a menu, a talk, a message, a door, a cutscene or a scene change, and while swinging a tool, sitting or carrying something. Refused (command-indoors) where tools stay in the pockets, such as inside a building, (command-not-held) when the pockets hold no such tool, and (command-no-room) for nil with full pockets. The pockets are the player's own and are saved with them, so it works in a Just you mod and on a visit, and like every command it is refused in The City (command-city). A mod lent for a visit may use it only on that visit (command-lent-home).
 - `cmd.sell`(sale: table): The shop's till, inside a talk with a mod building's keeper (keeper_talked, keeper_answered or a furniture_used check). In one go: the player's money is checked, the wallet and Bell bags in the pockets as at every shop; a free pocket is found; the item goes in (a mod item keeps its identity); the Bells are taken, breaking a bag when the wallet is short; then item_bought fires with shop set to the building's key. With no item it is a service, like a haircut: only the Bells. It is set at the call, with no queue, no daily cap and no command_finished, so the handler knows at once which line to say. An item's price may not be below what Nook pays for it (command-price). Needs scope world. A service may also be settled while this mod's own fitting is open (set_look with fitting), the salon's till after the chair. Refused outside those (command-no-talk) and in The City. On a visit the player pays from their own wallet into their own pockets.
 - `cmd.seat_player`(seat: table): Walks the player to the tile in front of the seat at unit (x, z) of this mod building's room, gives them their legs back and sits them down, the way the salon seats a customer. It starts once no talk holds the player. command_finished says via = "seated" once they are settled in the seat, or code command-not-seated when the seat is not there or something took the player away. One seat walk at a time (command-in-use). Only inside a mod building.
 - `cmd.set_camera`(preset: string): Holds a camera shot in this mod building's room until it is changed or the player leaves: chair frames the face of the player (the salon's mirror shot), counter frames the keeper, default gives the room its own camera back. It is set at the call, with no queue, no daily cap and no command_finished. Only this player's screen.
@@ -1605,7 +1902,7 @@ List each event a script handles in mod.json `scripts.events`. Every handler get
 | `letter_read` | { sender?, item?, mod_item?, first_time, letter? } | nil | The player chose Read on a letter. item is the present, nil when the letter carries none. letter names the letters file letter it is, when a mod sent it. since api 1 |
 | `villager_moved_in` | { villager { id, name, species?, personality?, key? } } | nil | A villager with no house was given one. It fires at the game start after a move-in. A brand-new town fires it for its first villagers. since api 1 |
 | `visitor_arrived` | { kind } | nil | A friend is riding into this player's own town. This is a friend visit, on the host's side. kind is "friend". since api 1 |
-| `command_finished` | { id, command, ok, via?, code?, message? } | nil | A command this mod queued was applied or refused. When applied, ok is true and via says how (mailbox, post_office, pockets, mail, shown, taken, saved, set, unchanged, played, seated or said). When refused, ok is false, with a code (command_codes) and a message. Sent only to that mod. The commands set at the call (set_shop_goods, set_shop_open, set_hat, set_shirt, react, sell, set_camera, set_look and close_building) answer at once and never come back here; cmd.show_picker's panel comes back as picker_changed. since api 1 |
+| `command_finished` | { id, command, ok, via?, code?, message? } | nil | A command this mod queued was applied or refused. When applied, ok is true and via says how (mailbox, post_office, pockets, mail, shown, taken, saved, set, unchanged, played, seated or said). When refused, ok is false, with a code (command_codes) and a message. Sent only to that mod. The commands set at the call (set_shop_goods, set_shop_open, set_hat, set_shirt, react, hold_tool, sell, set_camera, set_look and close_building) answer at once and never come back here; cmd.show_picker's panel comes back as picker_changed. since api 1 |
 | `question_answered` | { id, choice?, text? } | nil | The player answered this mod's ask, or closed it. choice counts from 1 and text is the answer picked. Both are nil when the window closed with no pick. Sent only to that mod. since api 1 |
 | `timer_fired` | { id, name, data? } | nil | A timer this mod set with timer.after is due. It fires once, at the end of a frame's update, in whatever scene the player is in, and the timer is gone before the handler runs. It is an event like any other. Its handlers share one instruction budget, it waits for a later frame when the frame's time is spent, and the commands it queues count against the per-event and per-day caps. At most one timer per mod fires in a frame. A timer that came due while the game was closed fires soon after the town loads. Sent only to that mod. since api 1 |
 | `villager_answered` | { villager { id, name, species?, personality?, key? }, choice, text } | string\|table\|nil | The player answered the question this mod's conversation asked (villager_talked returned place = "conversation" with an ask). Sent only to that mod, while the window waits. Return what the villager says next, in the same conversation: a line, or { line, ask } to ask again. Return nil and the talk ends. A reply that is not right is logged and the talk ends. since api 1 |
@@ -1760,6 +2057,16 @@ Plays one of the reactions from the reactions bar on the player's own character:
 
 Returns boolean|nil: true when the game took it. When it is refused: nil, then a message and a code.
 
+### cmd.hold_tool(tool)
+
+Takes a tool from the player's own pockets into their hand, or puts the tool in hand away, as the pocket menu's Equip and Put Away do: the tool and the pocket slot trade places, and the player takes it out from the next frame, with its sparkle. tool is one of game.player().tool's words, "axe", "net", "rod", "shovel" or "umbrella", and a golden tool counts as its kind. The first pocket slot holding one is taken; a wrapped present or an item held for a villager's errand never is. nil puts the tool in hand into the first empty pocket. It is true at once when the hand already holds that kind, or nothing for nil. It is set at the call, with no queue, no daily cap and no command_finished. Only when the player could open the pockets now, standing, walking or running: refused (command-busy) during a menu, a talk, a message, a door, a cutscene or a scene change, and while swinging a tool, sitting or carrying something. Refused (command-indoors) where tools stay in the pockets, such as inside a building, (command-not-held) when the pockets hold no such tool, and (command-no-room) for nil with full pockets. The pockets are the player's own and are saved with them, so it works in a Just you mod and on a visit, and like every command it is refused in The City (command-city). A mod lent for a visit may use it only on that visit (command-lent-home). (since api 1; permission `hold_tool`)
+
+| argument | type | what |
+|---|---|---|
+| `tool` | string\|nil | Which tool: axe, net, rod, shovel or umbrella, or nil to put the tool in hand away. |
+
+Returns boolean|nil: true when it is done, or the hand already held it. When it is refused: nil, then a message and a code.
+
 ### cmd.sell(sale)
 
 The shop's till, inside a talk with a mod building's keeper (keeper_talked, keeper_answered or a furniture_used check). In one go: the player's money is checked, the wallet and Bell bags in the pockets as at every shop; a free pocket is found; the item goes in (a mod item keeps its identity); the Bells are taken, breaking a bag when the wallet is short; then item_bought fires with shop set to the building's key. With no item it is a service, like a haircut: only the Bells. It is set at the call, with no queue, no daily cap and no command_finished, so the handler knows at once which line to say. An item's price may not be below what Nook pays for it (command-price). Needs scope world. A service may also be settled while this mod's own fitting is open (set_look with fitting), the salon's till after the chair. Refused outside those (command-no-talk) and in The City. On a visit the player pays from their own wallet into their own pockets. (since api 1; permission `sell`)
@@ -1845,14 +2152,14 @@ A refusal carries a stable code: the third value `cmd.<name>` returns, and `e.co
 | `command-day-cap` | tomorrow | The per-day limit for this command in this town is used up. |
 | `command-city` | later | Commands are off in The City. |
 | `command-visiting` | later | On a visit, only the town owner's game changes the town. |
-| `command-lent-home` | never | A lent mod acting outside the host's town. It arrives in command_finished, never as the return of a cmd call. |
-| `command-no-room` | later | No room now. The mailbox and the post office are full, or the pockets are full for a mod item. The command still counts against the day's cap, so do not try again in a loop. |
+| `command-lent-home` | never | A lent mod acting outside the host's town. It arrives in command_finished for a queued command. cmd.hold_tool returns it at the call. |
+| `command-no-room` | later | No room now. The mailbox and the post office are full, or the pockets are full for a mod item. The command still counts against the day's cap, so do not try again in a loop. cmd.hold_tool(nil) with full pockets too: it has no cap, and the tool stays in hand. |
 | `command-not-shown` | never | The line or question cannot be drawn in the window, because the text has too many pages. The command still counts against the day's cap. |
-| `command-not-held` | later | A take the player cannot meet. The pockets do not hold that many of the item in plain slots, or the wallet holds fewer Bells. |
+| `command-not-held` | later | A take the player cannot meet. The pockets do not hold that many of the item in plain slots, or the wallet holds fewer Bells. Also cmd.hold_tool when no plain pocket slot holds that tool. |
 | `command-declined` | later | The player said no to a take's question, or closed it with no pick. Nothing was taken. |
 | `command-client-setting` | never | The event read a client setting, and a client setting cannot decide what the town gets or gives up. Make the setting world, or do not read it in an event that sends a letter, gives an item, or takes an item or Bells. |
 | `command-not-ready` | later | A save before the player's save has loaded, or while the page is replacing or restoring the save. |
-| `command-indoors` | later | A save anywhere but the town outdoors: a house, a shop, a museum, the train. Inside a house the furniture still holds the items kept in it, so the game would save the house with its storage empty. |
+| `command-indoors` | later | A save anywhere but the town outdoors: a house, a shop, a museum, the train. Inside a house the furniture still holds the items kept in it, so the game would save the house with its storage empty. Also cmd.hold_tool where tools stay in the pockets, such as inside a building. |
 | `command-picture` | never | cmd.set_hat's or cmd.set_shirt's picture is not in the mod, or is not a 32 x 32 PNG with opaque pixels and at most 16 colours. |
 | `command-busy` | later | The player is not free now: a menu, a talk, a message window, a door, a cutscene, a tool swing or a scene change has them. For cmd.save, also right after the game itself settled this scene for a save that did not finish, until the next change of scene. For cmd.react, also an action they just started (as in a player_acted handler) or a reaction already playing. Try again from a later moment. |
 | `command-dream` | later | A save in a dream town. A dream is never written to the player's save. |
@@ -2079,3 +2386,25 @@ Each mod runs in its own Lua 5.4 state with only these standard libraries. It ta
 | `villagers.house_furniture` | 16 items | Furniture pieces in a villager's house. |
 | `acm.file_bytes` | 1 MB | The largest .acm model file. |
 | `acm.mod_bytes` | 4 MB | All of one mod's .acm model files together. |
+| `language.file_bytes` | 16 MB | The largest JSON file in a language pack's folder: a full message set is several MB. Other JSON files keep their own cap. |
+| `language.glyphs` | 160 glyphs | The most glyphs language.json may name. |
+| `language.name_chars` | 40 characters | The longest language name in language.json. |
+| `language.glyph_width` | 12 pixels | The widest a glyph may advance: one font cell is 12 pixels wide. |
+| `language.fallback_chars` | 3 characters | The longest fallback of a glyph: what another player's game, without the pack, shows for it. |
+| `language.rewrites` | 256 rules | The most rules rewrites.json may list. |
+| `language.rewrite_bytes` | 40 bytes | The longest match, with or line_end text of rewrites.json, a byte a letter. |
+| `language.line_ends` | 16 texts | The most line_end texts rewrites.json may list. |
+| `language.ui_bytes` | 96 bytes | The most any ui.json entry may take in the game's code, whatever its key's own cap (rule language_ui, keys) says. |
+| `language.message_bytes` | 1,536 bytes | The most bytes one entry of message.json may encode to in the game's code. The dialogue, forest_2nd.arc message_data. |
+| `language.string_bytes` | 160 bytes | The most bytes one entry of string.json may encode to in the game's code. Strings. |
+| `language.select_bytes` | 16 bytes | The most bytes one entry of select.json may encode to in the game's code. Choices. |
+| `language.super_bytes` | 25 bytes | The most bytes one entry of super.json may encode to in the game's code. Board and super texts. |
+| `language.superz_bytes` | 27 bytes | The most bytes one entry of superz.json may encode to in the game's code. Short super texts. |
+| `language.ps_bytes` | 32 bytes | The most bytes one entry of ps.json may encode to in the game's code. Letter P.S. lines. |
+| `language.psz_bytes` | 34 bytes | The most bytes one entry of psz.json may encode to in the game's code. Short P.S. lines. |
+| `language.mail_bytes` | 192 bytes | The most bytes one entry of mail.json may encode to in the game's code. Letters. |
+| `language.maila_bytes` | 192 bytes | The most bytes one entry of maila.json may encode to in the game's code. Letters, set a. |
+| `language.mailb_bytes` | 192 bytes | The most bytes one entry of mailb.json may encode to in the game's code. Letters, set b. |
+| `language.mailc_bytes` | 192 bytes | The most bytes one entry of mailc.json may encode to in the game's code. Letters, set c. |
+| `language.npc_name_bytes` | 8 bytes | The most bytes one entry of npc_name.json may encode to in the game's code. Villager names, npc_name_str_table.bin. |
+| `language.item_bytes` | 16 bytes | The most bytes one entry of item.json may encode to in the game's code. Item names, the 16-byte name records. |
