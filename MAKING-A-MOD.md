@@ -123,20 +123,24 @@ A mod that changes the flower shop is a World mod:
   the author names `playaconline`, `official`, `admin` and `example` for
   itself.
 - `content` can hold `textures`, `messages`, `shops`, `items`, `letters`,
-  `calendar` and `talk`, and nothing else. Each names a file
-  that is in the ZIP. `textures` names a folder with at least one file.
+  `calendar`, `talk`, `containers` and `wearables`, and the keys their own
+  sections below name. Each names a file that is in the ZIP. `textures` names a
+  folder with at least one file. `containers` and `wearables` arrived in API
+  1.5: they need playac-mod 1.5.0.
 - `scripts.events`: one or more of `villager_talked`, `day_started`,
   `item_picked_up`, `scene_entered`, `data_migrated`, `hour_changed`,
   `item_bought`, `item_sold`, `fish_caught`, `bug_caught`, `letter_read`,
   `villager_moved_in`, `visitor_arrived`, `command_finished`,
   `question_answered`, `timer_fired`, `villager_answered`, `button_pressed`,
-  `button_released` and `player_acted`, each once. `button_pressed`,
+  `button_released`, `player_acted`, `container_opened` and `container_closed`,
+  and the building events of Inside a building, each once. `button_pressed`,
   `button_released` and `player_acted` arrived in API 1.1: a playac-mod older
-  than 1.1.0 does not know them.
+  than 1.1.0 does not know them. `container_opened` and `container_closed`
+  arrived in API 1.5: they need playac-mod 1.5.0.
 - `permissions` (optional): the commands your script may use, each once, from
   `send_letter`, `give_item`, `show_line`, `ask`, `take_item`,
-  `take_bells`, `save`, `set_weather`, `play_sound`, `set_shop_goods`, `set_shop_open`, `set_hat`, `set_shirt`, `react`, `hold_tool` and `set_back`. `save`, `set_weather`, `play_sound`, `set_hat`, `set_shirt`
-  and `react` arrived in API 1.1: a playac-mod older than 1.1.0 does not know them. `hold_tool` arrived in API 1.3: it needs playac-mod 1.3.0. `set_back` arrived in API 1.4: it needs playac-mod 1.4.0. The game refuses any command the list leaves out. The Mods tab shows players what the list lets
+  `take_bells`, `save`, `set_weather`, `play_sound`, `set_shop_goods`, `set_shop_open`, `set_hat`, `set_shirt`, `react`, `hold_tool`, `set_back` and `open_container`. `save`, `set_weather`, `play_sound`, `set_hat`, `set_shirt`
+  and `react` arrived in API 1.1: a playac-mod older than 1.1.0 does not know them. `hold_tool` arrived in API 1.3: it needs playac-mod 1.3.0. `set_back` and `open_container` arrived in API 1.5: they need playac-mod 1.5.0. The game refuses any command the list leaves out. The Mods tab shows players what the list lets
   your mod do. A mod with `permissions` needs `scripts`. Without `permissions`
   your script can change nothing.
 - `$schema` (optional): add
@@ -628,6 +632,9 @@ of a real piece of furniture, its `base`. `mod.json` names the file:
     pieces that can be a base. The Mods tab names a refused one.
 - `price`: optional, 1 to 99999 Bells. A shop asks it when the good sets no
   price.
+- `container`: optional, the name of a container in your containers file
+  whose `owner` is `"piece"` (API 1.5). Every piece of the item then holds
+  things of its own: see Containers.
 
 Players get an item in two ways. Your block for the flower shop or Nook's
 store sells it by its full id (see Shops). Or your script gives it with `cmd.give_item`.
@@ -657,6 +664,79 @@ per save:
 
 Both ids must start with this mod's id. The new id must be one of this mod's
 items. A mod cannot rename another mod's items.
+
+## Containers
+
+A mod can give the player places to keep items, like a dresser's drawers (API
+1.5, playac-mod 1.5.0). A container opens in the game's own storage window with
+your title on it, and the player moves items between the pockets and the
+container as with a dresser. The game keeps what is inside in the home save.
+`mod.json` names the file: `"content": { "containers": "containers.json" }`.
+
+```json
+{
+  "containers": {
+    "pack": { "owner": "player", "slots": 45, "title": "Saharah's Pack" },
+    "chest": { "owner": "piece", "slots": 30, "title": "Toy Chest", "open": ["placed", "pocket"] }
+  }
+}
+```
+
+- A file holds 1 to 4 containers. The key (`pack`) is the name a script uses:
+  1 to 32 of a-z, 0-9 and `-`, starting with a letter or digit. With the mod
+  id it is the container's key in the save, `you.my-mod:pack`. Renaming one is
+  removing it and adding another: the save keeps what the old one held,
+  unused, until a mod with that key is back.
+- `owner`: `"player"`, each player of the town has their own, or `"piece"`, a
+  furniture piece of the mod holds it (below).
+- `slots`: 1 to 120. The window shows 15 at a time, with pages for the rest.
+  Raising it later keeps what the container holds, and lowering it never cuts
+  a filled slot off.
+- `title`: the name on the window, 1 to 16 characters of plain ASCII.
+- `open`: only for a piece, see below.
+- A container takes anything the pockets hold, letters too, except another
+  container, a piece of one, or storage furniture. A wrapped present stays
+  wrapped.
+- Either scope. A containers file never makes a mod count for visits.
+- Switching the mod off keeps its containers in the save, untouched: switch it
+  on again and every item is where the player left it.
+- The containers file is read once, at start: developer mode needs a restart
+  for a change to it.
+
+A player's container opens when your script calls `cmd.open_container` (see
+Containers under Commands). It goes where the player goes: at home, on the
+home island, on a visit, in The City and in a dream, and what they store away
+comes home with them. A host never needs your mod for it.
+
+With `"owner": "piece"` the container belongs to a furniture piece of the mod,
+the item in your items file whose `"container"` names it:
+
+```json
+{
+  "items": [
+    { "id": "toy-chest", "name": "Toy Chest", "base": "0x1008", "container": "chest" }
+  ]
+}
+```
+
+- Every piece of it has its own items, and they go where the piece goes:
+  placed in a room or outdoors, picked up into the pockets, carried in the
+  hand.
+- `open` says where it opens: `"placed"`, from the front of the piece where it
+  stands in its owner's home, as a dresser does, and `"pocket"`, from **Open**
+  in the piece's menu in the pockets. Left out, both. No script opens it:
+  `cmd.open_container` refuses a piece container's name.
+- An empty piece is a plain piece. Its first item makes its container, its
+  last item out ends it.
+- A piece is a container, so it never goes into another container. Into a
+  dresser it goes only empty.
+- A piece holding things that leaves the player (sold, given to a villager,
+  donated, put in a letter) goes, and what it held goes to its owner's lost and
+  found: the Porter at the train station hands it back, and the player is told
+  where it went. A piece's container never travels: away from home a full piece
+  cannot be put down, and a visitor cannot pick one up from the host's town.
+- `container_opened` and `container_closed` say `owner = "piece"` and go to
+  every script of the piece's mod.
 
 ## Letters
 
@@ -1254,6 +1334,8 @@ strings. A `cmd.*` call takes a number, `"0x2800"` or your mod's own
 | `button_released` | `{ button }`, when the player lets go of one | nothing |
 | `player_acted` | `{ action, item, reaction }`, when you start an action such as shaking a tree (see The player) | nothing |
 | `keeper_talked`, `keeper_answered`, `furniture_used`, `picker_changed` | inside a mod building (see [Inside a building](#inside-a-building)) | see there |
+| `container_opened` | `{ container, owner, instance }`, when the storage window opens on one of your containers (see Containers under Commands) | nothing |
+| `container_closed` | `{ container, owner, instance }`, when the player shuts it | nothing |
 
 No event runs in the title screen demo.
 
@@ -1412,6 +1494,7 @@ end)
 | `game.input()` | the buttons held now and the main stick (see The player's buttons) |
 | `game.weather()` | `{ kind, intensity }`: `kind` is `clear`, `rain` or `snow`, `intensity` is `light`, `normal` or `heavy` (`none` when clear) |
 | `game.place()` | `{ scene, name, island, acre, acre_x, acre_z, unit_x, unit_z }`: where the player is, the acre fields only outdoors |
+| `game.container(name)` | what one of your containers holds: `{ owner, instance, slots, count, items }`, or `nil` before the player's first open (see Containers under Commands) (API 1.5) |
 | `rng()`, `rng(n)`, `rng(m, n)` | random numbers: a fraction from 0 up to 1, a whole number 1 to `n`, or `m` to `n` |
 
 `game.bells()`, `game.town()`, `game.player()`, `game.weather()` and
@@ -1561,11 +1644,12 @@ a cutscene or walking through a door. Each command needs its name in
 | `cmd.play_sound(name)` | Plays one of the game's own sound effects, by its name in `sounds.json`, heard only by this player. See "Sounds" below. |
 | `cmd.set_shop_goods(shop, goods)` | Sets a shop's goods for the rest of the game day, as one more block after your shops.json blocks for it. `goods` is a list of `{ item, price? }`, or `{ goods = <list>, own_goods = false }`. `nil` clears. Needs scope world. |
 | `cmd.set_shop_open(shop, open)` | Opens (`true`) or shuts (`false`) a shop for the rest of the game day, as one more block after your shops.json blocks for it. `nil` clears. Needs scope world. |
-| `cmd.set_hat(picture)` | Puts a 32 x 32 PNG from your mod (at most 16 colours, no see-through pixels) on the player's hat. `nil` takes it off. It stays on the player who set it, at home, on a visit and in The City. Only their own screen draws it and nothing is saved: keep the pick in `store.player` and set it again from `scene_entered` when the store holds one (away from home `store.player` starts empty). |
+| `cmd.set_hat(picture)` | Puts a 32 x 32 PNG from your mod (at most 16 colours, no see-through pixels) on the player's hat. `nil` takes it off. It stays on the player who set it, at home, on a visit and in The City. Nothing is saved: keep the pick in `store.player` and set it again from `scene_entered` when the store holds one (away from home `store.player` starts empty). Only their own screen draws it, unless it is a World mod's picture its wearables file names (see What other players see). |
 | `cmd.set_shirt(picture)` | Puts a 32 x 32 PNG from your mod on the player's shirt, by the same rules as `cmd.set_hat`. `nil` takes it off. It beats the clothes the player wears, and the hat matches it unless the hat has a picture of its own. |
 | `cmd.react(name)` | Plays a reaction from the reactions bar on your own character: `hooray`, `dance`, `hug`, `thanks`, `ouch`, `trip`, `spin`, `hide` or `pose`. Set at the call, returns `true`. Only while you are free and standing, walking or running (`command-busy`, `command-cannot-react`), and at most 10 a minute (`command-minute-cap`). Works on a visit and in The City. |
 | `cmd.hold_tool(tool)` | Takes a tool from your pockets into your hand: `"axe"`, `"net"`, `"rod"`, `"shovel"` or `"umbrella"`, the first of that kind in the pockets. `nil` puts the tool in hand into the first empty pocket. It is the pocket menu's own swap, so the tool in hand goes back to the pockets. Set at the call, returns `true`. Only outdoors (`command-indoors`), while you are free and standing, walking or running (`command-busy`), with that tool in the pockets (`command-not-held`) and, to put one away, an empty pocket (`command-no-room`). Works on a visit, not in The City. A mod lent for a visit may use it only there (`command-lent-home`). API 1.3. |
-| `cmd.set_back(look, design)` | Puts one of the game's own things on the player's back. The one look is `"saharah_pack"`: the sack Saharah carries, in brown leather and without her carpets, its shape drawn from the player's own disc. `design`, 1 to 8, dresses it in one of the player's own Able Sisters designs; left out, it is the leather. `nil` takes it off. The rest is as for `cmd.set_hat`: only their own screen draws it, it stays on during a visit and in The City, and nothing is saved, so keep the pick in `store.player` and set it again from `scene_entered`. API 1.4. |
+| `cmd.set_back(look, design)` | Puts one of the game's own things on the player's back. The one look is `"saharah_pack"`: the sack Saharah carries, in brown leather and without her carpets, its shape drawn from the player's own disc. `design`, 1 to 8, dresses it in one of the player's own Able Sisters designs; left out, it is the leather. `nil` takes it off. The rest is as for `cmd.set_hat`: it stays on during a visit and in The City, and nothing is saved, so keep the pick in `store.player` and set it again from `scene_entered`. In a World mod the players who run your mod see the pack too (see What other players see). API 1.5. |
+| `cmd.open_container(name)` | Opens one of your mod's containers in the game's storage window, once the player is free. `command_finished` says `via = "opened"`, then `container_opened` follows. See "Containers" below. API 1.5. |
 
 Each call returns the command's number (the shop commands, `cmd.set_hat`, `cmd.set_shirt`, `cmd.react`, `cmd.hold_tool`
 and `cmd.set_back` return `true`). When the command is refused it returns
@@ -1576,7 +1660,7 @@ only:
 
 - When it worked: `{ id, command, ok = true, via }`. `via` is `"mailbox"`,
   `"post_office"`, `"pockets"`, `"mail"`, `"shown"`, `"taken"`, `"saved"`,
-  `"set"`, `"unchanged"` or `"played"`.
+  `"set"`, `"unchanged"`, `"played"` or `"opened"`.
 - When it did not: `{ id, command, ok = false, code, message }`.
 
 A `question_answered` event is `{ id, choice, text }`, with `choice` counted
@@ -1608,6 +1692,10 @@ The code says whether to try again:
 | `command-weather` | later | a weather the game would not have today: out of its season, against an event day's weather, or rain on the first day of work |
 | `command-sound-cap` | later | more than 10 sounds from this mod in a minute |
 | `command-no-sound` | later | a sound while an NES game holds the game's sound |
+| `command-no-container` | never | a container name that is not in your containers file, or a piece container's name |
+| `command-not-home` | later | the player's containers are not with them: no town is loaded, or a trip started without them |
+| `command-container-kept` | never | the home save holds its containers in a form this game cannot change (a newer game wrote them): a newer game opens them |
+| `command-container-full` | never | the home save has no room for another container (64 in all, 160 KB together); the player's containers that already exist still open |
 
 Mark a reward as given only when the game says it arrived:
 
@@ -1648,7 +1736,8 @@ end)
   - The counts are kept across a reload.
   - The caps are per town, for every resident together. They are a safety
     limit, not a game rule.
-- In The City every command is refused.
+- In The City every command is refused but `cmd.set_hat`, `cmd.set_shirt`,
+  `cmd.set_back`, `cmd.react` and `cmd.open_container`.
 - On a visit to a friend, a letter, an item, a take, a save or the weather is
   refused, because only the town's owner changes a town or a save. Lines,
   questions and sounds still work.
@@ -1757,6 +1846,95 @@ end)
 - It needs `"scope": "world"`. It is refused on a visit and in The City: a
   visitor sees the host's weather through the game itself, with or without
   your mod, so a mod that only sets the weather never has to match on a visit.
+
+#### Containers
+
+`cmd.open_container("pack")` opens a container of your mod's containers file
+(see Containers) for the player playing now, in the game's storage window with
+its title. It waits until the player is free, then opens: `command_finished`
+says `via = "opened"`, and `container_opened` follows. `container_closed` comes
+when the player shuts it.
+
+```lua
+-- mod.json: "permissions": ["open_container", "show_line"],
+--           "events": ["button_pressed", "container_closed"]
+on("button_pressed", function(e)
+  if e.button == "dpad_down" then
+    local id, msg = cmd.open_container("pack")
+    if not id then cmd.show_line(msg) end
+  end
+end)
+
+on("container_closed", function(e)
+  local c = game.container(e.container)
+  if c then cmd.show_line("Your pack holds " .. c.count .. " of " .. c.slots .. ".") end
+end)
+```
+
+- It needs `"open_container"` in `permissions`, and works in a Just you mod.
+- It works at home, on the home island, and away: on a visit, in The City and
+  in a dream the player's own containers go with them, and what they store
+  there comes home with them. With no town loaded, or on a trip that did not
+  take them, it returns `nil` with `command-not-home`.
+- One container window at a time, whichever mod opened it: a second returns
+  `nil` with `command-in-use`.
+- A name that is not in your containers file, or a piece container's name,
+  returns `nil` with `command-no-container`. A piece's container opens from
+  the piece.
+- The first open makes the player's container, empty. Each player of the town
+  has their own.
+- `game.container("pack")` reads what it holds, with no permission:
+  `{ owner, instance, slots, count, items }`. `items[slot]` is
+  `{ item, cond, mod_item, letter }` for each filled slot, keyed by slot from
+  1, so read it with `pairs`. `cond` is `"normal"`, `"present"` (wrapped) or
+  `"quest"` (a villager's errand item). A letter's slot has `item` 0 and
+  `letter = true`, and its `mod_item` is the letter's present's. It is `nil`
+  before the player's first open. For a piece container it reads the piece
+  open in the window, `nil` when none is.
+- `instance` is the container's number in the home save, 0 for a player's
+  container the save has not written yet. The same piece keeps its number
+  wherever it goes, until its last item comes out.
+- A script never puts an item in or takes one out: the player does.
+- The events come to the mod that opened it, with `e.container` (its name),
+  `e.owner` and `e.instance`. What the player moved is in the container when
+  `container_closed` comes, and the home save keeps it at the next save.
+
+#### What other players see
+
+A hat, a shirt or a pack a mod puts on is the player's own look. Since API 1.5
+a World mod's look is seen by the other players who run the same mod, on a
+visit and in The City. A Just you mod's stays on its own player's screen, and a
+player without your mod sees what the game would draw.
+
+- `cmd.set_back`: in a World mod, players who have your mod see the pack too,
+  in the player's design unless they hide that player's designs ("Show designs
+  from"). Players without your mod, and everyone for a Just you mod, see no
+  pack.
+- `cmd.set_hat` and `cmd.set_shirt`: name the pictures in a wearables file,
+  and point `content` at it: `"wearables": "wearables.json"`.
+
+```json
+{
+  "wearables": {
+    "stripes": "hats/stripes.png",
+    "sailor": "shirts/sailor.png"
+  }
+}
+```
+
+- Each name is lowercase letters, digits and `_`, at most 32 long. Each
+  picture is the kind `cmd.set_hat` takes. At most 16 pictures.
+- Call `cmd.set_hat` or `cmd.set_shirt` with the picture's path as before. When
+  the path is one the file names, other players' games are told your mod and
+  the name, never the picture.
+- A player who has your mod at exactly the same version, a reviewed version
+  from the mod list or the same file installed on both sides, draws the
+  picture from their own copy. Anyone else sees the hat and the clothes the
+  game would draw.
+- A Just you mod's pictures, and a picture the file does not name, stay on the
+  player's own screen.
+- The wearables file is read once, at start: developer mode needs a restart
+  for a change to it.
 
 ### Sounds
 
@@ -1952,7 +2130,7 @@ every change.
 | textures | drawn again from the new files |
 | talk, letters, calendar | read again at once: the next talk, the next letter, the board |
 | items | read again at once (see below) |
-| mod.json (renames too) | restart the game |
+| mod.json (renames too), the containers and wearables files | restart the game |
 
 A changed items file is read again at once:
 

@@ -145,7 +145,7 @@ as text or as bytes, and mods.js, the registry and the engine each read it. Add 
   range API_MIN..API_MAX, today 1..1. Level 1 is the first release whole (the
   API was never public before it). A level only changes for a breaking change.
   Names added with nothing removed or changed are a minor version of the level
-  (api.json `api.minor`, mods.js `API_MINOR`, Go `APIMinor`; today 1.2, and an
+  (api.json `api.minor`, mods.js `API_MINOR`, Go `APIMinor`; today 1.5, and an
   entry's `since_minor`): a mod that uses them still says `"api": 1`, and the
   playac-mod CLI, which knows the API version it was built for, says a name it
   does not know may be newer than the tool. The range is held in four
@@ -194,11 +194,13 @@ as text or as bytes, and mods.js, the registry and the engine each read it. Add 
   `[]` is fine, `null` refused). Only the storefront reads them (mods.js `TAGS`, Go
   `Tags`). `tags` was an unknown key and ignored.
 - `scope`: `"client"` or `"world"`.
-- `content`: optional object; only keys `textures`, `messages`, `shops`, `items`,
-  `letters`, `calendar`, `talk`, `buildings`, `villagers` and `language` (any other key
+- `content`: optional object; only keys `textures`, `textures_hd`, `messages`, `shops`, `items`,
+  `letters`, `calendar`, `talk`, `buildings`, `villagers`, `language`, `containers` and
+  `wearables` (any other key
   refused; acres are NOT supported and are refused; see "Mod items", the
   typed targets and "buildings.json and villagers.json" below; `buildings` and
-  `villagers` arrived in API 1.2, `language` in API 1.3). Each value a
+  `villagers` arrived in API 1.2, `language` in API 1.3, `containers` and `wearables` in
+  API 1.5: "containers.json" and "wearables.json" below). Each value a
   non-empty path string that exists in the ZIP (`textures` names a folder that holds at
   least one file). `content.translations` was dropped before release and is refused
   like any other key the game does not read (`content-unknown`); a `content.messages`
@@ -217,7 +219,9 @@ as text or as bytes, and mods.js, the registry and the engine each read it. Add 
   `data_migrated`, `hour_changed`, `item_bought`, `item_sold`, `fish_caught`,
   `bug_caught`, `letter_read`, `villager_moved_in`, `visitor_arrived`,
   `command_finished`, `question_answered`, `timer_fired`, `villager_answered`,
-  `button_pressed`, `button_released`, `player_acted`: every event api.json lists;
+  `button_pressed`, `button_released`, `player_acted`, `keeper_talked`,
+  `keeper_answered`, `furniture_used`, `picker_changed`, `container_opened`,
+  `container_closed`: every event api.json lists;
   `data_migrated` needs a `data_version`). Unknown keys inside `scripts` refused.
   In all three layers an unknown `scripts.*` or `content.*` key refuses the
   WHOLE mod (the engine only said so, loaded the content and ran the
@@ -225,7 +229,10 @@ as text or as bytes, and mods.js, the registry and the engine each read it. Add 
   the engine's contract test judges those codes by `pc_mod_refused`, not by text).
 - `permissions`: optional; if present a non-empty array, no duplicates,
   each one of `send_letter`, `give_item`, `show_line`, `ask`, `take_item`,
-  `take_bells`, `save`, `set_weather`, `play_sound`, `set_shop_goods`, `set_shop_open`, and the manifest must have `scripts`. Matched case-sensitively (`Permissions` is an
+  `take_bells`, `save`, `set_weather`, `play_sound`, `set_shop_goods`, `set_shop_open`,
+  `set_hat`, `set_shirt`, `react`, `hold_tool`, `set_back`, `open_container`, `sell`,
+  `seat_player`, `set_camera`, `keeper_say`, `show_picker`, `set_look` and
+  `close_building` (api.json `permissions` lists them), and the manifest must have `scripts`. Matched case-sensitively (`Permissions` is an
   unknown key, refused). The engine's mod loader does
   not check the shape (mods.js keeps a mod with a bad list out of index.json); the
   engine's script host grants only the known names and refuses every command a
@@ -600,14 +607,15 @@ shop, and a field a shop does not have is left out by one rule.
   at the call (`command-lent-home`). `game.pockets()` entries add `tool` (api 3),
   the word `game.player().tool` uses, nil for a wrapped present or an errand's
   item, which `hold_tool` never takes.
-- Lua: `set_back(look, design)`, permission `set_back` (api 1.4), any scope: `look`
+- Lua: `set_back(look, design)`, permission `set_back` (api 1.5), any scope: `look`
   is `saharah_pack` or nil (off), `design` is a whole number 1 to 8 (the player's
   own designs, in the shop's order) or nil (the leather). The shape is drawn from
   the player's disc, so a mod ships no model. Every rule of `set_hat` holds: set at
-  the call, the later mod in load order wins, kept by player and home town, drawn
-  only on their own screen, nothing saved. Returns `true`, or `nil, message, code`:
+  the call, the later mod in load order wins, kept by player and home town, nothing
+  saved. Returns `true`, or `nil, message, code`:
   `command-args` (another look or design, no player yet), `command-permission`.
-  Allowed on a visit and in The City; in visit_scope.
+  Allowed on a visit and in The City; in visit_scope. Who sees it: "Shared looks"
+  below.
 - Player: `game.player` adds `x, y, z` (world units), `angle` (degrees, 0
   south, 90 east), `acre { x, z }` (town only), `scene` (scenes.json name),
   `tool` (axe, net, rod, shovel, umbrella or nil) and `state` (standing,
@@ -649,6 +657,87 @@ shop, and a field a shop does not have is left out by one rule.
   changes what is underneath, and the save keeps the real clothes.
 - The hat matches the shirt the player draws: with no design and no mod hat on
   it, the hat wears the shirt picture too.
+
+## Shared looks (API 1.5)
+A look follows its mod's scope, with no opt-in. A `client` mod's hat, shirt or
+pack is drawn only on its own player's screen. A `world` mod's is drawn too by the
+other players (a visit, The City) who run that mod; a player without it draws the
+game's own look. The look never makes a mod count for visits (visit_scope).
+- The pack: the sender's game tells the others the mod, the look and the design
+  slot (the design travels as the player's own designs do). A receiver draws it when
+  it runs that mod as `world`, any version (the shape is the game's own), in the
+  design unless it hides that player's designs ("Show designs from").
+- Hats and shirts: `content.wearables` names a path to a JSON file
+  `{ "wearables": { "<name>": "<path>" } }`, 1 to `wearables.max` (16) entries, each
+  name `^[a-z0-9_]{1,32}$` (`wearables.name_bytes`), each value the path of a PNG in
+  the mod that `set_hat` takes (32 x 32, opaque, at most 16 colours; the hat's
+  picture rules and refusals). No other key. Either scope; read once at start
+  (dev_reload_restart). When `set_hat` or `set_shirt` puts on a picture by a path the
+  file names, the others are told the mod, the name and the sender's content sha,
+  never the picture or its path. A receiver draws it only from its own copy of a
+  mod with the SAME content sha (a reviewed registry version matches itself, a
+  sideloaded copy only an identical file) that it runs as `world`, through the same
+  picture loader as `set_hat`. Anything else, a `client` mod's picture and a path
+  the file does not name stay on the sender's screen. Nothing is saved.
+
+## containers.json (API 1.5)
+Storage a mod gives the player or puts in one of its furniture pieces, kept in
+the HOME save (never a sidecar), opened in the game's own storage window.
+- `content.containers`: a path to a JSON file `{ "containers": { "<name>": { ... } } }`,
+  1 to `containers.per_mod` (4) entries. The name is `^[a-z0-9][a-z0-9-]{0,31}$`
+  (`containers.name_chars`); the key `<mod id>:<name>` is what the save holds
+  (rule `container_keys`). Renaming is removing one and adding another: the save keeps
+  the old key's items, unused, until a mod with that key is back.
+- Each container: `owner` `"player"` or `"piece"`, `slots` 1 to `containers.slots`
+  (120, paged 15 at a time), `title` 1 to `containers.title_chars` (16) printable
+  ASCII, and `open` (owner piece only) a non-empty array of `"placed"` and
+  `"pocket"` without duplicates, both when left out. No other key. Either scope;
+  never in visit_scope_content; read once at start (dev_reload_restart).
+- What it takes: anything a pocket slot holds, a letter included, except a
+  container, a piece of one or storage furniture. A wrapped present stays wrapped.
+  Raising `slots` keeps what it holds; lowering it never cuts off a filled slot.
+- Removing or switching off the mod keeps every entry untouched until it is back.
+- The save holds at most 64 containers, 160 KB together. A save that holds them in
+  a form this game cannot write (a newer game's, or one that did not read whole) is
+  KEPT: nothing opens and nothing is changed.
+- Lua: `open_container(name)`, permission `open_container`, any scope, queued (an
+  id, or `nil, message, code` at the call): it waits until the player is free, then
+  opens; `command_finished` `via = "opened"`, then `container_opened`, and
+  `container_closed` when the window shuts. At the call: `command-permission`,
+  `command-no-container` (not in the file, or an owner piece name),
+  `command-not-home` (no town, or a trip that did not take the containers),
+  `command-container-kept`, `command-in-use` (a window is open or an open waits). In
+  `command_finished`: `command-container-full` (no room for a new one). Each
+  player of the town has their own, made empty at the first open. It opens at home,
+  on the home island, and on a visit, in The City and in a dream, where the
+  player's own containers travel with them and come home with what they hold. It
+  is in visit_scope: the storage is the player's own.
+- Lua: `game.container(name)`, no permission: `{ owner, instance, slots, count,
+  items }`, `items[slot] = { item, cond, mod_item, letter }` for filled slots only
+  (`cond` `normal`, `present` or `quest`; a letter's slot has `item` 0 and
+  `letter = true`, its `mod_item` the letter's present's). nil before the first open,
+  for a name not in the file, and when the containers are not with the player. For a
+  piece container: the piece open in the window, nil when none is. A script never
+  moves an item in or out.
+- Events `container_opened` and `container_closed { container, owner, instance }`:
+  a player's to the mod that opened it, a piece's to every script of the piece's
+  mod. `instance` is the container's number in the save, 0 for a player's container
+  not yet written; a piece keeps its number wherever it goes.
+- Pieces: an items.json item may name `"container"`, a container of the same file
+  with owner `piece` (any other is refused). Each placed or carried piece of it has
+  its own, made in memory at the open and written only when something went in;
+  the last item out ends it. It follows the piece only through the game's own moves
+  (room, pockets, ground, hand) and never re-binds to a lookalike. It opens from
+  the piece (`open`), in the home town or its island only; no script opens it. A
+  piece never goes into another container, and into storage furniture only empty.
+- The lost and found: a full piece that leaves the player (sold, given, donated,
+  mailed, taken by a mod) or whose place no longer holds it at a home save is
+  spilled: its items stay in the save as the player's lost and found, opened only
+  by the Porter at the station, and the player is told. A piece never travels: away
+  from home a full piece cannot be put down; a host refuses a visitor's pickup of a
+  `client` mod's full piece, and a `world` mod's full piece taken or moved on a
+  visit spills to the host player's lost and found. A deleted player's containers go
+  to the lost and found for any resident.
 
 ## Mod items
 New furniture a mod names, piloted on house furniture. In the save a mod item is

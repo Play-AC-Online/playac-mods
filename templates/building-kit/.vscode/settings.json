@@ -56,6 +56,18 @@
     },
     {
       "fileMatch": [
+        "/containers.json"
+      ],
+      "url": "https://playaconline.com/schemas/containers.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/wearables.json"
+      ],
+      "url": "https://playaconline.com/schemas/wearables.schema.json"
+    },
+    {
+      "fileMatch": [
         "/language/language.json"
       ],
       "url": "https://playaconline.com/schemas/language.schema.json"
