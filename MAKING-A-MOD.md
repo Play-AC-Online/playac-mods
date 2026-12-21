@@ -195,6 +195,9 @@ A visitor can borrow the host's mods for one visit:
 
 - This works when every World mod of the host that counts is a reviewed
   version from the mod list. A mod installed from a file cannot be lent.
+- If the host has no World mods that count, there is nothing to borrow. The
+  visitor is asked to turn off their own that count for that visit instead.
+  They come back at home.
 - Nothing is installed. The mods run with the host's world settings and an
   empty store that is never kept. A client setting stays the visitor's own (see
   Settings, below).

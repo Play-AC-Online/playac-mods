@@ -1382,14 +1382,19 @@ a restart in developer mode.
   the list the visitor loads from. The host's inbox row says `visitor_borrows_mods`,
   and the host's page snapshots and uploads its town before such an accept as before
   any other, since it may be lent rather than refused.
+- A host with no World mods that count lends the EMPTY set the same way: nothing
+  to look up or download. `mods_lent` is set, the lent set is empty and the host's
+  list is absent. The visitor's page asks to turn their own World mods off for the
+  visit, then calls `lend` with `modset: ''` and `mods: []`. The visit's boot loads
+  only the player's mods that do not count for visits, and leaving brings the rest
+  back.
 - The visitor's page asks the player first, fetches each ZIP from
   `GET /api/mods/blob/<blob_sha256>` (the stored ZIP's hash, which the backend
   adds to each reviewed entry; a yanked version stays fetchable), and
   mods.js `lend` checks each against the named id, version and content hash, and
   the whole set, WITH the host's settings from its named list, against the host's
   modset hash: the visit runs the host's WORLD settings (a list entry's `settings`
-  go into the lent row and index.json) beside the visitor's own client ones
- .
+  go into the lent row and index.json) beside the visitor's own client ones.
 - The host's settings travel on the visit record, in the host's named
   list, never over the room. The accept lends only when each entry's values are
   exactly the settings its reviewed mod.json declares, each one it allows,
