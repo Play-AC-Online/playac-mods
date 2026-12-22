@@ -1974,7 +1974,7 @@ or went out.
 
 | event | `e` | return |
 |---|---|---|
-| `keeper_talked` | `{ building, keeper = { name } }`, A on the keeper | a line, or `{ line, ask = { text, choices } }` |
+| `keeper_talked` | `{ building, keeper = { name, index } }`, A on the keeper (`index` is 1: a mod's building has one) | a line, or `{ line, ask = { text, choices } }` |
 | `keeper_answered` | `{ building, choice, text }`, the answer to your keeper's question | the next line or question, or `nil` to end the talk |
 | `furniture_used` | `{ building, how, item, name, x, z, top }`: `how` is `"check"` (A facing a piece, `top` true for a good on it) | for a check, a line or question the keeper walks over to say |
 | `picker_changed` | `{ id, group, choice, done }`, the cursor moved in your `cmd.show_picker` panel (`done` false) or it closed (`done` true, `choice` 0 for cancel) | `{ ok = "label" }` to relabel the confirm button, or `nil` |
