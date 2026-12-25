@@ -1,6 +1,6 @@
 ---
 name: playac-mod
-description: Make, test, fix and publish mods for Play AC Online (playaconline.com), the browser town life game. Covers texture mods (tex1_*.dds or .png), villager lines (messages.json, talk pools), shops (shops.json, each shop by its id: Nook's, the flower shop, Crazy Redd and the rest), new furniture (items.json), new buildings (buildings.json) and villagers (villagers.json), models from glTF (.glb to .acm), letters and calendar days, Lua 5.4 scripts (main.lua with on("villager_talked"...)) and their commands (cmd.send_letter, cmd.give_item...), mod.json, settings, dependencies, the Mods tab, the playac-mod CLI, sharing a mod for review, and every error message with its fix. Use whenever the user wants to make or change a Play AC Online mod, pastes an error from the Mods tab or the mod list, asks what a mod can do, or edits mod.json, shops.json, a messages file or a mod script. Triggers on "Play AC mod", "buildings.json", "villagers.json", "containers.json", "wearables.json", "open_container", "set_back", "glb", "keeper_talked", "playaconline mod", "make a mod", "mod.json", "shops.json", "tex1_", "Mods tab", "playac-mod", "moddev", "my mod won't load", "share my mod".
+description: Make, test, fix and publish mods for Play AC Online (playaconline.com), the browser town life game. Covers texture mods (tex1_*.dds or .png), villager lines (messages.json, talk pools), shops (shops.json, each shop by its id: Nook's, the flower shop, Crazy Redd and the rest), new furniture (items.json), new buildings (buildings.json) and villagers (villagers.json), models from glTF (.glb to .acm), letters and calendar days, Lua 5.4 scripts (main.lua with on("villager_talked"...)) and their commands (cmd.send_letter, cmd.give_item...), mod.json, settings, dependencies, the Mods tab, the playac-mod CLI, sharing a mod for review, and every error message with its fix. Use whenever the user wants to make or change a Play AC Online mod, pastes an error from the Mods tab or the mod list, asks what a mod can do, or edits mod.json, shops.json, a messages file or a mod script. Triggers on "Play AC mod", "buildings.json", "villagers.json", "containers.json", "wearables.json", "scenery.json", "open_container", "set_back", "glb", "keeper_talked", "playaconline mod", "make a mod", "mod.json", "shops.json", "tex1_", "Mods tab", "playac-mod", "moddev", "my mod won't load", "share my mod".
 ---
 
 # Making a Play AC Online mod
@@ -219,6 +219,7 @@ Can:
 - Add villagers (`content.villagers`, API 1.2): a new name, catchphrase, personality and look over a species' body, standing in for a `base` villager of that species on the save, who move in like any other.
 - Put the game's own text into another language (`content.language`): `playac-mod new language <folder>`. Never write the game's exported text into the pack.
 - Give the player storage (`content.containers`, API 1.5): up to 4 containers of 1 to 120 slots, kept in the home save, each the player's own (opened by `cmd.open_container`) or held by a furniture piece of the mod (opened from the piece). See "Containers" below.
+- Draw the mod's own models in place of the game's (`content.scenery`, API 1.6): trees, flowers, rocks, fences, fish and more, a mesh after a building, an acre or a room, or a depth for the game's own furniture. See "Scenery" below.
 - Put Saharah's pack on the player's back (`cmd.set_back`, API 1.5), and let other players who run the same World mod see the hat, shirt and pack it puts on (`content.wearables` names the hat and shirt pictures). See "What other players see" below.
 
 Cannot (do not promise these):
@@ -307,6 +308,14 @@ Texture facts: names are `tex1_<w>x<h>_<texture hash>_<palette hash>_<format>.dd
 - A talk pool says her lines with `"villager": "<her name>"`, or `"villager": "<mod id>:<her key name>"` for her alone (API 1.2).
 
 Models (`.glb` in, `.acm` out): glTF 2.0 binary, triangles, no Draco or meshopt. A base colour texture is a PNG, 8 to 128 a side, a power of two; at most 16 colours become CI4, 256 CI8, more RGB5A3 (`extras.acm.format` forces one). `KHR_materials_unlit` draws a part unshaded with its vertex colours. Caps: 8 materials, 6,000 vertices, 12,000 triangles, 1 MB a file, 4 MB a mod. To reskin a model of the game, name a material `disc:<symbol>` (a symbol the tool allows) and give `extras.acm.palette` 16 `#rrggbb` colours: the `.acm` names the texture and each player's game fills it from their own disc. Never ship a picture exported from the model viewer.
+
+## Scenery
+
+`scenery.json`: any of `replace` (`{ "model", "mesh" }`), `add` (`{ "after", "mesh" }`) and `thicken` (`{ "model", "parts" }`), either scope, read once at start. The names are the enums of https://playaconline.com/schemas/scenery.schema.json: take them from there, never guess one.
+- A `replace` mesh is drawn in the space of the model it replaces. An `add` mesh is drawn after a building (origin at its anchor), an acre (origin at its north west corner) or a room (only with a `ceiling` in `thicken`, so in first person).
+- Meshes are static, with no Blend material. `extras.acm.retail = { "width", "height" }` draws with the game's own material for that model, so it follows the seasons and an HD pack: on every material or none, `replace` only. `extras.acm.shade` is `"foliage"` or `"foliage-sideways"`, `extras.acm.sway` is true to bend in the wind.
+- A `thicken` part has `faces` (triangle numbers from 0) and one of: `depth` and `slices` (`sides` optional), `turn` and `at` (`door` optional), or `ceiling` and `color` (`light` optional).
+- It changes pictures only: collision, and where the player walks, stay the game's.
 
 ## Inside a building (keeper scripts)
 

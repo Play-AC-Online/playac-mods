@@ -56,6 +56,12 @@
     },
     {
       "fileMatch": [
+        "/scenery.json"
+      ],
+      "url": "https://playaconline.com/schemas/scenery.schema.json"
+    },
+    {
+      "fileMatch": [
         "/containers.json"
       ],
       "url": "https://playaconline.com/schemas/containers.schema.json"

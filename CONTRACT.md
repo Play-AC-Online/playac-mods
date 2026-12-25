@@ -145,7 +145,7 @@ as text or as bytes, and mods.js, the registry and the engine each read it. Add 
   range API_MIN..API_MAX, today 1..1. Level 1 is the first release whole (the
   API was never public before it). A level only changes for a breaking change.
   Names added with nothing removed or changed are a minor version of the level
-  (api.json `api.minor`, mods.js `API_MINOR`, Go `APIMinor`; today 1.5, and an
+  (api.json `api.minor`, mods.js `API_MINOR`, Go `APIMinor`; today 1.6, and an
   entry's `since_minor`): a mod that uses them still says `"api": 1`, and the
   playac-mod CLI, which knows the API version it was built for, says a name it
   does not know may be newer than the tool. The range is held in four
@@ -195,12 +195,13 @@ as text or as bytes, and mods.js, the registry and the engine each read it. Add 
   `Tags`). `tags` was an unknown key and ignored.
 - `scope`: `"client"` or `"world"`.
 - `content`: optional object; only keys `textures`, `textures_hd`, `messages`, `shops`, `items`,
-  `letters`, `calendar`, `talk`, `buildings`, `villagers`, `language`, `containers` and
-  `wearables` (any other key
+  `letters`, `calendar`, `talk`, `buildings`, `villagers`, `language`, `containers`,
+  `wearables` and `scenery` (any other key
   refused; acres are NOT supported and are refused; see "Mod items", the
   typed targets and "buildings.json and villagers.json" below; `buildings` and
   `villagers` arrived in API 1.2, `language` in API 1.3, `containers` and `wearables` in
-  API 1.5: "containers.json" and "wearables.json" below). Each value a
+  API 1.5: "containers.json" and "wearables.json" below, `scenery` in API 1.6:
+  "scenery.json" below). Each value a
   non-empty path string that exists in the ZIP (`textures` names a folder that holds at
   least one file). `content.translations` was dropped before release and is refused
   like any other key the game does not read (`content-unknown`); a `content.messages`
@@ -679,6 +680,33 @@ game's own look. The look never makes a mod count for visits (visit_scope).
   sideloaded copy only an identical file) that it runs as `world`, through the same
   picture loader as `set_hat`. Anything else, a `client` mod's picture and a path
   the file does not name stay on the sender's screen. Nothing is saved.
+
+## scenery.json (API 1.6)
+The mod's own meshes in place of the game's models, or after them, and a depth
+for the game's own furniture and rooms. Pictures only: nothing in the save, no
+collision, either scope, and each player draws only their own mods' models.
+- `content.scenery`: a path to a JSON file with any of `replace`, `add` and
+  `thicken`, one at least. No other key.
+- `replace`: 1 to `scenery.replace_max` (1024) `{ "model", "mesh" }`. `model` is
+  one of the game's names in the `model` enum of `scenery.schema.json`, once in a
+  mod; `mesh` an `.acm` of the mod, drawn in the space of the model it replaces.
+- `add`: 1 to 256 `{ "after", "mesh" }`. `after` is a building or house
+  (`aBLD3D_SHOP1`), an acre (`grd_s_t_st1_1_model`) or a room
+  (`rom_myhome1_wall_model`) from the `after` enum, once in a mod. A room's mesh
+  is drawn only with a `ceiling` for that room.
+- `thicken`: 1 to `scenery.thicken_max` (1024) `{ "model", "parts" }`, `parts` 1 to
+  `scenery.parts_max` (32), each with `faces`, 1 to `scenery.faces_max` (256)
+  triangle numbers of 0 to 1023, and one kind: a depth (`depth`, `slices`,
+  `sides`), a turn (`turn` 90, 180 or 270, `at`, `door`) or a ceiling (`ceiling`,
+  `color`, `light`). The game makes the geometry from the player's own disc.
+- A mesh a scenery file names is static with no blend material, and a replacing
+  one's materials are all the game's (`extras.acm.retail`) or none of them
+  (`scenery-mesh`). An added one never uses the game's (`scenery-add-mesh`). A
+  building or villager model never does either (`def-model-retail`).
+- A bad row is dropped and the rest of the mod loads. Two mods on one model: the
+  later in load order wins.
+- While any mod replaces a model, the leaves of the ground's bushes lie low.
+- Read once at start (dev_reload_restart). Never in visit_scope_content.
 
 ## containers.json (API 1.5)
 Storage a mod gives the player or puts in one of its furniture pieces, kept in

@@ -123,10 +123,11 @@ A mod that changes the flower shop is a World mod:
   the author names `playaconline`, `official`, `admin` and `example` for
   itself.
 - `content` can hold `textures`, `messages`, `shops`, `items`, `letters`,
-  `calendar`, `talk`, `containers` and `wearables`, and the keys their own
+  `calendar`, `talk`, `containers`, `wearables` and `scenery`, and the keys their own
   sections below name. Each names a file that is in the ZIP. `textures` names a
   folder with at least one file. `containers` and `wearables` arrived in API
-  1.5: they need playac-mod 1.5.0.
+  1.5: they need playac-mod 1.5.0. `scenery` arrived in API 1.6: it needs
+  playac-mod 1.6.0.
 - `scripts.events`: one or more of `villager_talked`, `day_started`,
   `item_picked_up`, `scene_entered`, `data_migrated`, `hour_changed`,
   `item_bought`, `item_sold`, `fish_caught`, `bug_caught`, `letter_read`,
@@ -1277,6 +1278,55 @@ in Blender's Text Editor and Run Script: it asks for your `<name>-rig.glb` and
 puts every animation on the kit's skeleton, so your own model moves as it will
 in the game. Like the rig, the animations are the game's: run **Remove
 animations** before you share a `.blend` or put it in a repository.
+
+## Scenery: your models in place of the game's
+
+`content.scenery` names a `scenery.json` (API 1.6, playac-mod 1.6.0). It draws
+your meshes instead of the game's trees, flowers, rocks, fences, fish and more,
+or after its buildings, ground and rooms. Only you see them, nothing goes in the
+save, and the mod may have either scope.
+
+```json
+{
+  "replace": [
+    { "model": "obj_s_tree5_leafT_gfx_model", "mesh": "models/crown.acm" }
+  ],
+  "add": [
+    { "after": "aBLD3D_SHOP1", "mesh": "models/shop-back.acm" }
+  ],
+  "thicken": [
+    { "model": "int_sum_art12_on_model", "parts": [{ "depth": 180, "slices": 6, "faces": [4, 5] }] }
+  ]
+}
+```
+
+A file has any of the three lists. The names are in
+[scenery.schema.json](https://playaconline.com/schemas/scenery.schema.json),
+and an editor that reads it offers them as you type.
+
+- `replace`: your mesh is drawn each time the game would draw that model, in the
+  same place and size.
+- `add`: your mesh is drawn after a building, an acre of ground or a room, for
+  the sides the game never made. A room's mesh shows only in first person, and
+  only in a room you give a ceiling.
+- `thicken`: the game's own furniture and rooms get a depth, a turned side or a
+  ceiling, made from the player's own disc. `faces` are the numbers of the
+  triangles, from 0, in the order the model draws them.
+
+A scenery mesh has no armature and no see-through material (alpha mode Blend).
+Its materials take three more properties:
+
+- `extras.acm.retail = { "width": 64, "height": 32 }`: draw with the material the
+  game has ready for the model, which follows the seasons and an HD pack. The
+  numbers are the size of the game's texture. Use it on every material of the
+  mesh or on none, and only in `replace`.
+- `extras.acm.shade = "foliage"`: shade it from foot to top as the game's crowns
+  are.
+- `extras.acm.sway = true`: bend it in the wind.
+
+While a mod replaces any model, the leaves of the ground's bushes lie lower, so
+that they do not hang in the air in first person. The whole guide is at
+https://playaconline.com/modding/guides/models/#scenery.
 
 ## Language packs
 
