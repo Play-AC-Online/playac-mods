@@ -1689,7 +1689,7 @@ a cutscene or walking through a door. Each command needs its name in
 
 | command | does |
 |---|---|
-| `cmd.send_letter{ text, item?, from?, paper? }` or `cmd.send_letter{ template = "id" }` | Puts a letter in your mailbox, with a present if you give one. The post office keeps it when the mailbox is full. `template` sends one of your own letters.json letters, with its greeting, body, sign-off, present and paper. |
+| `cmd.send_letter{ text, item?, from?, paper? }` or `cmd.send_letter{ template = "id" }` | Puts a letter in your mailbox, with a present if you give one. When the mailbox is full the game refuses it, with `command-no-room`. `template` sends one of your own letters.json letters, with its greeting, body, sign-off, present and paper. |
 | `cmd.give_item(item)` | Puts an item into your pockets. With full pockets it comes by letter instead. |
 | `cmd.show_line(text)` | Shows a line in your own thought window. |
 | `cmd.ask{ text, choices }` | Asks a question with 2 to 4 answers. The pick comes back as a `question_answered` event. |
@@ -1735,7 +1735,7 @@ The code says whether to try again:
 | `command-city` | later | commands are off in The City |
 | `command-visiting` | later | visiting: only the town owner's game changes the town |
 | `command-lent-home` | never | a lent mod acting outside the host's town |
-| `command-no-room` | later | no room now (mailbox and post office full, or pockets full for a mod item) |
+| `command-no-room` | later | no room now (mailbox full, or pockets full for a mod item) |
 | `command-not-shown` | never | the line or question cannot be drawn |
 | `command-not-held` | later | a take the player cannot meet: too few of the item in plain pocket slots, or too few Bells in the wallet |
 | `command-declined` | later | the player said no to a take's question, or closed it. Nothing was taken |

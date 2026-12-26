@@ -952,8 +952,8 @@ an entry is a "day". The game's own festivals are "the game's festivals".
   any id; every layer refuses one the letters file does not hold, or a mod with no
   letters file). On the day the game mails it once per town: the first
   time the player is free in their OWN town (never as a visitor, never in the
-  City), through the command queue with send_letter's rules (mailbox, else the
-  post office; counted against the mod's daily letter cap). No `permissions` and
+  City), through the command queue with send_letter's rules (the mailbox, refused
+  when it is full; counted against the mod's daily letter cap). No `permissions` and
   no script needed; no script is told, the mod log says what happened. Sent marks
   live in `/save/mods/<id>.fx` with the day's counts (`<day bits> <town seed>`
   after the counts), so a reload the same day sends nothing. Either scope. The
