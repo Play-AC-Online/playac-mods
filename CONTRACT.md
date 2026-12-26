@@ -50,11 +50,11 @@ game engine, the docs) must implement exactly this. Where a layer cannot check a
   picture under a script's name) is left to the image scan and refused for its
   name after it. CRLF and LF load; a `.txt` or `.md` is not judged.
 - Limits: at most 2000 files; 16 MiB zipped; 64 MiB unpacked total;
-  `mod.json` at most 64 KiB; any other `.json` at most 256 KiB; any `.lua` at most 512 KiB.
+  `mod.json` at most 64 KiB; any other `.json` at most 384 KiB; any `.lua` at most 512 KiB.
   Every file a `content` key names as JSON (`shops`, `messages`, `items`,
   `letters`, `calendar`, `talk`) is read as JSON
-  whatever its extension, so it is held to the 256 KiB cap too (`shops.txt` of
-  300 KiB: refuse).
+  whatever its extension, so it is held to the 384 KiB cap too (`shops.txt` of
+  400 KiB: refuse).
 
 ## Images (registry only,)
 The registry decodes images and refuses an upload that
@@ -464,7 +464,7 @@ not at boot. A failure stops the script and leaves the version.
   `store.set` / `store.player.set` / `store.client.set` writes the mod's file in
   the save folder before it returns; the browser keeps the save folder in
   IndexedDB at the game's next save sync (a game save, and a mod-data upload at
-  most every 2 minutes for the cloud). A tab closed before that sync loses the
+  most every 15 minutes for the cloud). A tab closed before that sync loses the
   last sets. Daily command counts and the rng count are written the same way.
 Removing a mod with "delete its data" lists it in index.json `wipe`: the engine
 deletes its client store and its part of every town file before any script runs.
@@ -699,6 +699,10 @@ collision, either scope, and each player draws only their own mods' models.
   triangle numbers of 0 to 1023, and one kind: a depth (`depth`, `slices`,
   `sides`), a turn (`turn` 90, 180 or 270, `at`, `door`) or a ceiling (`ceiling`,
   `color`, `light`). The game makes the geometry from the player's own disc.
+- An entry of `thicken` makes at most `scenery.made_max` (6000) faces, and a mod's
+  entries `scenery.made_mod_max` (65536) together (`scenery-made`). A depth makes
+  its faces once a slice; a turn once, or `scenery.door_faces` (8) times with a
+  `door`; a ceiling is `scenery.ceiling_faces` (136). Sides are not counted.
 - A mesh a scenery file names is static with no blend material, and a replacing
   one's materials are all the game's (`extras.acm.retail`) or none of them
   (`scenery-mesh`). An added one never uses the game's (`scenery-add-mesh`). A

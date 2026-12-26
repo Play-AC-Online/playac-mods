@@ -436,7 +436,7 @@ end)
 ```
 
 - `store` is per mod per TOWN (8 KB): `store.get` answers nil and `store.set` is refused at the top level, before a town loads. A town has up to 4 residents and they share `store`; `store.player.get/set` is per mod, per town, per player, inside the same 8 KB: keep anything one resident earns (a quest, today's gift) there. `game.player()` is `{ name, id }`. `store.client` is per browser. Strings, numbers, booleans only; `set(key, nil)` deletes.
-- Every `store.set`, `store.player.set` and `store.client.set` writes the mod's file in the save folder before it returns. The browser keeps the save folder at the game's next save sync (a game save, and a mod-data upload at most every 2 minutes for the cloud). A tab closed before that sync loses the last sets.
+- Every `store.set`, `store.player.set` and `store.client.set` writes the mod's file in the save folder before it returns. The browser keeps the save folder at the game's next save sync (a game save, and a mod-data upload at most every 15 minutes for the cloud). A tab closed before that sync loses the last sets.
 - Ids are numbers in Lua (`e.item == 0x2800`). JSON files write them as `"0x2800"` strings. `cmd.*` take a number, `"0x2800"` or the mod's own `"author.mod:thing"`.
 - `rng()`, `rng(n)`, `rng(m, n)`: each call gives the mod's next number for this town and game day, so calls differ and a reload carries on (it cannot reroll). `math.random` and `math.randomseed` are not available: calling one stops the script with an error that says to use `rng()`. `game.day_number()` is the game day as one whole number.
 - `log(...)` writes a line in the Mods tab's **Mod log** and the browser console as `[Mods] <id>: ...` (20 per event, 500 per session).

@@ -50,10 +50,10 @@ my-mod.zip
   together.
 - A ZIP holds at most 2000 files. It is at most 16 MB zipped and 64 MB
   unpacked.
-- `mod.json` is at most 64 KB. Any other `.json` file is at most 256 KB. Any
+- `mod.json` is at most 64 KB. Any other `.json` file is at most 384 KB. Any
   `.lua` file is at most 512 KB.
 - The files that `content.shops` and `content.messages` name are read as JSON
-  whatever they are called. The 256 KB limit applies to them too.
+  whatever they are called. The 384 KB limit applies to them too.
 - Paths are plain ASCII, at most 160 bytes, with no `..`, `\` or `:`.
 - Two paths that differ only in upper and lower case are refused. So is a file
   whose name, ignoring case, is also a folder (`tex.png` and `TEX.png/a.png`).
@@ -1311,7 +1311,10 @@ and an editor that reads it offers them as you type.
   only in a room you give a ceiling.
 - `thicken`: the game's own furniture and rooms get a depth, a turned side or a
   ceiling, made from the player's own disc. `faces` are the numbers of the
-  triangles, from 0, in the order the model draws them.
+  triangles, from 0, in the order the model draws them. One entry makes at most
+  6,000 faces, and all of a mod's together 65,536. A part with a depth makes its
+  faces once a slice. A turned part makes them once, or 8 times with a door. A
+  ceiling is 136.
 
 A scenery mesh has no armature and no see-through material (alpha mode Blend).
 Its materials take three more properties:
@@ -1521,7 +1524,7 @@ end)
   mod's file in the save folder before it returns. Daily command counts and
   the `rng()` counter are written the same way.
 - The browser keeps the save folder at the game's next save sync. That happens
-  on a game save. For the cloud, mod data uploads at most every 2 minutes. A
+  on a game save. For the cloud, mod data uploads at most every 15 minutes. A
   tab closed before that sync loses the last sets.
 
 ### Calling other mods
