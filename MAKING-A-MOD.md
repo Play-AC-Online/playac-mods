@@ -133,11 +133,12 @@ A mod that changes the flower shop is a World mod:
   `item_bought`, `item_sold`, `fish_caught`, `bug_caught`, `letter_read`,
   `villager_moved_in`, `visitor_arrived`, `command_finished`,
   `question_answered`, `timer_fired`, `villager_answered`, `button_pressed`,
-  `button_released`, `player_acted`, `container_opened` and `container_closed`,
-  and the building events of Inside a building, each once. `button_pressed`,
+  `button_released`, `player_acted`, `container_opened`, `container_closed` and
+  `present_opened`, and the building events of Inside a building, each once. `button_pressed`,
   `button_released` and `player_acted` arrived in API 1.1: a playac-mod older
   than 1.1.0 does not know them. `container_opened` and `container_closed`
-  arrived in API 1.5: they need playac-mod 1.5.0.
+  arrived in API 1.5: they need playac-mod 1.5.0. `present_opened` arrived in
+  API 1.6: it needs playac-mod 1.6.0.
 - `permissions` (optional): the commands your script may use, each once, from
   `send_letter`, `give_item`, `show_line`, `ask`, `take_item`,
   `take_bells`, `save`, `set_weather`, `play_sound`, `set_shop_goods`, `set_shop_open`, `set_hat`, `set_shirt`, `react`, `hold_tool`, `set_back` and `open_container`. `save`, `set_weather`, `play_sound`, `set_hat`, `set_shirt`
@@ -639,6 +640,11 @@ of a real piece of furniture, its `base`. `mod.json` names the file:
 - `container`: optional, the name of a container in your containers file
   whose `owner` is `"piece"` (API 1.5). Every piece of the item then holds
   things of its own: see Containers.
+- `icon`: optional, the item's own picture in the pockets (API 1.6), such as
+  `"icons/lantern.png"`. A PNG of 32 by 32 pixels with at most 16 colors. A pixel
+  is see-through or solid. The game draws it smaller, about 24 by 24, so keep
+  the shapes large. Without it the item is a leaf, as any furniture is. On the
+  ground and in the catalog it is always the leaf.
 
 Players get an item in two ways. Your block for the flower shop or Nook's
 store sells it by its full id (see Shops). Or your script gives it with `cmd.give_item`.
@@ -1386,12 +1392,13 @@ strings. A `cmd.*` call takes a number, `"0x2800"` or your mod's own
 | `command_finished` | `{ id, command, ok, via, code, message }` (see Commands) | nothing |
 | `question_answered` | `{ id, choice, text }` (see Commands) | nothing |
 | `timer_fired` | `{ id, name, data }`, when a timer you set is due (see Timers) | nothing |
-| `button_pressed` | `{ button }`, when the player presses a button (see The player's buttons) | nothing |
+| `button_pressed` | `{ button, free }`, when the player presses a button (see The player's buttons) | nothing |
 | `button_released` | `{ button }`, when the player lets go of one | nothing |
 | `player_acted` | `{ action, item, reaction }`, when you start an action such as shaking a tree (see The player) | nothing |
 | `keeper_talked`, `keeper_answered`, `furniture_used`, `picker_changed` | inside a mod building (see [Inside a building](#inside-a-building)) | see there |
 | `container_opened` | `{ container, owner, instance }`, when the storage window opens on one of your containers (see Containers under Commands) | nothing |
 | `container_closed` | `{ container, owner, instance }`, when the player shuts it | nothing |
+| `present_opened` | `{ item, mod_item, slot }`, when you open a present, once the wrapping is off | nothing |
 
 No event runs in the title screen demo.
 
@@ -1622,6 +1629,9 @@ end)
 - `button_pressed` and `button_released` come once a frame, releases first,
   each in the order above. A button already held when play starts, or held
   through a change of scene or the text editor, is not a press.
+- `free` in `button_pressed` is `true` when the player can act, and `false` in a menu,
+  a talk or a cutscene (API 1.6). Start a hotkey's handler with
+  `if not e.free then return end`.
 - `game.input()` answers `{ a, b, ..., c_right, stick_x, stick_y }`: each
   button `true` while held, and the main stick from -1 to 1 (`stick_x` right,
   `stick_y` up). The keyboard's movement keys tilt it fully.
@@ -1691,9 +1701,10 @@ a cutscene or walking through a door. Each command needs its name in
 |---|---|
 | `cmd.send_letter{ text, item?, from?, paper? }` or `cmd.send_letter{ template = "id" }` | Puts a letter in your mailbox, with a present if you give one. When the mailbox is full the game refuses it, with `command-no-room`. `template` sends one of your own letters.json letters, with its greeting, body, sign-off, present and paper. |
 | `cmd.give_item(item)` | Puts an item into your pockets. With full pockets it comes by letter instead. |
+| `cmd.give_item{ item, from?, present = true }` | Gives it wrapped (API 1.6). The player opens it in the pockets, and `present_opened` tells your script. With full pockets it is a letter's present, your own item too. |
 | `cmd.show_line(text)` | Shows a line in your own thought window. |
 | `cmd.ask{ text, choices }` | Asks a question with 2 to 4 answers. The pick comes back as a `question_answered` event. |
-| `cmd.take_item{ item, count? }` | Asks the player to hand over items from their pockets. The game writes the question and takes only on yes. |
+| `cmd.take_item{ item, count?, ask? }` | Asks the player to hand over items from their pockets. The game writes the question and takes only on yes. With `ask = false` it takes an item your own mod added with no question (API 1.6). |
 | `cmd.take_bells{ amount }` | Asks the player to pay Bells from their wallet. The game writes the question and takes only on yes. |
 | `cmd.save()` | Saves the game, where the player could save at Gyroid: outdoors in their own town, in free control. See "Saving the game" below. |
 | `cmd.set_weather(kind, intensity?)` | Sets the town's weather for the rest of the game day: `"clear"`, `"rain"` or `"snow"`, `"light"` or `"heavy"`. Needs scope world. See "The weather" below. |
@@ -1806,7 +1817,9 @@ end)
 #### Taking items or Bells
 
 `cmd.take_item` and `cmd.take_bells` never take on a script's word. The player
-agrees each time.
+agrees each time. The one exception is an item from your own items file: with
+`ask = false` it is taken with no question (API 1.6). Use it to turn a thing you gave
+into something else, such as a bag that goes from the pockets onto the back.
 
 - The game shows its own question, such as `Give 3 x apple to the mod
   "My Mod"?` or `Pay 300 Bells to the mod "My Mod"?`. The

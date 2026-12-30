@@ -222,7 +222,7 @@ as text or as bytes, and mods.js, the registry and the engine each read it. Add 
   `command_finished`, `question_answered`, `timer_fired`, `villager_answered`,
   `button_pressed`, `button_released`, `player_acted`, `keeper_talked`,
   `keeper_answered`, `furniture_used`, `picker_changed`, `container_opened`,
-  `container_closed`: every event api.json lists;
+  `container_closed`, `present_opened`: every event api.json lists;
   `data_migrated` needs a `data_version`). Unknown keys inside `scripts` refused.
   In all three layers an unknown `scripts.*` or `content.*` key refuses the
   WHOLE mod (the engine only said so, loaded the content and ran the
@@ -813,6 +813,15 @@ reinstalling restores the name.
   item's pictures (the item still loads, with its base's look) for a path that is
   not a folder or overlaps `content.textures`, and when reading the folder
   leaves out the files past 16 and any misnamed file, each said on the mod's row.
+- `icon` (API 1.6): optional, a PNG in the mod of 32 by 32 pixels with at most 16
+  colors, all clear pixels counting as one, and a pixel under half opaque drawn
+  clear. mods.js, the registry and the CLI refuse a path that is no file of the
+  mod or not a `.png`, another size and a file over the size of a script's
+  picture (`item-icon`); the engine also counts the colors, and an item whose
+  icon it cannot use keeps the leaf, said on the mod's row. It is the item's
+  picture in the pockets, in the hand that moves items, in storage and in a
+  container's window. A wrapped present keeps the present's picture, and an
+  item on the ground, on a shop's table and in the catalog the leaf.
 - The pictures replace the base's textures on that item ALONE, matched by
   texels and palette as in a texture mod (an exact palette before a `$` file); a
   texture of the base with no picture keeps its own look, and a name the base
@@ -823,7 +832,7 @@ reinstalling restores the name.
   furniture good is the furniture leaf, never the piece (the game never stands
   furniture on a shop table). Everywhere else it looks like the base: a piece
   outside (which keeps its name, see below), a plain base piece kept without the
-  mod, the pockets and the catalog (leaf icons). A visitor draws the host's items with the
+  mod, the catalog and, without an `icon`, the pockets (leaf icons). A visitor draws the host's items with the
   visitor's own copy of the mod: a World mod always matches on a visit, and an
   item of a mod the visitor does not have is the plain base. Drawing only:
   nothing of the pictures is in the save or the sidecar.
@@ -1247,15 +1256,28 @@ a restart in developer mode.
   off in The City (other players there don't have them; the City is not the player's
   town). Textures, lines (talk pools) and scripts keep running
   there for the player who has them, with two limits: every mod command is refused
-  (below), and mod items are neither named nor recorded (the flower shop is off and
-  the engine holds the City lock, see "Mod items"). Docs must say exactly this.
+  (below), and mod items are not recorded (the flower shop is off and
+  the engine holds the City lock, see "Mod items"); one the player carries from home
+  keeps its name and icon in the pockets. Docs must say exactly this.
 - Mod commands (cmd.*) but `set_hat`, `set_shirt`, `set_back` and `react` are refused in
   The City (`nil, message, "command-city"`). Those four change only the
   player's own character and run there and on a visit. `hold_tool` is refused
   in The City and runs on a visit. Visiting a friend's town, the commands that change a
   town or a save (`send_letter`, `give_item`, `take_item`, `take_bells`, `save`, `set_weather`) are refused (`command-visiting`); only the town owner's game runs them.
-- Taking: `cmd.take_item{ item, count? }` and `cmd.take_bells{ amount }`
-  never take on the script's word. The ENGINE writes the question
+- Giving a present (API 1.6): `cmd.give_item{ item, from?, present = true }` puts the
+  item in the pockets as the game's own wrapped present. With full pockets it is
+  the present of a letter, a mod's own item too, which keeps its identity; a
+  mod's own item without `present` needs a free pocket (`command-no-room`).
+  `present_opened { item, mod_item, slot }` fires for every present the player
+  opens, once the wrapping is off, `slot` counted from 1 as `game.pockets()`
+  counts, whose entries say `present = true` for a wrapped one.
+- `button_pressed` carries `free` (API 1.6): whether the player can act, false in a
+  menu, a talk and a cutscene.
+- Taking: `cmd.take_item{ item, count?, ask? }` and `cmd.take_bells{ amount }`
+  never take on the script's word, with one exception (API 1.6): `ask = false` on an
+  item of the mod's OWN items.json takes it with no question. Any other item is
+  refused that way (`command-item`). It is held, counted and refused as below,
+  and the mod's log says what it took back. For the rest the ENGINE writes the question
   (`pc_mod_fx_take_text`: `Give <count> x <the item's own name> to the mod "<the
   mod's name, cut to 40 characters>"?` or `Pay <amount> Bells to the mod "<name>"?`).
   The mod's name stands between double quotes, and a double quote of any kind
