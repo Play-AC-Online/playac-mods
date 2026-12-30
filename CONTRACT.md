@@ -1259,9 +1259,9 @@ a restart in developer mode.
   (below), and mod items are not recorded (the flower shop is off and
   the engine holds the City lock, see "Mod items"); one the player carries from home
   keeps its name and icon in the pockets. Docs must say exactly this.
-- Mod commands (cmd.*) but `set_hat`, `set_shirt`, `set_back` and `react` are refused in
-  The City (`nil, message, "command-city"`). Those four change only the
-  player's own character and run there and on a visit. `hold_tool` is refused
+- Mod commands (cmd.*) but `set_hat`, `set_shirt`, `set_back`, `react` and `open_container`
+  are refused in The City (`nil, message, "command-city"`). The first four change only the
+  player's own character, the last opens the player's own storage, and all five run there and on a visit. `hold_tool` is refused
   in The City and runs on a visit. Visiting a friend's town, the commands that change a
   town or a save (`send_letter`, `give_item`, `take_item`, `take_bells`, `save`, `set_weather`) are refused (`command-visiting`); only the town owner's game runs them.
 - Giving a present (API 1.6): `cmd.give_item{ item, from?, present = true }` puts the

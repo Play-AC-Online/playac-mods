@@ -1332,6 +1332,8 @@ Its materials take three more properties:
 - `extras.acm.shade = "foliage"`: shade it from foot to top as the game's crowns
   are.
 - `extras.acm.sway = true`: bend it in the wind.
+- `extras.acm.colour = "actor"`: draw it in the colour the game gives that part, such as
+  the light in a house's window or in a room at night. Its base colour must be white.
 
 While a mod replaces any model, the leaves of the ground's bushes lie lower, so
 that they do not hang in the air in first person. The whole guide is at
